@@ -2,6 +2,7 @@
 
 from typing import Any, cast
 
+from rest_framework import serializers
 from rest_framework.pagination import LimitOffsetPagination
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -42,3 +43,23 @@ def paginate(request: Request, queryset: Any, serializer_cls: Any) -> Response:
     paginator = LimitOffsetPagination()
     page: Any = paginator.paginate_queryset(queryset, request)
     return paginator.get_paginated_response(serializer_cls(page, many=True).data)
+
+
+_paginated: dict[str, type[serializers.Serializer[Any]]] = {}
+
+
+def paginated_schema(item: type[BaseSerializer[Any]]) -> type[serializers.Serializer[Any]]:
+    """OpenAPI shape of `paginate()`'s output, so the generated TS client is typed correctly."""
+    name = f"Paginated{item.__name__.removesuffix('Serializer')}List"
+    if name not in _paginated:
+        _paginated[name] = type(
+            name,
+            (serializers.Serializer,),
+            {
+                "count": serializers.IntegerField(),
+                "next": serializers.URLField(allow_null=True),
+                "previous": serializers.URLField(allow_null=True),
+                "results": item(many=True),
+            },
+        )
+    return _paginated[name]

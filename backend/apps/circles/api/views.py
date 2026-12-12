@@ -55,7 +55,11 @@ class MemberListView(APIView):
     @extend_schema(responses=MembershipSerializer(many=True), tags=["circles"])
     def get(self, request: Request, circle_id: uuid.UUID) -> Response:
         member = _member(request, circle_id)
-        return Response(MembershipSerializer(selectors.members_of(member.circle), many=True).data)
+        return Response(
+            MembershipSerializer(
+                selectors.members_of(member.circle), many=True, context={"request": request}
+            ).data
+        )
 
     @extend_schema(
         request=GuestCreateSerializer, responses={201: MembershipSerializer}, tags=["circles"]
@@ -63,7 +67,10 @@ class MemberListView(APIView):
     def post(self, request: Request, circle_id: uuid.UUID) -> Response:
         actor = _member(request, circle_id)
         guest = services.add_guest(actor=actor, **validated(GuestCreateSerializer, request))
-        return Response(MembershipSerializer(guest).data, status=status.HTTP_201_CREATED)
+        return Response(
+            MembershipSerializer(guest, context={"request": request}).data,
+            status=status.HTTP_201_CREATED,
+        )
 
 
 class InviteCreateView(APIView):
@@ -81,4 +88,4 @@ class InviteJoinView(APIView):
         membership = services.join_with_invite(
             user=_user(request), token=token, claim_membership_id=claim
         )
-        return Response(MembershipSerializer(membership).data)
+        return Response(MembershipSerializer(membership, context={"request": request}).data)

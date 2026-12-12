@@ -1,0 +1,11 @@
+{
+  "name": "جیرینگ",
+  "short_name": "جیرینگ",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#14113a",
+  "theme_color": "#14113a",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
