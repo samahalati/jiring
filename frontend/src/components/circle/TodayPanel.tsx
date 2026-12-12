@@ -5,10 +5,12 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { InstallCard } from "@/components/pwa/InstallCard";
 import { type Member, usePlanActions, useToday, useWeather } from "@/lib/api/hooks";
+import { toFa } from "@/lib/digits";
 import { jalali } from "@/lib/jalali";
 import { faNum, formatToman } from "@/lib/money";
 import { can } from "@/lib/rbac";
-import { aqiBand, balanceLine, dayWord, MEAL_LABEL, weatherLabel } from "@/lib/today";
+import { aqiBand, balanceLine, dayWord, MEAL_LABEL, nextPrayer, PRAYER_LABEL, weatherLabel } from "@/lib/today";
+import type { PrayerKey } from "@/lib/today";
 
 const TONE = { good: "bg-mint/15 text-mint", warn: "bg-amber-200/70 text-amber-900", bad: "bg-coral/20 text-coral-deep" } as const;
 
@@ -21,6 +23,25 @@ function Card({ icon, title, children, action }: { icon: IconName; title: string
         {action && <button onClick={action.onClick} className="rounded-full px-3 py-1.5 text-xs font-semibold text-ink-soft transition hover:bg-white/60">{action.label}</button>}
       </div>
       {children}
+    </section>
+  );
+}
+
+function Prayer({ times }: { times: Record<PrayerKey, string> & { method: string } }) {
+  const now = new Date();
+  const next = nextPrayer(times, now.getHours() * 60 + now.getMinutes());
+  return (
+    <section className="glass grid gap-2.5 rounded-3xl p-4" aria-label="اوقات شرعی">
+      <h2 className="display text-lg font-bold">اوقات شرعی</h2>
+      <ul className="grid grid-cols-3 gap-2">
+        {PRAYER_LABEL.map(([k, label]) => (
+          <li key={k} aria-current={k === next ? "time" : undefined} className={`grid gap-0.5 rounded-2xl px-2 py-2 text-center ${k === next ? "bg-ink text-white" : "bg-white/50"}`}>
+            <span className="text-[11px] opacity-80">{label}</span>
+            <span className="font-bold tabular-nums">{toFa(times[k])}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="text-xs text-ink-soft">{times.method}؛ تا چند دقیقه با جدول رسمی تفاوت دارد.</p>
     </section>
   );
 }
@@ -58,9 +79,12 @@ export function TodayPanel({ circleId, members, onGo }: { circleId: string; memb
         <div className="flex flex-wrap gap-2">
           {t.occasions.map((o) => <span key={o} className="rounded-full bg-coral/20 px-3 py-1 text-xs font-bold text-coral-deep">{o}</span>)}
           {t.is_holiday && <span className="rounded-full bg-ink px-3 py-1 text-xs font-bold text-white">تعطیل</span>}
+          {t.lunar.map((l) => <span key={l.name} title="بر پایه‌ی تقویم حسابی؛ ممکن است ۱ تا ۲ روز با اعلام رسمی فرق کند" className="rounded-full border border-dashed border-coral-deep/60 px-3 py-1 text-xs font-bold text-coral-deep">{l.name} <span className="font-normal">(تقریبی{l.likely_holiday ? "، احتمالاً تعطیل" : ""})</span></span>)}
         </div>
         <Weather />
       </section>
+
+      <Prayer times={t.prayer} />
 
       <Card icon="wallet" title="حساب‌وکتاب" action={{ label: "تسویه", onClick: () => onGo("balances") }}>
         <p className="font-semibold">{balanceLine(money.balance)}</p>

@@ -68,6 +68,23 @@ class TodayTripSerializer(serializers.Serializer[None]):
     items = TodayTripItemSerializer(many=True)
 
 
+class LunarSerializer(serializers.Serializer[None]):
+    name = serializers.CharField()
+    likely_holiday = serializers.BooleanField(
+        help_text="Usually an official day off, but estimated: the real announcement decides"
+    )
+
+
+class PrayerSerializer(serializers.Serializer[None]):
+    fajr = serializers.CharField(help_text="HH:MM, local time")
+    sunrise = serializers.CharField()
+    dhuhr = serializers.CharField()
+    sunset = serializers.CharField()
+    maghrib = serializers.CharField()
+    midnight = serializers.CharField()
+    method = serializers.CharField()
+
+
 class TodaySerializer(serializers.Serializer[None]):
     date = serializers.DateField()
     jalali = JalaliSerializer()
@@ -75,6 +92,8 @@ class TodaySerializer(serializers.Serializer[None]):
     is_friday = serializers.BooleanField()
     is_holiday = serializers.BooleanField()
     occasions = serializers.ListField(child=serializers.CharField())
+    lunar = LunarSerializer(many=True, help_text="Approximate hijri occasions (tabular calendar)")
+    prayer = PrayerSerializer()
     calendar_note = serializers.CharField()
     money = TodayMoneySerializer()
     cook = TodayCookSerializer()

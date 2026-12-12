@@ -1130,6 +1130,11 @@ export interface components {
         LogoutRequest: {
             refresh: string;
         };
+        Lunar: {
+            name: string;
+            /** @description Usually an official day off, but estimated: the real announcement decides */
+            likely_holiday: boolean;
+        };
         MarkReadRequest: {
             ids?: string[];
         };
@@ -1435,6 +1440,16 @@ export interface components {
             votes: number;
             voters: string[];
         };
+        Prayer: {
+            /** @description HH:MM, local time */
+            fajr: string;
+            sunrise: string;
+            dhuhr: string;
+            sunset: string;
+            maghrib: string;
+            midnight: string;
+            method: string;
+        };
         Purchase: {
             /** Format: uuid */
             id: string;
@@ -1693,6 +1708,9 @@ export interface components {
             is_friday: boolean;
             is_holiday: boolean;
             occasions: string[];
+            /** @description Approximate hijri occasions (tabular calendar) */
+            lunar: components["schemas"]["Lunar"][];
+            prayer: components["schemas"]["Prayer"];
             calendar_note: string;
             money: components["schemas"]["TodayMoney"];
             cook: components["schemas"]["TodayCook"];

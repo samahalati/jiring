@@ -68,6 +68,11 @@ test("today tab: the date, what's owed, tonight's dinner, the trip", async ({ pa
   await expect(page.getByRole("region", { name: "امروز چی بپزیم؟" })).toContainText("کوکو سبزی");
   await expect(page.getByRole("region", { name: "امروز چی بپزیم؟" })).toContainText("تخم‌مرغ");
   await expect(page.getByRole("region", { name: "امروز", exact: true }).getByText(/نیمه‌ابری/)).toBeVisible(); // fake weather provider in the e2e stack
+  const prayer = page.getByRole("region", { name: "اوقات شرعی" });
+  await expect(prayer).toContainText("اذان مغرب");
+  await expect(prayer).toContainText(/[۰-۹]{2}:[۰-۹]{2}/); // times in Persian digits
+  expect(await prayer.innerText()).not.toMatch(/\d/);
+  await expect(prayer.getByText(/تا چند دقیقه با جدول رسمی/)).toBeVisible(); // says it is an approximation
   await page.getByRole("button", { name: "آشپزی", exact: true }).click();
   await expect(page).toHaveURL(/tab=cook/);
 });

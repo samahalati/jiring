@@ -30,3 +30,15 @@ export function balanceLine(rials: number): string {
 
 export const dayWord = (n: number): string => (n === 0 ? "امروز" : n === 1 ? "فردا" : `${faNum(n)} روز دیگر`);
 export const MEAL_LABEL: Record<string, string> = { lunch: "ناهار", dinner: "شام" };
+
+export const PRAYER_LABEL = [["fajr", "اذان صبح"], ["sunrise", "طلوع آفتاب"], ["dhuhr", "اذان ظهر"], ["sunset", "غروب آفتاب"], ["maghrib", "اذان مغرب"], ["midnight", "نیمه‌شب شرعی"]] as const;
+export type PrayerKey = (typeof PRAYER_LABEL)[number][0];
+
+const toMinutes = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
+
+/** The first time of the day that has not passed yet (`nowMinutes` = minutes since local midnight).
+ * Midnight sits after 23:00 so it is naturally last; after it there is no "next" today. */
+export function nextPrayer(times: Record<PrayerKey, string>, nowMinutes: number): PrayerKey | null {
+  const next = PRAYER_LABEL.find(([k]) => toMinutes(times[k]) > nowMinutes);
+  return next ? next[0] : null;
+}

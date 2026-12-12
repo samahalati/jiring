@@ -2787,6 +2787,18 @@ components:
           minLength: 1
       required:
       - refresh
+    Lunar:
+      type: object
+      properties:
+        name:
+          type: string
+        likely_holiday:
+          type: boolean
+          description: 'Usually an official day off, but estimated: the real announcement
+            decides'
+      required:
+      - likely_holiday
+      - name
     MarkReadRequest:
       type: object
       properties:
@@ -3508,6 +3520,32 @@ components:
       - label
       - voters
       - votes
+    Prayer:
+      type: object
+      properties:
+        fajr:
+          type: string
+          description: HH:MM, local time
+        sunrise:
+          type: string
+        dhuhr:
+          type: string
+        sunset:
+          type: string
+        maghrib:
+          type: string
+        midnight:
+          type: string
+        method:
+          type: string
+      required:
+      - dhuhr
+      - fajr
+      - maghrib
+      - method
+      - midnight
+      - sunrise
+      - sunset
     Purchase:
       type: object
       properties:
@@ -4091,6 +4129,13 @@ components:
           type: array
           items:
             type: string
+        lunar:
+          type: array
+          items:
+            $ref: '#/components/schemas/Lunar'
+          description: Approximate hijri occasions (tabular calendar)
+        prayer:
+          $ref: '#/components/schemas/Prayer'
         calendar_note:
           type: string
         money:
@@ -4108,8 +4153,10 @@ components:
       - is_friday
       - is_holiday
       - jalali
+      - lunar
       - money
       - occasions
+      - prayer
       - trip
       - weekday
     TodayCook:

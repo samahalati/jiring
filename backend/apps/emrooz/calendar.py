@@ -1,7 +1,7 @@
 """Today's date in the Persian calendar, with the occasions that fall on *fixed solar* days.
 
 Official holidays tied to the lunar (hijri) calendar (Tasua, Ashura, Eids...) move every year and
-need an astronomical/official table; they are deliberately NOT computed here and the API says so.
+are announced by moon sighting. `hijri.py` estimates them; they never change `is_holiday`.
 """
 
 from __future__ import annotations
@@ -32,7 +32,6 @@ SOLAR: dict[tuple[int, int], tuple[str, bool]] = {
     (11, 22): ("پیروزی انقلاب اسلامی", True),
     (12, 29): ("ملی شدن صنعت نفت", True),
 }
-LUNAR_NOTE = "تعطیلات قمری (مثل تاسوعا و عاشورا) در این نسخه محاسبه نمی‌شود."
 
 
 @dataclass(frozen=True)

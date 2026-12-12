@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import dataclasses
 from datetime import date, timedelta
 from typing import Any
 
+from django.conf import settings
 from django.db.models import Q
 
 from apps.ashpazi import selectors as ashpazi
@@ -14,7 +16,7 @@ from apps.ledger import selectors as ledger
 from apps.ledger.models import RecurringExpense, Settlement
 from apps.safar.models import ItineraryItem, Trip
 
-from . import calendar
+from . import calendar, hijri, prayer
 
 EXPIRY_WINDOW = 3  # days
 RECURRING_WINDOW = 7
@@ -116,6 +118,11 @@ def _trip(me: Membership, today: date) -> dict[str, Any] | None:
     return None
 
 
+def _lunar(today: date) -> list[dict[str, Any]]:
+    hit = hijri.occasion_on(today)
+    return [{"name": hit[0], "likely_holiday": hit[1]}] if hit else []
+
+
 def today_digest(me: Membership, today: date) -> dict[str, Any]:
     info = calendar.describe(today)
     return {
@@ -130,7 +137,11 @@ def today_digest(me: Membership, today: date) -> dict[str, Any]:
         "is_friday": info.is_friday,
         "is_holiday": info.is_holiday,
         "occasions": list(info.occasions),
-        "calendar_note": calendar.LUNAR_NOTE,
+        "lunar": _lunar(today),
+        "prayer": dataclasses.asdict(
+            prayer.times_for(today, settings.EMROOZ_LAT, settings.EMROOZ_LNG)
+        ),
+        "calendar_note": hijri.NOTE,
         "money": _money(me, today),
         "cook": _cook(me, today),
         "trip": _trip(me, today),

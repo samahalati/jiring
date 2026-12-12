@@ -203,3 +203,54 @@ def test_api_requires_membership(api, home) -> None:
     stranger.force_authenticate(UserFactory())
     assert stranger.get(url).status_code == 404
     assert APIClient().get(url).status_code in (401, 403)
+
+
+# --- prayer times and lunar occasions (pure) --------------------------------------------------
+def test_prayer_times_are_ordered_and_match_tehran_in_midwinter() -> None:
+    from apps.emrooz import prayer
+
+    t = prayer.times_for(dt.date(2025, 12, 21), 35.6892, 51.3890)
+    order = [t.fajr, t.sunrise, t.dhuhr, t.sunset, t.maghrib]
+    assert order == sorted(order)  # HH:MM strings sort chronologically within a day
+
+    def minutes(s: str) -> int:
+        return int(s[:2]) * 60 + int(s[3:])
+
+    # published Tehran values for the winter solstice are within a few minutes of these
+    assert abs(minutes(t.sunrise) - minutes("07:10")) <= 3
+    assert abs(minutes(t.sunset) - minutes("16:55")) <= 3
+    assert abs(minutes(t.maghrib) - minutes("17:15")) <= 4
+    assert minutes(t.midnight) in range(minutes("23:00"), minutes("23:45"))
+
+
+def test_prayer_days_get_longer_in_summer() -> None:
+    from apps.emrooz import prayer
+
+    def span(d: dt.date) -> int:
+        t = prayer.times_for(d, 35.6892, 51.3890)
+        return (
+            int(t.sunset[:2]) * 60
+            + int(t.sunset[3:])
+            - int(t.sunrise[:2]) * 60
+            - int(t.sunrise[3:])
+        )
+
+    assert span(dt.date(2025, 6, 21)) > span(dt.date(2025, 3, 21)) > span(dt.date(2025, 12, 21))
+
+
+def test_hijri_dates_and_occasions_are_close_to_the_announced_ones() -> None:
+    from apps.emrooz import hijri
+
+    assert hijri.to_hijri(dt.date(2025, 3, 1)) == (1446, 9, 1)  # Iran announced 2 March: +/-1 day
+    assert hijri.occasion_on(dt.date(2025, 7, 6)) == ("عاشورای حسینی", True)
+    assert hijri.occasion_on(dt.date(2025, 7, 5)) == ("تاسوعای حسینی", True)
+    assert hijri.occasion_on(dt.date(2025, 7, 7)) is None
+
+
+def test_lunar_occasions_never_flip_the_official_day_off(home) -> None:
+    ali, _ = home
+    ashura = dt.date(2025, 7, 6)  # a Sunday
+    d = selectors.today_digest(ali, ashura)
+    assert d["lunar"] == [{"name": "عاشورای حسینی", "likely_holiday": True}]
+    assert d["is_holiday"] is False  # only the official solar table may set it
+    assert set(d["prayer"]) >= {"fajr", "maghrib", "method"}
