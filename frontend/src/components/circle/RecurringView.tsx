@@ -26,7 +26,7 @@ export function RecurringView({ circleId, members }: { circleId: string; members
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
       {canAdd && (
-        <button onClick={() => setSheet(true)} className="glass flex h-12 items-center justify-center gap-2 rounded-full text-sm font-semibold transition active:scale-95">
+        <button onClick={() => setSheet(true)} className="surface flex h-12 items-center justify-center gap-2 rounded-full text-sm font-semibold transition active:scale-95">
           <Icon name="plus" size={18} /> هزینه‌ی تکرارشونده‌ی جدید
         </button>
       )}
@@ -35,9 +35,9 @@ export function RecurringView({ circleId, members }: { circleId: string; members
       ) : (
         <ul className="grid grid-cols-[minmax(0,1fr)] gap-2.5">
           {data.map((r) => (
-            <li key={r.id} className="glass grid grid-cols-[minmax(0,1fr)] gap-2 rounded-3xl p-4" data-testid="recurring-item">
+            <li key={r.id} className="surface grid grid-cols-[minmax(0,1fr)] gap-2 rounded-3xl p-4" data-testid="recurring-item">
               <div className="flex items-center gap-3">
-                <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-ink text-coral"><Icon name={categoryOf(r.category ?? "bills").icon} /></span>
+                <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-sunken text-ink"><Icon name={categoryOf(r.category ?? "bills").icon} /></span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-semibold">{r.description}{!r.active && <span className="ms-2 rounded-full bg-ink/10 px-2 py-0.5 align-middle text-[11px] font-bold text-ink-soft">متوقف</span>}</span>
                   <span className="block truncate text-xs text-ink-soft">{describeRhythm(r.unit ?? "month", r.every ?? 1, r.calendar ?? "jalali", r.anchor_day ?? 1)} · {name(r.paid_by)} پرداخت می‌کند</span>
@@ -51,7 +51,7 @@ export function RecurringView({ circleId, members }: { circleId: string; members
               )}
               {canAdd && (
                 <div className="flex items-center gap-1">
-                  <button onClick={() => toggle.mutate({ recurring_id: r.id, active: !r.active })} className="mt-2 rounded-full px-3 py-1.5 text-xs font-semibold text-ink-soft transition hover:bg-white/60">
+                  <button onClick={() => toggle.mutate({ recurring_id: r.id, active: !r.active })} className="mt-2 rounded-full px-3 py-1.5 text-xs font-semibold text-ink-soft transition hover:bg-sunken">
                     {r.active ? "توقف موقت" : "ادامه"}
                   </button>
                   <InlineConfirm icon={<Icon name="trash" size={14} />} label="حذف" confirmLabel="بله، حذف شود" onConfirm={() => remove.mutate(r.id)} />

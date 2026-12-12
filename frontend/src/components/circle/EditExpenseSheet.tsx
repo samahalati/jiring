@@ -41,7 +41,7 @@ export function EditExpenseSheet({ circleId, expense, onClose }: { circleId: str
           <div className="flex flex-wrap gap-2">
             {CATEGORIES.map((c) => (
               <button type="button" key={c.id} aria-pressed={category === c.id} onClick={() => setCategory(c.id)}
-                className="flex items-center gap-1.5 rounded-full border border-white/70 bg-white/60 px-3.5 py-2 text-sm transition active:scale-95 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white">
+                className="flex items-center gap-1.5 rounded-full border border-line bg-sunken px-3.5 py-2 text-sm transition active:scale-95 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white">
                 <Icon name={c.icon} size={16} /> {c.label}
               </button>
             ))}

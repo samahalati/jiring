@@ -48,23 +48,23 @@ export function RecipeForm({ circleId, recipe, onClose }: { circleId: string; re
             <div key={i} className="flex items-end gap-2">
               <label className="grid min-w-0 flex-1 gap-1 text-xs text-ink-soft">
                 <span className="sr-only">ماده‌ی {faNum(i + 1)}</span>
-                <select value={r.ingredient} onChange={(e) => set(i, { ingredient: e.target.value })} className="glass h-12 min-w-0 rounded-2xl px-3 text-base text-ink">
+                <select value={r.ingredient} onChange={(e) => set(i, { ingredient: e.target.value })} className="surface h-12 min-w-0 rounded-2xl px-3 text-base text-ink">
                   <option value="">ماده را انتخاب کن…</option>
                   {catalogue.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </select>
               </label>
               <label className="grid w-28 gap-1 text-xs text-ink-soft">
                 <span className="sr-only">مقدار ماده‌ی {faNum(i + 1)}</span>
-                <input inputMode="numeric" value={r.qty ? faNum(Number(r.qty)) : ""} onChange={(e) => set(i, { qty: String(parseToman(e.target.value) || "") })} placeholder={unitOf(r.ingredient) === "piece" ? "عدد" : unitOf(r.ingredient) === "ml" ? "میلی‌لیتر" : "گرم"} className="glass h-12 rounded-2xl px-3 text-base text-ink" />
+                <input inputMode="numeric" value={r.qty ? faNum(Number(r.qty)) : ""} onChange={(e) => set(i, { qty: String(parseToman(e.target.value) || "") })} placeholder={unitOf(r.ingredient) === "piece" ? "عدد" : unitOf(r.ingredient) === "ml" ? "میلی‌لیتر" : "گرم"} className="surface h-12 rounded-2xl px-3 text-base text-ink" />
               </label>
               {rows.length > 1 && <button type="button" aria-label={`حذف ماده‌ی ${faNum(i + 1)}`} onClick={() => setRows(rows.filter((_, j) => j !== i))} className="grid size-12 shrink-0 place-items-center rounded-full text-coral-deep"><Icon name="trash" size={18} /></button>}
             </div>
           ))}
-          {rows.length < 40 && <Button type="button" variant="glass" size="sm" className="justify-self-start" onClick={() => setRows([...rows, { ingredient: "", qty: "" }])}><Icon name="plus" size={16} /> ماده‌ی دیگر</Button>}
+          {rows.length < 40 && <Button type="button" variant="surface" size="sm" className="justify-self-start" onClick={() => setRows([...rows, { ingredient: "", qty: "" }])}><Icon name="plus" size={16} /> ماده‌ی دیگر</Button>}
           {picked.length > 0 && <p className="text-xs text-ink-soft">قیمت‌ها {packLabel(unitOf(picked[0]!.ingredient))} و بر اساس نرخ روز حساب می‌شود.</p>}
         </fieldset>
         <label className="grid gap-1.5 text-sm font-medium text-ink-soft">طرز تهیه (اختیاری)
-          <textarea value={steps} onChange={(e) => setSteps(e.target.value)} rows={3} maxLength={4000} className="glass rounded-2xl p-3 text-base text-ink outline-none focus:ring-4 focus:ring-coral/25" />
+          <textarea value={steps} onChange={(e) => setSteps(e.target.value)} rows={3} maxLength={4000} className="surface rounded-2xl p-3 text-base text-ink outline-none focus:border-ink focus:ring-4 focus:ring-ink/10" />
         </label>
         {(save.error || (shown && problem)) && <p role="alert" className="text-sm text-coral-deep">{save.error?.message ?? problem}</p>}
         <Button type="submit" size="lg" loading={save.isPending}>{recipe ? "ذخیره" : "ثبت دستور"}</Button>

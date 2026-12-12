@@ -18,7 +18,7 @@ type Scope = "mine" | "circle";
 function Expiry({ iso }: { iso: string | null }) {
   if (!iso) return null;
   const d = daysUntil(iso);
-  const [text, tone] = d < 0 ? ["منقضی شده", "bg-ink/15 text-ink"] : d <= 5 ? [d === 0 ? "امروز تمام می‌شود" : `${faNum(d)} روز مانده`, "bg-coral/20 text-coral-deep"] : [`${faNum(d)} روز مانده`, "bg-white/60 text-ink-soft"];
+  const [text, tone] = d < 0 ? ["منقضی شده", "bg-ink/15 text-ink"] : d <= 5 ? [d === 0 ? "امروز تمام می‌شود" : `${faNum(d)} روز مانده`, "bg-coral-tint text-coral-deep"] : [`${faNum(d)} روز مانده`, "bg-sunken text-ink-soft"];
   return <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${tone}`}>{text}</span>;
 }
 
@@ -41,17 +41,17 @@ export function PantryView({ circleId, members, canEdit, days }: { circleId: str
     <div className="grid gap-5">
       <div className="flex gap-2" role="group" aria-label="کدام آشپزخانه">
         {([["mine", "آشپزخانه‌ی من"], ["circle", "همه‌ی اعضا"]] as const).map(([id, label]) => (
-          <button key={id} aria-pressed={scope === id} onClick={() => setScope(id)} className="glass rounded-full px-4 py-2 text-sm font-semibold transition active:scale-95 aria-pressed:bg-ink aria-pressed:text-white">{label}</button>
+          <button key={id} aria-pressed={scope === id} onClick={() => setScope(id)} className="surface rounded-full px-4 py-2 text-sm font-semibold transition active:scale-95 aria-pressed:bg-ink aria-pressed:text-white">{label}</button>
         ))}
       </div>
 
       {canEdit && scope === "mine" && (
-        <section className="glass grid gap-3 rounded-3xl p-4" aria-label="افزودن ماده">
-          <h3 className="display text-lg font-extrabold">چی تو خونه داری؟</h3>
-          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجوی ماده؛ مثلاً برنج، تخم‌مرغ…" aria-label="جستجوی ماده برای افزودن" className="h-11 rounded-full border border-white/70 bg-white/70 px-5 outline-none focus:ring-4 focus:ring-coral/25" />
+        <section className="surface grid gap-3 rounded-3xl p-4" aria-label="افزودن ماده">
+          <h3 className="display text-lg">چی تو خونه داری؟</h3>
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجوی ماده؛ مثلاً برنج، تخم‌مرغ…" aria-label="جستجوی ماده برای افزودن" className="h-11 rounded-full border border-line bg-sunken px-5 outline-none focus:border-ink focus:ring-4 focus:ring-ink/10" />
           <div className="flex flex-wrap gap-2">
             {suggestions.map((i) => (
-              <button key={i.id} onClick={() => setSheet({ ingredient: i, item: owned.get(i.id) })} aria-pressed={owned.has(i.id)} className="flex items-center gap-1.5 rounded-full border border-white/70 bg-white/60 px-3.5 py-2 text-sm transition active:scale-95 aria-pressed:border-mint aria-pressed:bg-mint/15">
+              <button key={i.id} onClick={() => setSheet({ ingredient: i, item: owned.get(i.id) })} aria-pressed={owned.has(i.id)} className="flex items-center gap-1.5 rounded-full border border-line bg-sunken px-3.5 py-2 text-sm transition active:scale-95 aria-pressed:border-mint aria-pressed:bg-mint-tint">
                 <Icon name={owned.has(i.id) ? "check" : "plus"} size={14} /> {i.name}
               </button>
             ))}
@@ -66,7 +66,7 @@ export function PantryView({ circleId, members, canEdit, days }: { circleId: str
         ) : (
           <ul className="grid grid-cols-1 gap-2">
             {list.data.map((i) => (
-              <li key={i.id} className="glass flex items-center gap-3 rounded-2xl px-4 py-3">
+              <li key={i.id} className="surface flex items-center gap-3 rounded-2xl px-4 py-3">
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{i.name} <span className="font-normal text-ink-soft">· {fmtQty(i.qty, i.unit as Unit)}</span></p>
                   <p className="flex flex-wrap items-center gap-1.5 text-xs text-ink-soft"><Expiry iso={i.expires_on} />{scope === "circle" && <span>{name(i.owner)}</span>}{scope === "mine" && !i.shared && <span>خصوصی</span>}</p>
@@ -84,7 +84,7 @@ export function PantryView({ circleId, members, canEdit, days }: { circleId: str
       </section>
 
       <div className="grid gap-2">
-        <h3 className="display text-lg font-extrabold">{scope === "mine" ? "با آنچه داری چی می‌پزی؟" : "با آنچه همه دارید چی می‌پزید؟"}</h3>
+        <h3 className="display text-lg">{scope === "mine" ? "با آنچه داری چی می‌پزی؟" : "با آنچه همه دارید چی می‌پزید؟"}</h3>
         <MatchesView circleId={circleId} scope={scope} canEdit={canEdit} onPlan={(recipeId, servings) => setPlan({ recipeId, servings })} />
       </div>
 

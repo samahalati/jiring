@@ -63,7 +63,7 @@ export function ExpenseSheet({ circleId, members, open, onClose }: { circleId: s
           <div className="flex flex-wrap gap-2">
             {CATEGORIES.map((c) => (
               <button type="button" key={c.id} aria-pressed={category === c.id} onClick={() => setCategory(c.id)}
-                className="flex items-center gap-1.5 rounded-full border border-white/70 bg-white/60 px-3.5 py-2 text-sm transition active:scale-95 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white">
+                className="flex items-center gap-1.5 rounded-full border border-line bg-sunken px-3.5 py-2 text-sm transition active:scale-95 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white">
                 <Icon name={c.icon} size={16} /> {c.label}
               </button>
             ))}
@@ -72,14 +72,14 @@ export function ExpenseSheet({ circleId, members, open, onClose }: { circleId: s
 
         <label className="grid gap-1.5 text-sm font-medium text-ink-soft">
           چه کسی پرداخت کرد؟
-          <select value={payer} onChange={(e) => setPayer(e.target.value)} className="h-12 rounded-2xl border border-white/70 bg-white/80 px-4 text-base text-ink">
+          <select value={payer} onChange={(e) => setPayer(e.target.value)} className="h-12 rounded-xl border border-line bg-white px-4 text-base text-ink">
             {members.map((m) => <option key={m.id} value={m.id}>{m.display_name}{m.is_me ? " (من)" : ""}</option>)}
           </select>
         </label>
 
         <fieldset className="grid gap-3">
           <legend className="mb-1 text-sm font-medium text-ink-soft">چطور تقسیم شود؟</legend>
-          <div role="tablist" className="grid grid-cols-4 gap-1 rounded-full bg-white/50 p-1">
+          <div role="tablist" className="grid grid-cols-4 gap-1 rounded-full bg-sunken p-1">
             {MODES.map((m) => (
               <button type="button" role="tab" key={m.id} aria-selected={draft.mode === m.id} onClick={() => patch({ mode: m.id, values: {} })}
                 className="h-9 rounded-full text-sm font-semibold transition aria-selected:bg-ink aria-selected:text-white">
@@ -91,7 +91,7 @@ export function ExpenseSheet({ circleId, members, open, onClose }: { circleId: s
             {members.map((m) => {
               const on = !!draft.included[m.id];
               return (
-                <li key={m.id} className="flex items-center gap-3 rounded-2xl bg-white/50 px-3 py-2">
+                <li key={m.id} className="flex items-center gap-3 rounded-2xl bg-sunken px-3 py-2">
                   <input type="checkbox" checked={on} onChange={(e) => patch({ included: { ...draft.included, [m.id]: e.target.checked } })} aria-label={`${m.display_name} در تقسیم باشد`} className="size-5 accent-[#ff4f70]" />
                   <Avatar name={m.display_name} size={30} />
                   <span className="flex-1 truncate text-sm font-medium">{m.display_name}</span>
@@ -99,7 +99,7 @@ export function ExpenseSheet({ circleId, members, open, onClose }: { circleId: s
                     <label className="flex items-center gap-1 text-xs text-ink-soft">
                       <input inputMode="numeric" dir="ltr" aria-label={`مقدار ${m.display_name}`} value={draft.values[m.id] ? groupDigits((draft.values[m.id] as number) / (draft.mode === "exact" ? 10 : 1)) : ""}
                         onChange={(e) => { const n = parseToman(e.target.value); setValue(m.id, draft.mode === "exact" ? toRial(n) : n); }}
-                        placeholder={draft.mode === "shares" ? "۱" : "۰"} className="h-9 w-24 rounded-xl border border-white/70 bg-white/80 px-2 text-center text-ink" />
+                        placeholder={draft.mode === "shares" ? "۱" : "۰"} className="h-9 w-24 rounded-xl border border-line bg-sunken px-2 text-center text-ink" />
                       {unit}
                     </label>
                   )}
@@ -111,7 +111,7 @@ export function ExpenseSheet({ circleId, members, open, onClose }: { circleId: s
         </fieldset>
 
         {(add.error || (showProblem && problem)) && <p role="alert" className="text-sm text-coral-deep">{add.error?.message ?? problem}</p>}
-        <div className="sticky -bottom-5 -mx-1 bg-gradient-to-t from-white/90 via-white/70 to-transparent px-1 pb-1 pt-4 sm:-bottom-7">
+        <div className="sticky -bottom-5 -mx-1 bg-gradient-to-t from-white via-white/90 to-transparent px-1 pb-1 pt-4 sm:-bottom-7">
           <Button type="submit" size="lg" className="w-full" loading={add.isPending}>
             {total > 0 ? `ثبت ${formatToman(total)}` : "ثبت هزینه"}
           </Button>

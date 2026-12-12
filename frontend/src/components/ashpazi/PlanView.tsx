@@ -24,8 +24,8 @@ function Shopping({ circleId, start, end, canEdit }: { circleId: string; start: 
   if (!data) return <ErrorState message={error?.message ?? "خطا"} onRetry={() => refetch()} />;
   if (!data.rows.length) return null;
   return (
-    <section className="glass grid gap-3 rounded-3xl p-4" aria-label="لیست خرید">
-      <div className="flex items-end justify-between"><h3 className="display text-lg font-extrabold">لیست خرید این هفته</h3><p className="font-bold">{formatToman(data.total)}</p></div>
+    <section className="surface grid gap-3 rounded-3xl p-4" aria-label="لیست خرید">
+      <div className="flex items-end justify-between"><h3 className="display text-lg">لیست خرید این هفته</h3><p className="font-bold">{formatToman(data.total)}</p></div>
       <ul className="grid gap-1.5 text-sm">
         {data.rows.map((r) => (
           <li key={r.ingredient} className="flex justify-between gap-3"><span>{r.name} <span className="text-ink-soft">· {fmtQty(r.qty, r.unit as Unit)}</span></span><span className="tabular-nums">{r.price == null ? "—" : formatToman(r.cost)}</span></li>
@@ -33,9 +33,9 @@ function Shopping({ circleId, start, end, canEdit }: { circleId: string; start: 
       </ul>
       {data.missing.length > 0 && <p role="note" className="text-xs text-coral-deep">قیمت {data.missing.join("، ")} ثبت نشده؛ جمع بالا کمتر از واقعیت است.</p>}
       {data.purchase ? (
-        <p className="inline-flex items-center gap-1 justify-self-start rounded-full bg-mint/20 px-3 py-1 text-xs font-bold text-mint"><Icon name="check" size={14} /> {formatToman(data.purchase.amount)} در دفتر خرج‌ها ثبت شد</p>
+        <p className="inline-flex items-center gap-1 justify-self-start rounded-full bg-mint-tint px-3 py-1 text-xs font-bold text-mint"><Icon name="check" size={14} /> {formatToman(data.purchase.amount)} در دفتر خرج‌ها ثبت شد</p>
       ) : canEdit && (
-        <div className="grid gap-2 border-t border-white/60 pt-3">
+        <div className="grid gap-2 border-t border-line pt-3">
           <Field label="مبلغ واقعی فاکتور (تومان، اختیاری)" inputMode="numeric" value={actual ? faNum(parseToman(actual)) : ""} onChange={(e) => setActual(String(parseToman(e.target.value) || ""))} hint="خالی بگذاری، جمع تخمینی ثبت می‌شود و بین همه‌ی اعضا تقسیم می‌شود." />
           <Button loading={buy.isPending} onClick={() => buy.mutate({ start, end, amount: actual ? toRial(parseToman(actual)) : null })}><Icon name="coins" size={16} /> خرید انجام شد؛ تقسیم کن</Button>
           {buy.error && <p role="alert" className="text-sm text-coral-deep">{buy.error.message}</p>}
@@ -63,8 +63,8 @@ export function PlanView({ circleId, canEdit }: { circleId: string; canEdit: boo
     <div className="grid gap-4">
       {!data?.length && <Empty title="هفته‌ی بعد چی بپزیم؟" hint={canEdit ? "غذاها را در برنامه بچین؛ لیست خرید و هزینه خودکار ساخته می‌شود." : undefined} />}
       {days.map((day, i) => (
-        <article key={day} className="glass grid gap-2 rounded-3xl p-3.5">
-          <h3 className="display text-base font-extrabold">{["امروز", "فردا"][i] ?? shortDate(day)}{i < 2 && <span className="text-xs font-medium text-ink-soft"> · {shortDate(day)}</span>}</h3>
+        <article key={day} className="surface grid gap-2 rounded-3xl p-3.5">
+          <h3 className="display text-base">{["امروز", "فردا"][i] ?? shortDate(day)}{i < 2 && <span className="text-xs font-medium text-ink-soft"> · {shortDate(day)}</span>}</h3>
           {MEALS.map((m) => {
             const e = entry(day, m.id);
             return (
@@ -76,7 +76,7 @@ export function PlanView({ circleId, canEdit }: { circleId: string; canEdit: boo
                     {canEdit && !e.cooked && day <= start && (
                       <button aria-label={`پختیم ${e.title}`} disabled={cooked.isPending} onClick={() => cooked.mutate(e.id, { onSuccess: (r) => setResult({ title: e.title, ...r }) })} className="inline-flex h-9 items-center gap-1 rounded-full bg-ink px-3 text-xs font-bold text-white disabled:opacity-60"><Icon name="check" size={14} /> پختیم</button>
                     )}
-                    {e.cooked && <span className="inline-flex items-center gap-1 rounded-full bg-mint/20 px-2.5 py-1 text-xs font-bold text-mint"><Icon name="check" size={14} /> پخته شد</span>}
+                    {e.cooked && <span className="inline-flex items-center gap-1 rounded-full bg-mint-tint px-2.5 py-1 text-xs font-bold text-mint"><Icon name="check" size={14} /> پخته شد</span>}
                     {canEdit && <button aria-label={`حذف ${e.title}`} onClick={() => remove.mutate(e.id)} className="grid size-9 place-items-center rounded-full text-coral-deep"><Icon name="trash" size={16} /></button>}
                   </>
                 ) : canEdit ? (
@@ -89,7 +89,7 @@ export function PlanView({ circleId, canEdit }: { circleId: string; canEdit: boo
       ))}
       {cooked.error && <p role="alert" className="text-center text-sm text-coral-deep">{cooked.error.message}</p>}
       {result && (
-        <section role="status" data-testid="cooked-result" className="glass grid gap-1.5 rounded-3xl p-4 text-sm">
+        <section role="status" data-testid="cooked-result" className="surface grid gap-1.5 rounded-3xl p-4 text-sm">
           <div className="flex items-center justify-between"><b>{result.title} پخته شد</b><button aria-label="بستن" onClick={() => setResult(null)} className="grid size-8 place-items-center rounded-full"><Icon name="x" size={14} /></button></div>
           {result.used.length > 0 ? <p>از انبار کم شد: {result.used.map(lineText).join("، ")}</p> : <p className="text-ink-soft">چیزی از انبار کم نشد.</p>}
           {result.short.length > 0 && <p className="text-coral-deep">در انبار نبود: {result.short.map(lineText).join("، ")}</p>}

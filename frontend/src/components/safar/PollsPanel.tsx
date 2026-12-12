@@ -25,7 +25,7 @@ function PollSheet({ circleId, tripId, onClose }: { circleId: string; tripId: st
       <form noValidate className="grid gap-4" onSubmit={(e) => { e.preventDefault(); if (problem) return setShown(true); create.mutate({ question, options: clean, multiple }, { onSuccess: onClose }); }}>
         <Field label="سؤال" placeholder="کجا بریم؟" value={question} onChange={(e) => setQuestion(e.target.value)} maxLength={140} autoFocus />
         {options.map((o, i) => <Field key={i} label={`گزینه‌ی ${faNum(i + 1)}`} value={o} onChange={(e) => setOptions(options.map((x, j) => (j === i ? e.target.value : x)))} maxLength={80} />)}
-        {options.length < 8 && <Button type="button" variant="glass" size="sm" onClick={() => setOptions([...options, ""])}><Icon name="plus" size={16} /> گزینه‌ی دیگر</Button>}
+        {options.length < 8 && <Button type="button" variant="surface" size="sm" onClick={() => setOptions([...options, ""])}><Icon name="plus" size={16} /> گزینه‌ی دیگر</Button>}
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={multiple} onChange={(e) => setMultiple(e.target.checked)} className="size-5 accent-[#ff4f70]" /> چند گزینه قابل انتخاب باشد</label>
         {(create.error || (shown && problem)) && <p role="alert" className="text-sm text-coral-deep">{create.error?.message ?? problem}</p>}
         <Button type="submit" size="lg" loading={create.isPending}>ساخت نظرسنجی</Button>
@@ -44,7 +44,7 @@ function PollCard({ poll, circleId, tripId, members, canClose }: { poll: Poll; c
   };
   const lead = Math.max(...poll.options.map((o) => o.votes));
   return (
-    <article className="glass grid gap-3 rounded-3xl p-4">
+    <article className="surface grid gap-3 rounded-3xl p-4">
       <div className="flex items-start justify-between gap-2">
         <h3 className="font-bold">{poll.question}</h3>
         {poll.closed && <span className="shrink-0 rounded-full bg-ink/10 px-2.5 py-1 text-xs">بسته شد</span>}
@@ -56,8 +56,8 @@ function PollCard({ poll, circleId, tripId, members, canClose }: { poll: Poll; c
           return (
             <li key={o.id}>
               <button disabled={poll.closed || vote.isPending} aria-pressed={mine.has(o.id)} onClick={() => toggle(o.id)}
-                className="relative flex w-full items-center justify-between gap-3 overflow-hidden rounded-2xl border border-white/70 bg-white/60 px-4 py-3 text-start transition active:scale-[0.99] aria-pressed:border-ink">
-                <span className={`absolute inset-y-0 start-0 transition-[width] duration-500 ${poll.closed && o.votes === lead && lead > 0 ? "bg-mint/30" : "bg-coral/20"}`} style={{ width: `${pct}%` }} aria-hidden />
+                className="relative flex w-full items-center justify-between gap-3 overflow-hidden rounded-2xl border border-line bg-sunken px-4 py-3 text-start transition active:scale-[0.99] aria-pressed:border-ink">
+                <span className={`absolute inset-y-0 start-0 transition-[width] duration-500 ${poll.closed && o.votes === lead && lead > 0 ? "bg-mint-tint" : "bg-coral-tint"}`} style={{ width: `${pct}%` }} aria-hidden />
                 <span className="relative flex items-center gap-2 font-medium">{mine.has(o.id) && <Icon name="check" size={16} />}{o.label}</span>
                 <span className="relative text-sm font-bold tabular-nums">{faNum(o.votes)}</span>
               </button>
@@ -86,7 +86,7 @@ export function PollsPanel({ circleId, trip, members }: { circleId: string; trip
   if (error) return <ErrorState message={error.message} onRetry={() => refetch()} />;
   return (
     <section className="grid gap-4">
-      {canEdit && <Button variant="glass" className="justify-self-start" onClick={() => setAdding(true)}><Icon name="plus" size={18} /> نظرسنجی جدید</Button>}
+      {canEdit && <Button variant="surface" className="justify-self-start" onClick={() => setAdding(true)}><Icon name="plus" size={18} /> نظرسنجی جدید</Button>}
       {!data?.length ? <Empty title="نظرسنجی‌ای نیست" hint="برای تصمیم‌های گروهی، مثل مقصد یا ساعت حرکت، رأی‌گیری کنید." /> : (
         <div className="grid gap-3">{data.map((p) => <PollCard key={p.id} poll={p} circleId={circleId} tripId={trip.id} members={members} canClose={can(me?.role, "admin") || p.created_by === me?.id} />)}</div>
       )}

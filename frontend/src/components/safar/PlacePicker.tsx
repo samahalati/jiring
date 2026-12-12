@@ -24,7 +24,7 @@ export function PlacePicker({ value, pinned, onText, onPick }: { value: string; 
         hint={pinned ? "روی نقشه ثبت شد ✓" : data?.enabled ? "با تایپ، پیشنهاد مکان می‌بینی" : undefined}
         role={results.length ? "combobox" : undefined} aria-expanded={results.length ? true : undefined} aria-controls={results.length ? listId : undefined} autoComplete="off" />
       {results.length > 0 && (
-        <ul id={listId} role="listbox" aria-label="پیشنهاد مکان" className="grid gap-1 rounded-2xl bg-white/70 p-1">
+        <ul id={listId} role="listbox" aria-label="پیشنهاد مکان" className="grid gap-1 rounded-2xl bg-sunken p-1">
           {results.map((r) => (
             <li key={`${r.lat},${r.lng}`} role="option" aria-selected={false}>
               <button type="button" onClick={() => onPick(r)} className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-start text-sm transition hover:bg-white active:scale-[0.99]">

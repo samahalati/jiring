@@ -37,7 +37,7 @@ export function PendingExpenses({ circleId }: { circleId: string }) {
         const kind = i.kind ?? "add";
         const b = i.body as Partial<ExpenseIn>;
         return (
-          <li key={i.id} data-testid={i.conflict ? "conflict-item" : "pending-expense"} className="glass grid gap-1 rounded-3xl border-dashed p-4">
+          <li key={i.id} data-testid={i.conflict ? "conflict-item" : "pending-expense"} className="surface grid gap-1 rounded-3xl border-dashed p-4">
             <div className="flex items-center gap-3">
               <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-ink/10 text-ink-soft"><Icon name={i.conflict ? "swap" : "download"} size={20} className={i.conflict ? "" : "rotate-180"} /></span>
               <span className="min-w-0 flex-1">

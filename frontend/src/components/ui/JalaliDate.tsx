@@ -3,7 +3,7 @@ import { useId } from "react";
 import { faNum } from "@/lib/money";
 import { fromParts, jalaliYear, MONTHS, monthLength, toParts } from "@/lib/jdate";
 
-const sel = "h-12 min-w-0 rounded-2xl border border-white/70 bg-white/80 px-3 text-base text-ink outline-none focus:border-coral focus:ring-4 focus:ring-coral/25";
+const sel = "h-12 min-w-0 rounded-xl border border-line bg-white px-3 text-base text-ink outline-none focus:border-coral focus:border-ink focus:ring-4 focus:ring-ink/10";
 
 /** Persian date picker (day / month / year) that speaks ISO to its parent. No calendar popup to
  * fight with on mobile, and no Latin digits anywhere. */

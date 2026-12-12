@@ -24,12 +24,12 @@ export function RecipesView({ circleId, canEdit, days }: { circleId: string; can
   return (
     <section className="grid gap-3">
       <div className="flex items-center gap-2">
-        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجوی غذا" aria-label="جستجوی غذا" className="glass h-11 min-w-0 flex-1 rounded-full px-5 outline-none focus:ring-4 focus:ring-coral/25" />
-        {canEdit && <Button variant="glass" onClick={() => setAdding(true)} aria-label="دستور جدید"><Icon name="plus" size={18} /></Button>}
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجوی غذا" aria-label="جستجوی غذا" className="surface h-11 min-w-0 flex-1 rounded-full px-5 outline-none focus:border-ink focus:ring-4 focus:ring-ink/10" />
+        {canEdit && <Button variant="surface" onClick={() => setAdding(true)} aria-label="دستور جدید"><Icon name="plus" size={18} /></Button>}
       </div>
       <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label="بودجه‌ی هر نفر">
         {[undefined, ...BUDGETS].map((b) => (
-          <button key={b ?? "all"} aria-pressed={budget === b} onClick={() => setBudget(b)} className="glass shrink-0 rounded-full px-3.5 py-2 text-sm transition active:scale-95 aria-pressed:bg-ink aria-pressed:text-white">
+          <button key={b ?? "all"} aria-pressed={budget === b} onClick={() => setBudget(b)} className="surface shrink-0 rounded-full px-3.5 py-2 text-sm transition active:scale-95 aria-pressed:bg-ink aria-pressed:text-white">
             {b ? `تا نفری ${faNum(b)} تومان` : "همه"}
           </button>
         ))}
@@ -40,8 +40,8 @@ export function RecipesView({ circleId, canEdit, days }: { circleId: string; can
         <ul className="grid gap-2.5">
           {data.map((r, i) => (
             <li key={r.id} className="animate-rise" style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}>
-              <button onClick={() => setOpen(r)} className="glass flex w-full items-center gap-3 rounded-3xl p-4 text-start">
-                <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-ink text-coral"><Icon name="pot" /></span>
+              <button onClick={() => setOpen(r)} className="surface flex w-full items-center gap-3 rounded-3xl p-4 text-start">
+                <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-sunken text-ink"><Icon name="pot" /></span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-semibold">{r.title}</span>
                   <span className="block truncate text-xs text-ink-soft">{faNum(r.minutes)} دقیقه · {faNum(r.lines.length)} ماده{r.missing.length > 0 && " · قیمت ناقص"}</span>

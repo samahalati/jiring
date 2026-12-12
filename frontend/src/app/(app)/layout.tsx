@@ -30,10 +30,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     router.refresh();
   };
   return (
-    <div className="mx-auto min-h-dvh max-w-3xl px-4 pb-28 pt-4 sm:px-6">
+    <div className="min-h-dvh pb-40 sm:pb-24">
       <OfflineSync />
-      <header className="mb-6 flex items-center justify-between">
-        <Link href="/" aria-label="جیرینگ، صفحه‌ی اصلی" className="block w-32 text-ink transition active:scale-95">
+      <header className="sticky top-0 z-40 border-b border-line bg-white">
+       <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-4 sm:px-6">
+        <Link href="/" aria-label="جیرینگ، صفحه‌ی اصلی" className="block w-24 text-ink">
           <Logo still />
         </Link>
         <div className="flex items-center gap-2">
@@ -41,14 +42,17 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <button
             onClick={logout}
             aria-label={armed ? `خروج و حذف ${faNum(pending)} هزینه‌ی همگام‌نشده؟` : "خروج"}
-            className={`glass grid h-11 place-items-center rounded-full transition active:scale-90 ${armed ? "bg-coral-deep px-4 text-xs font-bold text-white" : "size-11"}`}
+            className={`grid h-10 place-items-center rounded-xl transition ${armed ? "bg-coral-deep px-4 text-xs font-bold text-white" : "size-10 text-ink-soft hover:bg-sunken hover:text-ink"}`}
           >
             {armed ? `خروج و حذف ${faNum(pending)} هزینه‌ی همگام‌نشده؟` : <Icon name="logout" />}
           </button>
         </div>
+       </div>
       </header>
-      <OfflineBanner />
-      {children}
+      <div className="mx-auto max-w-3xl px-4 pt-5 sm:px-6">
+        <OfflineBanner />
+        {children}
+      </div>
     </div>
   );
 }

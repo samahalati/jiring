@@ -10,7 +10,7 @@ import { addDays, todayIso } from "@/lib/jdate";
 import { faNum, parseToman } from "@/lib/money";
 
 const QUICK: Record<Unit, number[]> = { g: [250, 500, 1000], ml: [250, 500, 1000], piece: [1, 6, 12] };
-const chip = "rounded-full border border-white/70 bg-white/60 px-3.5 py-2 text-sm transition active:scale-95 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white";
+const chip = "rounded-full border border-line bg-sunken px-3.5 py-2 text-sm transition active:scale-95 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white";
 
 /** Add an ingredient to my pantry, or edit `item`. Quantities are in the ingredient's own unit. */
 export function PantrySheet({ circleId, ingredient, item, onClose }: { circleId: string; ingredient: { id: string; name: string; unit: string }; item?: PantryItem; onClose: () => void }) {

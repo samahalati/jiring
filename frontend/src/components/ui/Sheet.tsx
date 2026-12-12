@@ -21,11 +21,11 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   // sticky page chrome such as the tab bar.
   return createPortal(
     <div className="fixed inset-0 z-50 grid items-end sm:place-items-center" role="dialog" aria-modal="true" aria-label={title}>
-      <button aria-label="بستن" className="absolute inset-0 bg-ink/40 backdrop-blur-sm" onClick={onClose} />
-      <div className="glass animate-rise relative max-h-[92dvh] w-full overflow-y-auto rounded-t-[2rem] p-5 sm:max-w-xl sm:rounded-[2rem] sm:p-7">
+      <button aria-label="بستن" className="absolute inset-0 bg-ink/50" onClick={onClose} />
+      <div className="surface animate-rise relative max-h-[92dvh] w-full overflow-y-auto rounded-t-[2rem] p-5 sm:max-w-xl sm:rounded-3xl sm:p-7">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="display text-2xl font-extrabold">{title}</h2>
-          <button onClick={onClose} aria-label="بستن" className="grid size-9 place-items-center rounded-full hover:bg-white/60">✕</button>
+          <h2 className="display text-xl">{title}</h2>
+          <button onClick={onClose} aria-label="بستن" className="grid size-10 place-items-center rounded-full text-ink-soft hover:bg-sunken">✕</button>
         </div>
         {children}
       </div>

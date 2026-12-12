@@ -19,7 +19,7 @@ function NamePrompt() {
   const [name, setName] = useState("");
   if (!me || me.display_name) return null;
   return (
-    <form className="glass animate-pop flex items-end gap-3 rounded-3xl p-4" onSubmit={(e) => { e.preventDefault(); update.mutate(name); }}>
+    <form className="surface animate-pop flex items-end gap-3 rounded-3xl p-4" onSubmit={(e) => { e.preventDefault(); update.mutate(name); }}>
       <Field label="دوستانت تو را با چه اسمی ببینند؟" className="flex-1" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
       <Button type="submit" loading={update.isPending} disabled={!name.trim()}>ذخیره</Button>
     </form>
@@ -43,7 +43,7 @@ export default function Home() {
       <NamePrompt />
       <div className="flex items-end justify-between">
         <div>
-          <h1 className="display reveal text-4xl font-extrabold">حلقه‌های من</h1>
+          <h1 className="display text-2xl sm:text-3xl">حلقه‌های من</h1>
           <p className="text-ink-soft">دوست‌ها، خانواده، سفر، هم‌خانه‌ای‌ها.</p>
         </div>
         <Button onClick={() => setOpen(true)}><Icon name="plus" size={18} /> حلقه‌ی جدید</Button>
@@ -54,13 +54,16 @@ export default function Home() {
       ) : error && !data ? (
         <ErrorState message={error.message} onRetry={() => refetch()} />
       ) : data?.length ? (
-        <ul className="grid gap-3 sm:grid-cols-2">
-          {data.map((c, i) => (
-            <li key={c.id} className="animate-rise" style={{ animationDelay: `${i * 60}ms` }}>
-              <Link href={`/circles/${c.id}`} className="glass group grid gap-2 rounded-3xl p-5 transition duration-300 ease-[var(--ease-spring)] hover:-translate-y-1 hover:rounded-[2rem]">
-                <span className="grid size-11 place-items-center rounded-2xl bg-ink text-coral"><Icon name="users" /></span>
-                <span className="display text-xl font-bold">{c.name}</span>
-                <span className="text-xs text-ink-soft">از {jalali(c.created_at)}</span>
+        <ul className="surface divide-y divide-line overflow-hidden rounded-2xl">
+          {data.map((c) => (
+            <li key={c.id}>
+              <Link href={`/circles/${c.id}`} className="flex items-center gap-3 px-4 py-4 transition hover:bg-canvas">
+                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-sunken text-ink"><Icon name="users" /></span>
+                <span className="min-w-0 flex-1">
+                  <span className="display block truncate text-lg">{c.name}</span>
+                  <span className="block text-xs text-ink-soft">از {jalali(c.created_at)}</span>
+                </span>
+                <Icon name="back" size={18} className="rotate-180 text-ink-soft" />
               </Link>
             </li>
           ))}

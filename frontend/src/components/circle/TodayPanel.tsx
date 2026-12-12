@@ -13,15 +13,15 @@ import { can } from "@/lib/rbac";
 import { aqiBand, balanceLine, dayWord, MEAL_LABEL, nextPrayer, PRAYER_LABEL, weatherLabel } from "@/lib/today";
 import type { PrayerKey } from "@/lib/today";
 
-const TONE = { good: "bg-mint/15 text-mint", warn: "bg-amber-200/70 text-amber-900", bad: "bg-coral/20 text-coral-deep" } as const;
+const TONE = { good: "bg-mint-tint text-mint", warn: "bg-amber-tint text-amber-900", bad: "bg-coral-tint text-coral-deep" } as const;
 
 function Card({ icon, title, children, action }: { icon: IconName; title: string; children: React.ReactNode; action?: { label: string; onClick: () => void } }) {
   return (
-    <section className="glass grid gap-2.5 rounded-3xl p-4" aria-label={title}>
+    <section className="surface grid gap-3 rounded-2xl p-4" aria-label={title}>
       <div className="flex items-center gap-3">
-        <span className="grid size-10 place-items-center rounded-2xl bg-ink text-coral"><Icon name={icon} size={20} /></span>
-        <h2 className="display flex-1 text-lg font-bold">{title}</h2>
-        {action && <button onClick={action.onClick} className="rounded-full px-3 py-1.5 text-xs font-semibold text-ink-soft transition hover:bg-white/60">{action.label}</button>}
+        <span className="grid size-9 place-items-center rounded-xl bg-sunken text-ink"><Icon name={icon} size={18} /></span>
+        <h2 className="display flex-1 text-base">{title}</h2>
+        {action && <button onClick={action.onClick} className="rounded-lg px-3 py-1.5 text-sm font-bold text-ink-soft transition hover:bg-sunken hover:text-ink">{action.label}</button>}
       </div>
       {children}
     </section>
@@ -32,11 +32,11 @@ function Prayer({ times }: { times: Record<PrayerKey, string> & { method: string
   const now = new Date();
   const next = nextPrayer(times, now.getHours() * 60 + now.getMinutes());
   return (
-    <section className="glass grid gap-2.5 rounded-3xl p-4" aria-label="اوقات شرعی">
-      <h2 className="display text-lg font-bold">اوقات شرعی</h2>
+    <section className="surface grid gap-3 rounded-2xl p-4" aria-label="اوقات شرعی">
+      <h2 className="display text-base">اوقات شرعی</h2>
       <ul className="grid grid-cols-3 gap-2">
         {PRAYER_LABEL.map(([k, label]) => (
-          <li key={k} aria-current={k === next ? "time" : undefined} className={`grid gap-0.5 rounded-2xl px-2 py-2 text-center ${k === next ? "bg-ink text-white" : "bg-white/50"}`}>
+          <li key={k} aria-current={k === next ? "time" : undefined} className={`grid gap-0.5 rounded-xl px-2 py-2 text-center ${k === next ? "bg-ink text-white" : "bg-sunken"}`}>
             <span className="text-[11px] opacity-80">{label}</span>
             <span className="font-bold tabular-nums">{toFa(times[k])}</span>
           </li>
@@ -72,39 +72,54 @@ export function TodayPanel({ circleId, members, onGo }: { circleId: string; memb
   const { money, cook, trip } = t;
   const nothingMoney = money.balance === 0 && !money.to_confirm && !money.recurring_due.length && !money.budgets.length;
   return (
-    <div className="grid gap-3">
+    <div className="grid gap-4">
       <InstallCard />
-      <section className="glass grid gap-2 rounded-3xl p-5" aria-label="امروز">
+      <section className="grid gap-1.5 px-1" aria-label="امروز">
         <p className="text-sm text-ink-soft">{t.weekday}</p>
-        <h2 className="display text-3xl font-extrabold">{faNum(t.jalali.day)} {t.jalali.month_name} {faNum(t.jalali.year).replace(/٬/g, "")}</h2>
-        <div className="flex flex-wrap gap-2">
-          {t.occasions.map((o) => <span key={o} className="rounded-full bg-coral/20 px-3 py-1 text-xs font-bold text-coral-deep">{o}</span>)}
-          {t.is_holiday && <span className="rounded-full bg-ink px-3 py-1 text-xs font-bold text-white">تعطیل</span>}
-          {t.lunar.map((l) => <span key={l.name} title="بر پایه‌ی تقویم حسابی؛ ممکن است ۱ تا ۲ روز با اعلام رسمی فرق کند" className="rounded-full border border-dashed border-coral-deep/60 px-3 py-1 text-xs font-bold text-coral-deep">{l.name} <span className="font-normal">(تقریبی{l.likely_holiday ? "، احتمالاً تعطیل" : ""})</span></span>)}
+        <h2 className="display text-2xl">{faNum(t.jalali.day)} {t.jalali.month_name} {faNum(t.jalali.year).replace(/٬/g, "")}</h2>
+        <div className="flex flex-wrap gap-2 empty:hidden">
+          {t.occasions.map((o) => <span key={o} className="rounded-lg bg-coral-tint px-2.5 py-1 text-xs font-bold text-coral-deep">{o}</span>)}
+          {t.is_holiday && <span className="rounded-lg bg-ink px-2.5 py-1 text-xs font-bold text-white">تعطیل</span>}
+          {t.lunar.map((l) => <span key={l.name} title="بر پایه‌ی تقویم حسابی؛ ممکن است ۱ تا ۲ روز با اعلام رسمی فرق کند" className="rounded-lg border border-dashed border-coral-deep/60 px-2.5 py-1 text-xs font-bold text-coral-deep">{l.name} <span className="font-normal">(تقریبی{l.likely_holiday ? "، احتمالاً تعطیل" : ""})</span></span>)}
         </div>
         <Weather />
       </section>
 
-      <Prayer times={t.prayer} />
-
-      <Card icon="wallet" title="حساب‌وکتاب" action={{ label: "تسویه", onClick: () => onGo("balances") }}>
-        <p className="font-semibold">{balanceLine(money.balance)}</p>
-        {money.to_confirm > 0 && <button onClick={() => onGo("balances")} className="rounded-2xl bg-coral/20 px-3 py-2 text-start text-sm font-semibold text-coral-deep">{faNum(money.to_confirm)} پرداخت منتظر تأیید توست</button>}
-        {money.recurring_due.map((r) => (
-          <p key={r.id} className="flex justify-between text-sm"><span>{r.description} · {jalali(r.next_due)}</span><span className="tabular-nums">{formatToman(r.amount)}</span></p>
-        ))}
+      <section className="note grid gap-4 rounded-3xl p-5" aria-label="حساب‌وکتاب">
+        <div className="relative z-10 flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="text-sm font-bold text-white/70">حساب‌وکتاب</h2>
+            {money.balance === 0 ? (
+              <p className="display mt-1 text-2xl">حساب‌هایت صاف است</p>
+            ) : (
+              <p className="mt-1 flex flex-wrap items-baseline gap-x-2">
+                <span className={`display text-3xl tabular-nums ${money.balance > 0 ? "text-[#7de3b8]" : "text-[#ff9fb2]"}`}>{formatToman(Math.abs(money.balance))}</span>
+                <span className="text-sm font-bold text-white/80">{money.balance > 0 ? "طلبکاری" : "بدهکاری"}</span>
+              </p>
+            )}
+          </div>
+          <button onClick={() => onGo("balances")} className="shrink-0 rounded-xl bg-coral px-4 py-2 text-sm font-bold text-ink transition hover:bg-white">تسویه</button>
+        </div>
+        {money.to_confirm > 0 && <button onClick={() => onGo("balances")} className="relative z-10 rounded-xl bg-white px-3 py-2.5 text-start text-sm font-bold text-ink">{faNum(money.to_confirm)} پرداخت منتظر تأیید توست</button>}
         {money.budgets.map((b) => (
-          <button key={b.category} onClick={() => onGo("summary")} data-testid={`today-budget-${b.category}`} className="rounded-2xl bg-coral/20 px-3 py-2 text-start text-sm font-semibold text-coral-deep">
+          <button key={b.category} onClick={() => onGo("summary")} data-testid={`today-budget-${b.category}`} className="relative z-10 rounded-xl bg-coral-tint px-3 py-2.5 text-start text-sm font-bold text-coral-deep">
             بودجه‌ی {categoryOf(b.category).label} {b.state === "over" ? "تمام شد" : "رو به پایان است"} · {budgetLine(b)}
           </button>
         ))}
-        {nothingMoney && <p className="text-sm text-ink-soft">کاری برای امروز نیست.</p>}
-      </Card>
+        {money.recurring_due.length > 0 && (
+          <div className="relative z-10 grid gap-2 border-t border-white/15 pt-3">
+            {money.recurring_due.map((r) => (
+              <p key={r.id} className="flex justify-between gap-3 text-sm text-white/85"><span>{r.description} · {jalali(r.next_due)}</span><span className="tabular-nums">{formatToman(r.amount)}</span></p>
+            ))}
+          </div>
+        )}
+        {nothingMoney && <p className="relative z-10 text-sm text-white/70">کاری برای امروز نیست.</p>}
+      </section>
 
       <Card icon="pot" title="امروز چی بپزیم؟" action={{ label: "آشپزی", onClick: () => onGo("cook") }}>
         {cook.meals.map((m) => <p key={m.meal} className="text-sm"><b>{MEAL_LABEL[m.meal] ?? m.meal}:</b> {m.title} <span className="text-ink-soft">({faNum(m.servings)} نفر)</span></p>)}
         {cook.suggestion ? (
-            <div className="grid gap-2 rounded-2xl bg-white/50 p-3" data-testid="dinner-suggestion">
+            <div className="grid gap-2 rounded-xl bg-sunken p-3" data-testid="dinner-suggestion">
               <p className="text-sm text-ink-soft">پیشنهاد امشب از روی مواد خانه</p>
               <p className="font-semibold">{cook.suggestion.title} <span className="text-sm font-normal text-ink-soft">({faNum(cook.suggestion.servings)} نفر)</span></p>
               <p className="text-xs text-ink-soft">
@@ -136,6 +151,7 @@ export function TodayPanel({ circleId, members, onGo }: { circleId: string; memb
           ) : <p className="text-sm text-ink-soft">{dayWord(trip.days_to_go ?? 0)} شروع می‌شود</p>}
         </Card>
       )}
+      <Prayer times={t.prayer} />
       <p className="px-2 text-center text-xs text-ink-soft">{t.calendar_note}</p>
     </div>
   );

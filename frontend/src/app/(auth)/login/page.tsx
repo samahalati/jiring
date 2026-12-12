@@ -48,19 +48,22 @@ function LoginForm() {
     });
 
   return (
-    <main className="mx-auto grid min-h-dvh w-full max-w-md grid-cols-[minmax(0,1fr)] content-center gap-8 px-5 py-10">
-      <div className="reveal mx-auto w-72 text-ink sm:w-80">
-        <Logo />
+    <main className="mx-auto grid min-h-dvh w-full max-w-md grid-cols-[minmax(0,1fr)] content-start">
+      <div className="note grid justify-items-center gap-3 rounded-b-3xl px-6 pb-16 pt-14 text-center">
+        <div className="relative z-10 w-60 text-white sm:w-64">
+          <Logo />
+        </div>
+        <p className="relative z-10 max-w-64 text-sm text-white/80">دنگ و دفتر دوستانه: هزینه‌ها، تسویه و سفر در یک حلقه</p>
       </div>
       <form
-        className="glass animate-rise grid gap-5 rounded-[2rem] p-6 sm:p-8"
+        className="surface relative z-10 mx-4 -mt-8 grid gap-5 rounded-3xl p-6 shadow-xl shadow-ink/10 sm:p-8"
         onSubmit={(e) => {
           e.preventDefault();
           void (step === "phone" ? sendCode() : verify());
         }}
       >
         <div>
-          <h1 className="display text-3xl font-extrabold">{step === "phone" ? "خوش آمدی" : "کد را وارد کن"}</h1>
+          <h1 className="display text-2xl">{step === "phone" ? "خوش آمدی" : "کد را وارد کن"}</h1>
           <p className="mt-1 text-sm text-ink-soft">
             {step === "phone" ? "شماره موبایلت را بنویس تا کد تأیید برایت پیامک شود." : `کد ۶ رقمی به ${formatPhone(phone)} فرستاده شد.`}
           </p>

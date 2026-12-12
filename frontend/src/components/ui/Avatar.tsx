@@ -1,4 +1,4 @@
-const HUES = ["#ff4f70", "#4aa3e8", "#1f9d78", "#e8a23a", "#8a6fe8", "#14113a"];
+const HUES = ["#cf2d4d", "#2f6fb3", "#0e7c5b", "#a8650f", "#6b4fc4", "#14113a"];
 export function Avatar({ name, size = 36 }: { name: string; size?: number }) {
   const hue = HUES[[...name].reduce((a, c) => a + c.charCodeAt(0), 0) % HUES.length];
   return (

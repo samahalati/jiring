@@ -51,15 +51,15 @@ export function BookingPanel({ circleId, trip, canEdit }: { circleId: string; tr
   if (list.error && !list.data) return <ErrorState message={list.error.message} onRetry={() => list.refetch()} />;
   return (
     <section className="grid gap-4">
-      {canEdit && <Button variant="glass" className="justify-self-start" onClick={() => setAdding(true)}><Icon name="plus" size={18} /> رزرو جدید</Button>}
+      {canEdit && <Button variant="surface" className="justify-self-start" onClick={() => setAdding(true)}><Icon name="plus" size={18} /> رزرو جدید</Button>}
       {!list.data?.length ? <Empty title="رزروی ثبت نشده" hint="هتل، بلیت و… را اینجا نگه دار و هزینه‌اش را با یک لمس بین اعضا تقسیم کن." /> : (
         <ul className="grid gap-3">
           {list.data.map((r) => {
             const k = find(RES_KINDS, r.kind);
             return (
-              <li key={r.id} className="glass grid gap-2 rounded-3xl p-4">
+              <li key={r.id} className="surface grid gap-2 rounded-3xl p-4">
                 <div className="flex items-center gap-3">
-                  <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-ink text-coral"><Icon name={k.icon} /></span>
+                  <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-sunken text-ink"><Icon name={k.icon} /></span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-semibold">{r.title}</p>
                     <p className="truncate text-xs text-ink-soft">{k.label}{r.date && ` · ${jalali(r.date)}`}</p>
@@ -68,7 +68,7 @@ export function BookingPanel({ circleId, trip, canEdit }: { circleId: string; tr
                 </div>
                 {r.code && <p className="text-xs text-ink-soft">کد: <bdo dir="ltr" className="font-mono font-semibold text-ink">{r.code}</bdo></p>}
                 <div className="flex flex-wrap items-center gap-2">
-                  {r.expense ? <span className="inline-flex items-center gap-1 rounded-full bg-mint/20 px-3 py-1 text-xs font-bold text-mint"><Icon name="check" size={14} /> در دفتر خرج‌ها ثبت شد</span>
+                  {r.expense ? <span className="inline-flex items-center gap-1 rounded-full bg-mint-tint px-3 py-1 text-xs font-bold text-mint"><Icon name="check" size={14} /> در دفتر خرج‌ها ثبت شد</span>
                     : canEdit && !!r.amount && <Button size="sm" onClick={() => share.mutate(r.id)} loading={share.isPending && share.variables === r.id}><Icon name="coins" size={16} /> تقسیم بین همه</Button>}
                   {canEdit && !r.expense && <button onClick={() => setEditing(r)} className="mt-2 inline-flex items-center gap-1 px-2 py-1.5 text-xs font-semibold text-ink-soft"><Icon name="edit" size={14} /> ویرایش</button>}
                   {canEdit && !r.expense && <InlineConfirm icon={<Icon name="trash" size={14} />} label="حذف" confirmLabel="بله، حذف شود" onConfirm={() => remove.mutate(r.id)} />}

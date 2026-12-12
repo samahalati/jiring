@@ -25,13 +25,13 @@ export function NotificationBell() {
       <button
         aria-label={`اعلان‌ها${unread ? ` (${faNum(unread)} خوانده‌نشده)` : ""}`}
         onClick={() => { setOpen((o) => !o); if (!open && unread) markRead.mutate(); }}
-        className="glass relative grid size-11 place-items-center rounded-full transition active:scale-90"
+        className="relative grid size-10 place-items-center rounded-xl text-ink-soft transition hover:bg-sunken hover:text-ink"
       >
         <Icon name="bell" />
         {unread > 0 && <span className="animate-pop absolute -end-0.5 -top-0.5 grid min-w-5 place-items-center rounded-full bg-coral px-1 text-[11px] font-bold">{faNum(unread)}</span>}
       </button>
       {open && (
-        <div className="glass animate-pop absolute end-0 top-14 z-40 w-80 max-w-[85vw] origin-top-left rounded-3xl p-2">
+        <div className="surface animate-pop absolute end-0 top-12 z-50 w-80 max-w-[85vw] origin-top-left rounded-2xl p-2 shadow-xl">
           {items.length === 0 ? (
             <p className="p-6 text-center text-sm text-ink-soft">اعلانی نیست</p>
           ) : (
@@ -46,7 +46,7 @@ export function NotificationBell() {
                 );
                 return (
                   <li key={n.id}>
-                    {href ? <Link href={href} onClick={() => setOpen(false)} className="block rounded-2xl px-3 py-2.5 hover:bg-white/60">{body}</Link> : <div className="px-3 py-2.5">{body}</div>}
+                    {href ? <Link href={href} onClick={() => setOpen(false)} className="block rounded-2xl px-3 py-2.5 hover:bg-sunken">{body}</Link> : <div className="px-3 py-2.5">{body}</div>}
                   </li>
                 );
               })}

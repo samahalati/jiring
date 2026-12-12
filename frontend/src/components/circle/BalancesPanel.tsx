@@ -33,17 +33,17 @@ export function BalancesPanel({ circleId, members }: { circleId: string; members
   if (balances.error && !balances.data) return <ErrorState message={balances.error.message} onRetry={() => balances.refetch()} />;
   return (
     <section className="grid gap-6">
-      <div className="glass animate-pop grid gap-1 rounded-[2rem] p-6 text-center">
-        <p className="text-sm text-ink-soft">وضعیت من</p>
-        <p className={`display text-4xl font-extrabold ${mine < 0 ? "text-coral-deep" : mine > 0 ? "text-mint" : ""}`}>{mine === 0 ? "تسویه‌ای" : formatToman(mine)}</p>
-        <p className="text-sm text-ink-soft">{mine > 0 ? "از بقیه طلب داری" : mine < 0 ? "به بقیه بدهکاری" : "هیچ بدهی یا طلبی نداری"}</p>
+      <div className="note grid gap-1 rounded-3xl p-6 text-center">
+        <p className="relative z-10 text-sm font-bold text-white/70">وضعیت من</p>
+        <p className={`display relative z-10 text-3xl ${mine < 0 ? "text-[#ff9fb2]" : mine > 0 ? "text-[#7de3b8]" : ""}`}>{mine === 0 ? "تسویه‌ای" : formatToman(mine)}</p>
+        <p className="relative z-10 text-sm text-white/80">{mine > 0 ? "از بقیه طلب داری" : mine < 0 ? "به بقیه بدهکاری" : "هیچ بدهی یا طلبی نداری"}</p>
       </div>
 
       <div className="grid gap-2">
-        <h2 className="display text-xl font-bold">تراز اعضا</h2>
+        <h2 className="display text-lg">تراز اعضا</h2>
         <ul className="grid gap-2">
           {balances.data?.map((b) => (
-            <li key={b.member} className="glass flex items-center gap-3 rounded-2xl px-4 py-3">
+            <li key={b.member} className="surface flex items-center gap-3 rounded-2xl px-4 py-3">
               <Avatar name={b.display_name} /> <span className="flex-1 font-medium">{b.display_name}</span>
               <span className={`font-bold tabular-nums ${b.balance < 0 ? "text-coral-deep" : b.balance > 0 ? "text-mint" : "text-ink-soft"}`}>{formatToman(b.balance, { sign: true })}</span>
             </li>
@@ -53,30 +53,30 @@ export function BalancesPanel({ circleId, members }: { circleId: string; members
 
       {pending.length > 0 && (
         <div className="grid gap-2">
-          <h2 className="display text-xl font-bold">منتظر تأیید</h2>
+          <h2 className="display text-lg">منتظر تأیید</h2>
           {pending.map((s: Settlement) => (
-            <div key={s.id} className="glass flex flex-wrap items-center gap-3 rounded-2xl px-4 py-3">
+            <div key={s.id} className="surface flex flex-wrap items-center gap-3 rounded-2xl px-4 py-3">
               <span className="flex-1 text-sm">{name(s.sender)} ← {name(s.receiver)} · <b>{formatToman(s.amount)}</b></span>
               {s.receiver === me?.id && <Button size="sm" loading={confirm.isPending} onClick={() => confirm.mutate(s.id)}><Icon name="check" size={16} /> دریافت شد</Button>}
               {(s.receiver === me?.id || s.sender === me?.id) && <Button size="sm" variant="ghost" onClick={() => reject.mutate(s.id)}>رد</Button>}
-              {s.sender === me?.id && <Button size="sm" variant="glass" loading={pay.isPending} onClick={() => pay.mutateAsync(s.id).then((r) => window.location.assign(r.payment_url))}><Icon name="card" size={16} /> پرداخت آنلاین</Button>}
+              {s.sender === me?.id && <Button size="sm" variant="surface" loading={pay.isPending} onClick={() => pay.mutateAsync(s.id).then((r) => window.location.assign(r.payment_url))}><Icon name="card" size={16} /> پرداخت آنلاین</Button>}
             </div>
           ))}
         </div>
       )}
 
       <div className="grid gap-2">
-        <h2 className="display text-xl font-bold">پیشنهاد تسویه <span className="text-sm font-normal text-ink-soft">(کم‌ترین تعداد پرداخت)</span></h2>
+        <h2 className="display text-lg">پیشنهاد تسویه <span className="text-sm font-normal text-ink-soft">(کم‌ترین تعداد پرداخت)</span></h2>
         {!plan.data?.length ? (
           <Empty title="همه‌چیز تسویه است" hint="هیچ‌کس به دیگری بدهکار نیست." />
         ) : (
           plan.data.map((t) => (
-            <div key={`${t.sender}-${t.receiver}`} className="glass animate-rise grid gap-3 rounded-3xl p-4">
+            <div key={`${t.sender}-${t.receiver}`} className="surface animate-rise grid gap-3 rounded-3xl p-4">
               <p className="flex items-center gap-2 font-semibold"><Icon name="swap" size={18} className="text-coral-deep" /> {name(t.sender)} باید به {name(t.receiver)} بدهد <b className="ms-auto tabular-nums">{formatToman(t.amount)}</b></p>
               {(t.sender === me?.id || t.receiver === me?.id) && (
                 <div className="flex flex-wrap gap-2">
                   {t.sender === me?.id && <Button size="sm" loading={record.isPending || pay.isPending} onClick={() => payOnline(t)}><Icon name="card" size={16} /> پرداخت آنلاین</Button>}
-                  <Button size="sm" variant="glass" loading={record.isPending} onClick={() => record.mutate({ ...t, method: "cash" })}>
+                  <Button size="sm" variant="surface" loading={record.isPending} onClick={() => record.mutate({ ...t, method: "cash" })}>
                     {t.sender === me?.id ? "نقدی پرداختم" : "نقدی دریافت کردم"}
                   </Button>
                 </div>

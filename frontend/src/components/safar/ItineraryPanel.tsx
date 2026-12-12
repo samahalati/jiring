@@ -74,15 +74,15 @@ export function ItineraryPanel({ circleId, trip, canEdit }: { circleId: string; 
       {days.map((day, idx) => (
         <div key={day} className="grid gap-2">
           <div className="flex items-center justify-between">
-            <h3 className="display text-lg font-extrabold">روز {faNum(idx + 1)} <span className="text-sm font-medium text-ink-soft">· {jalali(day)}</span>{holidays.has(day) && <span className="ms-2 rounded-full bg-coral/20 px-2 py-0.5 text-xs font-bold text-coral-deep">تعطیل نوروز</span>}</h3>
-            {canEdit && <button onClick={() => setAdding(day)} className="grid size-9 place-items-center rounded-full bg-white/60 transition active:scale-90" aria-label={`افزودن برنامه برای روز ${faNum(idx + 1)}`}><Icon name="plus" size={18} /></button>}
+            <h3 className="display text-lg">روز {faNum(idx + 1)} <span className="text-sm font-medium text-ink-soft">· {jalali(day)}</span>{holidays.has(day) && <span className="ms-2 rounded-full bg-coral-tint px-2 py-0.5 text-xs font-bold text-coral-deep">تعطیل نوروز</span>}</h3>
+            {canEdit && <button onClick={() => setAdding(day)} className="grid size-9 place-items-center rounded-full bg-sunken transition active:scale-90" aria-label={`افزودن برنامه برای روز ${faNum(idx + 1)}`}><Icon name="plus" size={18} /></button>}
           </div>
           {(byDay.get(day) ?? []).map((i) => {
             const k = find(ITEM_KINDS, i.kind);
             return (
-              <article key={i.id} className="glass grid gap-1 rounded-2xl p-3.5">
+              <article key={i.id} className="surface grid gap-1 rounded-2xl p-3.5">
                 <div className="flex items-center gap-3">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-ink text-coral"><Icon name={k.icon} size={20} /></span>
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-sunken text-ink"><Icon name={k.icon} size={20} /></span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-semibold">{i.title}</p>
                     <p className="truncate text-xs text-ink-soft">{[i.time && faNum(Number(i.time.slice(0, 2))) + ":" + i.time.slice(3, 5).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[+d]!), i.place].filter(Boolean).join(" · ") || k.label}</p>

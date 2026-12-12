@@ -21,10 +21,10 @@ export function InstallCard() {
   if (hidden || (!ev && !ios)) return null;
   const dismiss = () => { localStorage.setItem(DISMISS, "1"); setHidden(true); };
   return (
-    <section className="glass animate-pop flex items-center gap-3 rounded-3xl p-4" aria-label="نصب برنامه">
+    <section className="surface animate-pop flex items-center gap-3 rounded-3xl p-4" aria-label="نصب برنامه">
       <p className="flex-1 text-sm"><b>جیرینگ را نصب کن.</b> {ev ? "مثل یک برنامه باز می‌شود و بدون اینترنت هم هزینه ثبت می‌کند." : "در سافاری: دکمه‌ی اشتراک‌گذاری ← «Add to Home Screen»."}</p>
       {ev && <Button size="sm" onClick={() => void ev.prompt().then(() => setEv(null))}>نصب</Button>}
-      <button onClick={dismiss} aria-label="بعداً" className="grid size-8 place-items-center rounded-full text-ink-soft hover:bg-white/60">✕</button>
+      <button onClick={dismiss} aria-label="بعداً" className="grid size-8 place-items-center rounded-full text-ink-soft hover:bg-sunken">✕</button>
     </section>
   );
 }

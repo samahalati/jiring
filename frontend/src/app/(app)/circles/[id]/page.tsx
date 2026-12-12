@@ -41,25 +41,30 @@ function CircleView() {
   const [adding, setAdding] = useState(false);
 
   if (!hydrated || circle.isLoading || members.isLoading) return <div className="grid place-items-center py-24"><Dots /></div>;
-  if (!circle.data || !members.data) return <p className="glass rounded-3xl p-8 text-center">این حلقه پیدا نشد.</p>;
+  if (!circle.data || !members.data) return <p className="surface rounded-3xl p-8 text-center">این حلقه پیدا نشد.</p>;
   const list = members.data;
 
   return (
     <main className="grid gap-5">
-      <div>
-        <Link href="/" className="mb-2 inline-flex items-center gap-1 text-sm text-ink-soft"><Icon name="back" size={16} /> همه‌ی حلقه‌ها</Link>
-        <h1 className="display reveal text-4xl font-extrabold">{circle.data.name}</h1>
-        <p className="text-sm text-ink-soft">{faNum(list.length)} عضو</p>
+      <div className="min-w-0">
+        <div className="flex items-center justify-between gap-3 text-sm text-ink-soft">
+          <Link href="/" className="inline-flex items-center gap-1 hover:text-ink"><Icon name="back" size={16} /> همه‌ی حلقه‌ها</Link>
+          <p>{faNum(list.length)} عضو</p>
+        </div>
+        <h1 className="display truncate text-2xl sm:text-3xl">{circle.data.name}</h1>
       </div>
-      {payment && <p role="status" className={`animate-pop rounded-2xl px-4 py-3 text-sm font-semibold ${payment === "success" ? "bg-mint/15 text-mint" : "bg-coral/20 text-coral-deep"}`}>{payment === "success" ? "پرداخت با موفقیت انجام و تسویه ثبت شد." : "پرداخت انجام نشد."}</p>}
+      {payment && <p role="status" className={`animate-pop rounded-2xl px-4 py-3 text-sm font-semibold ${payment === "success" ? "bg-mint-tint text-mint" : "bg-coral-tint text-coral-deep"}`}>{payment === "success" ? "پرداخت با موفقیت انجام و تسویه ثبت شد." : "پرداخت انجام نشد."}</p>}
 
-      <nav role="tablist" className="glass sticky top-2 z-30 grid grid-cols-7 gap-1 rounded-full p-1">
-        {TABS.map((t) => (
-          <button key={t.id} role="tab" aria-label={t.label} aria-selected={tab === t.id} onClick={() => setTab(t.id)}
-            className="flex h-11 items-center justify-center gap-1.5 rounded-full text-sm font-semibold transition aria-selected:bg-ink aria-selected:text-white">
-            <Icon name={t.icon} size={17} /> <span className="hidden sm:inline">{t.label}</span>
-          </button>
-        ))}
+      {/* Labelled tabs: a bottom bar under the thumb on phones, a segmented bar on wider screens. */}
+      <nav role="tablist" aria-label="بخش‌های حلقه" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] sm:sticky sm:inset-x-auto sm:bottom-auto sm:top-[4.25rem] sm:rounded-2xl sm:border sm:pb-0">
+        <div className="mx-auto grid max-w-3xl grid-cols-7 sm:gap-1 sm:p-1">
+          {TABS.map((t) => (
+            <button key={t.id} role="tab" aria-label={t.label} aria-selected={tab === t.id} onClick={() => setTab(t.id)}
+              className="relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-bold text-ink-soft transition-colors hover:text-ink aria-selected:text-ink sm:min-h-11 sm:flex-row sm:gap-1.5 sm:rounded-xl sm:text-sm sm:aria-selected:bg-ink sm:aria-selected:text-white max-sm:aria-selected:after:absolute max-sm:aria-selected:after:inset-x-3 max-sm:aria-selected:after:top-0 max-sm:aria-selected:after:h-0.5 max-sm:aria-selected:after:rounded-full max-sm:aria-selected:after:bg-coral">
+              <Icon name={t.icon} size={20} /> <span aria-hidden className="max-w-full truncate px-0.5">{t.label}</span>
+            </button>
+          ))}
+        </div>
       </nav>
 
       <div key={tab} className="animate-rise">
@@ -73,10 +78,10 @@ function CircleView() {
       </div>
 
       {tab !== "trips" && tab !== "cook" && can(list.find((m) => m.is_me)?.role, "member") && (
-      <div className="pointer-events-none fixed inset-x-0 bottom-6 z-40 mx-auto flex max-w-3xl px-4 sm:px-6">
+      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-3xl px-4 sm:bottom-6 sm:px-6">
         <button onClick={() => setAdding(true)} aria-label="افزودن هزینه"
-          className="pointer-events-auto ms-auto grid size-16 place-items-center rounded-full bg-coral text-ink shadow-[0_14px_34px_-8px_rgb(255_79_112/0.8)] transition duration-300 ease-[var(--ease-spring)] hover:rounded-3xl hover:rotate-90 active:scale-90">
-          <Icon name="plus" size={28} />
+          className="pointer-events-auto ms-auto inline-flex h-12 items-center gap-2 rounded-xl bg-coral px-4 font-bold text-ink shadow-lg shadow-ink/20 transition hover:bg-coral-deep hover:text-white active:scale-[0.97]">
+          <Icon name="plus" size={20} /> هزینه‌ی جدید
         </button>
       </div>
       )}

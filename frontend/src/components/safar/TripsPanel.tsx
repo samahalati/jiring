@@ -31,13 +31,13 @@ export function TripsPanel({ circleId, members }: { circleId: string; members: M
   return (
     <section className="grid gap-4">
       {canEdit && (
-        <div className="glass relative overflow-hidden rounded-3xl p-5">
-          <div className="pointer-events-none absolute -end-6 -top-6 size-28 rounded-full bg-coral/30 blur-2xl" />
+        <div className="surface relative overflow-hidden rounded-3xl p-5">
+          <div className="pointer-events-none absolute -end-6 -top-6 size-28 rounded-full bg-coral-tint blur-2xl" />
           <p className="text-sm text-ink-soft">هر وقت، هر جا</p>
-          <p className="display mb-3 text-2xl font-extrabold">سفر بعدی‌تان را برنامه‌ریزی کنید</p>
+          <p className="display mb-3 text-xl">سفر بعدی‌تان را برنامه‌ریزی کنید</p>
           <div className="flex flex-wrap gap-2">
             <Button size="sm" onClick={() => setSheet("plain")}><Icon name="plus" size={16} /> سفر جدید</Button>
-            {nowruzSoon && <Button size="sm" variant="glass" onClick={() => setSheet("nowruz")}><Icon name="calendar" size={16} /> برنامه‌ی نوروز ({faNum(left)} روز مانده)</Button>}
+            {nowruzSoon && <Button size="sm" variant="surface" onClick={() => setSheet("nowruz")}><Icon name="calendar" size={16} /> برنامه‌ی نوروز ({faNum(left)} روز مانده)</Button>}
           </div>
         </div>
       )}
@@ -55,14 +55,14 @@ export function TripsPanel({ circleId, members }: { circleId: string; members: M
             const k = find(TRIP_KINDS, t.kind);
             return (
               <li key={t.id} className="animate-rise" style={{ animationDelay: `${Math.min(i, 6) * 50}ms` }}>
-                <Link href={`/circles/${circleId}/trips/${t.id}`} className="glass flex items-center gap-4 rounded-3xl p-4 transition active:scale-[0.99]">
-                  <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-ink text-coral"><Icon name={k.icon} size={26} /></span>
+                <Link href={`/circles/${circleId}/trips/${t.id}`} className="surface flex items-center gap-4 rounded-3xl p-4 transition active:scale-[0.99]">
+                  <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-sunken text-ink"><Icon name={k.icon} size={26} /></span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-lg font-bold">{t.title}</span>
                     <span className="block truncate text-xs text-ink-soft">{t.destination || k.label} · {jalaliShort(t.start_date)} تا {jalaliShort(t.end_date)} · {faNum(inclusiveDays(t.start_date, t.end_date))} روز</span>
                     {t.budget != null && <span className="block text-xs text-ink-soft">بودجه: {formatToman(t.budget)}</span>}
                   </span>
-                  <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold ${c.tone === "now" ? "bg-mint/20 text-mint" : c.tone === "past" ? "bg-ink/10 text-ink-soft" : "bg-coral/20 text-coral-deep"}`}>{c.text}</span>
+                  <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold ${c.tone === "now" ? "bg-mint-tint text-mint" : c.tone === "past" ? "bg-ink/10 text-ink-soft" : "bg-coral-tint text-coral-deep"}`}>{c.text}</span>
                 </Link>
               </li>
             );

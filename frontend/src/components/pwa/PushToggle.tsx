@@ -22,7 +22,7 @@ export function PushToggle() {
     } catch { setState("error"); }
   }
   return (
-    <div className="border-t border-white/60 px-3 pb-2 pt-3 text-sm">
+    <div className="border-t border-line px-3 pb-2 pt-3 text-sm">
       <button role="switch" aria-checked={on} disabled={state === "busy"} onClick={toggle} className="flex w-full items-center justify-between gap-3 font-semibold">
         <span>اعلان روی این دستگاه</span>
         <span aria-hidden className={`h-6 w-11 rounded-full p-0.5 transition ${on ? "bg-mint" : "bg-ink/20"}`}><span className={`block size-5 rounded-full bg-white transition ${on ? "-translate-x-5" : ""}`} /></span>

@@ -45,7 +45,7 @@ Without Docker: `make demo-local` (needs Redis on :6379, the backend venv and `n
 | **Money** | `Money` value object, integer Rials only, largest-remainder `allocate` proven by property tests |
 | **Reliability** | `Idempotency-Key` on writes, transactional outbox (at-least-once, `skip_locked` relay), DB constraints as the arbiter of races |
 | **Payments** | `PaymentGateway` protocol, Zarinpal + fake adapters, server-side verify, replay-safe callbacks |
-| **Frontend** | Typed client generated from OpenAPI, live split preview, Persian digits everywhere (input normalised both ways), RTL-first with logical properties, motion (morphing buttons, spring sheets) |
+| **Frontend** | Typed client generated from OpenAPI, live split preview, Persian digits everywhere (input normalised both ways), RTL-first with logical properties, one "ledger" design system (flat ruled surfaces, single coral accent, Vazirmatn only), a labelled bottom tab bar under the thumb, motion only in response to a tap |
 
 ## Quality gates (CI)
 `ruff` · `mypy --strict` · `import-linter` (architecture) · migrations-in-sync · `pytest` on **SQLite and Postgres** · OpenAPI-in-sync with the TS client · `tsc` · `vitest` · `next build` · **Playwright e2e** (mobile + desktop, seeded stack, RTL/overflow/Latin-digit guards, role checks). Plus `pip-audit`, `npm audit`, `gitleaks`, **CodeQL**, weekly Dependabot, and a job that **builds both Docker images and boots them** (this is what catches a dependency missing from an image). Tagging `vX.Y.Z` builds and pushes both images to GHCR and cuts a GitHub Release (`release.yml`).
@@ -111,4 +111,4 @@ Keep the private key secret; the public key is served to browsers by `GET /api/v
 |---|---|---|---|---|
 | ![](docs/demo/12-today.png) | ![](docs/demo/13-recurring.png) | ![](docs/demo/14-cook.png) | ![](docs/demo/15-offline-queue.png) | ![](docs/demo/16-conflict.png) |
 
-Core tour (expenses, roles, trips): [docs/demo/tour.webm](docs/demo/tour.webm), recorded by Playwright against the seeded stack. The second row above was captured the same way and shows the newer Today, Ashpazi and offline flows.
+Core tour (expenses, roles, trips): [docs/demo/tour.webm](docs/demo/tour.webm), recorded by Playwright against the seeded stack (`frontend/scripts/record-tour.cjs`). The second row above was captured the same way and shows the newer Today, Ashpazi and offline flows.
