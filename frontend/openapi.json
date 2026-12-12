@@ -4,6 +4,27 @@ info:
   version: 0.1.0
   description: 'جیرینگ: shared expenses, trips, cooking and the city, in one circle.'
 paths:
+  /api/v1/ashpazi/ingredients/:
+    get:
+      operationId: v1_ashpazi_ingredients_list
+      parameters:
+      - in: query
+        name: q
+        schema:
+          type: string
+      tags:
+      - ashpazi
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Ingredient'
+          description: ''
   /api/v1/auth/logout/:
     post:
       operationId: v1_auth_logout_create
@@ -410,6 +431,94 @@ paths:
               schema:
                 $ref: '#/components/schemas/Invite'
           description: ''
+  /api/v1/circles/{circle_id}/meal-plan/:
+    get:
+      operationId: v1_circles_meal_plan_list
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+      tags:
+      - ashpazi
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PlanEntry'
+          description: ''
+    put:
+      operationId: v1_circles_meal_plan_update
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - ashpazi
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlanEntryInRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PlanEntryInRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PlanEntryInRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlanEntry'
+          description: ''
+  /api/v1/circles/{circle_id}/meal-plan/{id}/:
+    delete:
+      operationId: v1_circles_meal_plan_destroy
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - ashpazi
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/circles/{circle_id}/members/:
     get:
       operationId: v1_circles_members_list
@@ -503,6 +612,161 @@ paths:
               schema:
                 $ref: '#/components/schemas/Membership'
           description: ''
+  /api/v1/circles/{circle_id}/recipes/:
+    get:
+      operationId: v1_circles_recipes_list
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: max_per_serving
+        schema:
+          type: integer
+        description: Rials
+      - in: query
+        name: q
+        schema:
+          type: string
+      tags:
+      - ashpazi
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Recipe'
+          description: ''
+    post:
+      operationId: v1_circles_recipes_create
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - ashpazi
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecipeInRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RecipeInRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RecipeInRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recipe'
+          description: ''
+  /api/v1/circles/{circle_id}/recipes/{id}/:
+    get:
+      operationId: v1_circles_recipes_retrieve
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: servings
+        schema:
+          type: integer
+      tags:
+      - ashpazi
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recipe'
+          description: ''
+    put:
+      operationId: v1_circles_recipes_update
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - ashpazi
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecipeInRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RecipeInRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RecipeInRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recipe'
+          description: ''
+    delete:
+      operationId: v1_circles_recipes_destroy
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - ashpazi
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/circles/{circle_id}/settle-up/:
     get:
       operationId: v1_circles_settle_up_list
@@ -663,6 +927,69 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Settlement'
+          description: ''
+  /api/v1/circles/{circle_id}/shopping/:
+    get:
+      operationId: v1_circles_shopping_retrieve
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+      tags:
+      - ashpazi
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Shopping'
+          description: ''
+    post:
+      operationId: v1_circles_shopping_create
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - ashpazi
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BuyInRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BuyInRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BuyInRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Purchase'
           description: ''
   /api/v1/circles/{circle_id}/summary/:
     get:
@@ -1671,6 +1998,22 @@ components:
       - balance
       - display_name
       - member
+    BuyInRequest:
+      type: object
+      properties:
+        start:
+          type: string
+          format: date
+        end:
+          type: string
+          format: date
+        amount:
+          type: integer
+          minimum: 1
+          nullable: true
+      required:
+      - end
+      - start
     CategoryEnum:
       enum:
       - food
@@ -1729,6 +2072,30 @@ components:
           maxLength: 80
       required:
       - name
+    CostedLine:
+      type: object
+      properties:
+        ingredient_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        unit:
+          $ref: '#/components/schemas/IngredientUnitEnum'
+        qty:
+          type: integer
+        price:
+          type: integer
+          nullable: true
+        cost:
+          type: integer
+      required:
+      - cost
+      - ingredient_id
+      - name
+      - price
+      - qty
+      - unit
     Count:
       type: object
       properties:
@@ -1860,6 +2227,41 @@ components:
           maxLength: 60
       required:
       - name
+    Ingredient:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        unit:
+          $ref: '#/components/schemas/IngredientUnitEnum'
+        pack_qty:
+          type: integer
+        price:
+          type: integer
+          nullable: true
+        price_30d:
+          type: integer
+          nullable: true
+      required:
+      - id
+      - name
+      - pack_qty
+      - price
+      - price_30d
+      - unit
+    IngredientUnitEnum:
+      enum:
+      - g
+      - ml
+      - piece
+      type: string
+      description: |-
+        * `g` - Gram
+        * `ml` - Millilitre
+        * `piece` - Piece
     Invite:
       type: object
       properties:
@@ -1985,6 +2387,19 @@ components:
       required:
       - amount
       - member
+    LineInRequest:
+      type: object
+      properties:
+        ingredient:
+          type: string
+          format: uuid
+        qty:
+          type: integer
+          maximum: 1000000
+          minimum: 1
+      required:
+      - ingredient
+      - qty
     LogoutRequest:
       type: object
       properties:
@@ -2001,6 +2416,14 @@ components:
           items:
             type: string
             format: uuid
+    MealEnum:
+      enum:
+      - lunch
+      - dinner
+      type: string
+      description: |-
+        * `lunch` - Lunch
+        * `dinner` - Dinner
     MemberTotal:
       type: object
       properties:
@@ -2416,6 +2839,54 @@ components:
           format: uri
       required:
       - payment_url
+    PlanEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        day:
+          type: string
+          format: date
+        meal:
+          $ref: '#/components/schemas/MealEnum'
+        recipe:
+          type: string
+          format: uuid
+        title:
+          type: string
+        servings:
+          type: integer
+        total:
+          type: integer
+      required:
+      - day
+      - id
+      - meal
+      - recipe
+      - servings
+      - title
+      - total
+    PlanEntryInRequest:
+      type: object
+      properties:
+        day:
+          type: string
+          format: date
+        meal:
+          $ref: '#/components/schemas/MealEnum'
+        recipe:
+          type: string
+          format: uuid
+        servings:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 4
+      required:
+      - day
+      - meal
+      - recipe
     Poll:
       type: object
       properties:
@@ -2493,6 +2964,94 @@ components:
       - label
       - voters
       - votes
+    Purchase:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        amount:
+          type: integer
+        expense:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - amount
+      - expense
+      - id
+    Recipe:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        base_servings:
+          type: integer
+        minutes:
+          type: integer
+        steps:
+          type: string
+        is_public:
+          type: boolean
+        servings:
+          type: integer
+        total:
+          type: integer
+        per_serving:
+          type: integer
+        missing:
+          type: array
+          items:
+            type: string
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/CostedLine'
+      required:
+      - base_servings
+      - id
+      - is_public
+      - lines
+      - minutes
+      - missing
+      - per_serving
+      - servings
+      - steps
+      - title
+      - total
+    RecipeInRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 80
+        base_servings:
+          type: integer
+          maximum: 50
+          minimum: 1
+          default: 4
+        minutes:
+          type: integer
+          maximum: 1440
+          minimum: 1
+          default: 30
+        steps:
+          type: string
+          default: ''
+          maxLength: 4000
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/LineInRequest'
+          maxItems: 40
+          minItems: 1
+      required:
+      - lines
+      - title
     Reservation:
       type: object
       properties:
@@ -2667,6 +3226,60 @@ components:
         * `pending` - Pending
         * `confirmed` - Confirmed
         * `rejected` - Rejected
+    Shopping:
+      type: object
+      properties:
+        start:
+          type: string
+          format: date
+        end:
+          type: string
+          format: date
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/ShoppingRow'
+        total:
+          type: integer
+        missing:
+          type: array
+          items:
+            type: string
+        purchase:
+          allOf:
+          - $ref: '#/components/schemas/Purchase'
+          nullable: true
+      required:
+      - end
+      - missing
+      - purchase
+      - rows
+      - start
+      - total
+    ShoppingRow:
+      type: object
+      properties:
+        ingredient:
+          type: string
+          format: uuid
+        name:
+          type: string
+        unit:
+          $ref: '#/components/schemas/IngredientUnitEnum'
+        qty:
+          type: integer
+        price:
+          type: integer
+          nullable: true
+        cost:
+          type: integer
+      required:
+      - cost
+      - ingredient
+      - name
+      - price
+      - qty
+      - unit
     SplitKindEnum:
       enum:
       - equal

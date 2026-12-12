@@ -33,6 +33,7 @@ INSTALLED_APPS = [
     "apps.notifications",
     "apps.payments",
     "apps.safar",
+    "apps.ashpazi",
 ]
 
 MIDDLEWARE = [
@@ -114,6 +115,8 @@ SPECTACULAR_SETTINGS = {
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
     "ENUM_NAME_OVERRIDES": {
+        "IngredientUnitEnum": "apps.ashpazi.models.Ingredient.Unit",
+        "MealEnum": "apps.ashpazi.models.MealPlanEntry.Meal",
         "TripKindEnum": "apps.safar.models.Trip.Kind",
         "TripStatusEnum": "apps.safar.models.Trip.Status",
         "ItineraryKindEnum": "apps.safar.models.ItineraryItem.Kind",
@@ -135,6 +138,7 @@ CELERY_TASK_REJECT_ON_WORKER_LOST = True
 CELERY_TIMEZONE = TIME_ZONE
 CELERY_BEAT_SCHEDULE = {
     "dispatch-outbox": {"task": "apps.core.tasks.dispatch_outbox", "schedule": 5.0},
+    "refresh-prices": {"task": "apps.ashpazi.tasks.refresh_prices", "schedule": 6 * 3600.0},
 }
 
 # --- Jiring -----------------------------------------------------------------
@@ -145,6 +149,7 @@ OTP = {
     "MAX_REQUESTS_PER_HOUR": 5,
     "MAX_VERIFY_ATTEMPTS": 5,
 }
+ASHPAZI_PRICE_FEED = env("ASHPAZI_PRICE_FEED", default="")  # URL or file of {ingredient: rials}
 PAYMENT_GATEWAY = env("PAYMENT_GATEWAY", default="fake")  # fake | zarinpal
 ZARINPAL_MERCHANT_ID = env("ZARINPAL_MERCHANT_ID", default="")
 ZARINPAL_SANDBOX = env.bool("ZARINPAL_SANDBOX", default=True)

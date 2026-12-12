@@ -9,6 +9,7 @@ from __future__ import annotations
 from datetime import date
 from typing import Any
 
+from django.core.management import call_command
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
@@ -104,6 +105,9 @@ class Command(BaseCommand):
             Reservation,
             {"kind": "car", "title": "کرایه‌ی ماشین", "amount": 3_200_000 * TOMAN},
         )
+        call_command(
+            "seed_ashpazi", plan_circle=circle.name, stdout=self.stdout
+        )  # string call: no import
         self.stdout.write(
             self.style.SUCCESS("demo ready: log in as 09120000001..04 (owner/admin/member/viewer)")
         )

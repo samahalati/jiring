@@ -92,3 +92,16 @@ def reservation_shared(p: dict[str, Any]) -> None:
         body=_toman(p["amount"]),
         data={"circle_id": p["circle_id"], "trip_id": p["trip_id"]},
     )  # fmt: skip
+
+
+@subscribe("ashpazi.groceries_bought")
+def groceries_bought(p: dict[str, Any]) -> None:
+    notify_members(
+        p["participant_ids"],
+        event_id=p["event_id"],
+        kind="groceries_bought",
+        exclude=p["actor_id"],
+        title="خرید مواد غذایی ثبت شد",
+        body=_toman(p["amount"]),
+        data={"circle_id": p["circle_id"]},
+    )

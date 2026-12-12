@@ -4,6 +4,22 @@
  */
 
 export interface paths {
+    "/api/v1/ashpazi/ingredients/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1_ashpazi_ingredients_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/logout/": {
         parameters: {
             query?: never;
@@ -188,6 +204,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/circles/{circle_id}/meal-plan/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1_circles_meal_plan_list"];
+        put: operations["v1_circles_meal_plan_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/circles/{circle_id}/meal-plan/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["v1_circles_meal_plan_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/circles/{circle_id}/members/": {
         parameters: {
             query?: never;
@@ -218,6 +266,38 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["v1_circles_members_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/circles/{circle_id}/recipes/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1_circles_recipes_list"];
+        put?: never;
+        post: operations["v1_circles_recipes_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/circles/{circle_id}/recipes/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1_circles_recipes_retrieve"];
+        put: operations["v1_circles_recipes_update"];
+        post?: never;
+        delete: operations["v1_circles_recipes_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/circles/{circle_id}/settle-up/": {
@@ -296,6 +376,22 @@ export interface paths {
         put?: never;
         /** @description `confirm` / `reject` are the only two transitions a settlement allows. */
         post: operations["v1_circles_settlements_reject_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/circles/{circle_id}/shopping/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1_circles_shopping_retrieve"];
+        put?: never;
+        post: operations["v1_circles_shopping_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -680,6 +776,13 @@ export interface components {
             display_name: string;
             balance: number;
         };
+        BuyInRequest: {
+            /** Format: date */
+            start: string;
+            /** Format: date */
+            end: string;
+            amount?: number | null;
+        };
         /**
          * @description * `food` - Food
          *     * `transport` - Transport
@@ -705,6 +808,15 @@ export interface components {
         };
         CircleRequest: {
             name: string;
+        };
+        CostedLine: {
+            /** Format: uuid */
+            ingredient_id: string;
+            name: string;
+            unit: components["schemas"]["IngredientUnitEnum"];
+            qty: number;
+            price: number | null;
+            cost: number;
         };
         Count: {
             count: number;
@@ -759,6 +871,22 @@ export interface components {
         GuestCreateRequest: {
             name: string;
         };
+        Ingredient: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            unit: components["schemas"]["IngredientUnitEnum"];
+            pack_qty: number;
+            price: number | null;
+            price_30d: number | null;
+        };
+        /**
+         * @description * `g` - Gram
+         *     * `ml` - Millilitre
+         *     * `piece` - Piece
+         * @enum {string}
+         */
+        IngredientUnitEnum: "g" | "ml" | "piece";
         Invite: {
             token?: string;
             /** Format: date-time */
@@ -822,12 +950,23 @@ export interface components {
             member: string;
             amount: number;
         };
+        LineInRequest: {
+            /** Format: uuid */
+            ingredient: string;
+            qty: number;
+        };
         LogoutRequest: {
             refresh: string;
         };
         MarkReadRequest: {
             ids?: string[];
         };
+        /**
+         * @description * `lunch` - Lunch
+         *     * `dinner` - Dinner
+         * @enum {string}
+         */
+        MealEnum: "lunch" | "dinner";
         MemberTotal: {
             /** Format: uuid */
             member: string;
@@ -1009,6 +1148,27 @@ export interface components {
             /** Format: uri */
             payment_url: string;
         };
+        PlanEntry: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            day: string;
+            meal: components["schemas"]["MealEnum"];
+            /** Format: uuid */
+            recipe: string;
+            title: string;
+            servings: number;
+            total: number;
+        };
+        PlanEntryInRequest: {
+            /** Format: date */
+            day: string;
+            meal: components["schemas"]["MealEnum"];
+            /** Format: uuid */
+            recipe: string;
+            /** @default 4 */
+            servings: number;
+        };
         Poll: {
             /** Format: uuid */
             readonly id: string;
@@ -1032,6 +1192,37 @@ export interface components {
             label: string;
             votes: number;
             voters: string[];
+        };
+        Purchase: {
+            /** Format: uuid */
+            id: string;
+            amount: number;
+            /** Format: uuid */
+            expense: string | null;
+        };
+        Recipe: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            base_servings: number;
+            minutes: number;
+            steps: string;
+            is_public: boolean;
+            servings: number;
+            total: number;
+            per_serving: number;
+            missing: string[];
+            lines: components["schemas"]["CostedLine"][];
+        };
+        RecipeInRequest: {
+            title: string;
+            /** @default 4 */
+            base_servings: number;
+            /** @default 30 */
+            minutes: number;
+            /** @default  */
+            steps: string;
+            lines: components["schemas"]["LineInRequest"][];
         };
         Reservation: {
             /** Format: uuid */
@@ -1118,6 +1309,25 @@ export interface components {
          * @enum {string}
          */
         SettlementStatusEnum: "pending" | "confirmed" | "rejected";
+        Shopping: {
+            /** Format: date */
+            start: string;
+            /** Format: date */
+            end: string;
+            rows: components["schemas"]["ShoppingRow"][];
+            total: number;
+            missing: string[];
+            purchase: components["schemas"]["Purchase"] | null;
+        };
+        ShoppingRow: {
+            /** Format: uuid */
+            ingredient: string;
+            name: string;
+            unit: components["schemas"]["IngredientUnitEnum"];
+            qty: number;
+            price: number | null;
+            cost: number;
+        };
         /**
          * @description * `equal` - equal
          *     * `exact` - exact
@@ -1266,6 +1476,27 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    v1_ashpazi_ingredients_list: {
+        parameters: {
+            query?: {
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ingredient"][];
+                };
+            };
+        };
+    };
     v1_auth_logout_create: {
         parameters: {
             query?: never;
@@ -1621,6 +1852,78 @@ export interface operations {
             };
         };
     };
+    v1_circles_meal_plan_list: {
+        parameters: {
+            query?: {
+                end?: string;
+                start?: string;
+            };
+            header?: never;
+            path: {
+                circle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanEntry"][];
+                };
+            };
+        };
+    };
+    v1_circles_meal_plan_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanEntryInRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PlanEntryInRequest"];
+                "multipart/form-data": components["schemas"]["PlanEntryInRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanEntry"];
+                };
+            };
+        };
+    };
+    v1_circles_meal_plan_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circle_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     v1_circles_members_list: {
         parameters: {
             query?: never;
@@ -1694,6 +1997,131 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Membership"];
                 };
+            };
+        };
+    };
+    v1_circles_recipes_list: {
+        parameters: {
+            query?: {
+                /** @description Rials */
+                max_per_serving?: number;
+                q?: string;
+            };
+            header?: never;
+            path: {
+                circle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Recipe"][];
+                };
+            };
+        };
+    };
+    v1_circles_recipes_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecipeInRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RecipeInRequest"];
+                "multipart/form-data": components["schemas"]["RecipeInRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Recipe"];
+                };
+            };
+        };
+    };
+    v1_circles_recipes_retrieve: {
+        parameters: {
+            query?: {
+                servings?: number;
+            };
+            header?: never;
+            path: {
+                circle_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Recipe"];
+                };
+            };
+        };
+    };
+    v1_circles_recipes_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circle_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecipeInRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RecipeInRequest"];
+                "multipart/form-data": components["schemas"]["RecipeInRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Recipe"];
+                };
+            };
+        };
+    };
+    v1_circles_recipes_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circle_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -1828,6 +2256,57 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Settlement"];
+                };
+            };
+        };
+    };
+    v1_circles_shopping_retrieve: {
+        parameters: {
+            query?: {
+                end?: string;
+                start?: string;
+            };
+            header?: never;
+            path: {
+                circle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Shopping"];
+                };
+            };
+        };
+    };
+    v1_circles_shopping_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BuyInRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["BuyInRequest"];
+                "multipart/form-data": components["schemas"]["BuyInRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Purchase"];
                 };
             };
         };
