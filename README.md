@@ -34,6 +34,10 @@ Without Docker: `make demo-local` (needs Redis on :6379, the backend venv and `n
 | **Ledger** | Append-only expenses (edit = void + replace), multi-payer, 5 split strategies (equal · shares · percent · exact · itemized receipt with proportional tax/tip), min-cash-flow settlement, balances *derived* on read, streamed CSV export |
 | **Safar (trips)** | Trip planner for **any time of year** (Nowruz is an optional quick-pick: holiday windows 1–4, 10–13, 1–13 Farvardin), Jalali date picker, day-by-day itinerary with map links, packing lists seeded per trip type, group polls, bookings whose cost becomes a **tagged ledger expense** so the trip budget reads real spending (with who-paid-what per member), edit/delete for trips, items and bookings, Nowruz-holiday badges per day, poll delete, **calendar export (.ics, RFC 5545 escaping + octet folding)**, clickable notifications |
 | **Ashpazi (cooking)** | Recipes costed at **today's prices**: append-only price history (trend vs last month), cheapest-first list with a per-person budget filter, servings stepper that rescales quantities and cost, a 7-day meal plan, a **pantry** ("tap what you have" → what you can cook now, what is missing 1–2 items and its price today, soonest-to-expire ingredients first; personal + circle-shared views, quantities matter), an aggregated shopping list that only contains what the circle does not already have, and "bought" books it as **one shared ledger expense** (unique key = no double purchase). Prices arrive through a pluggable feed (`ASHPAZI_PRICE_FEED`, Celery refresh every 6 h); the demo catalogue is **illustrative, not market data** |
+| **Recurring expenses** | Rent, internet, a weekly grocery run: define the bill once and **pick the rhythm yourself** (every N days / weeks / months; for months, whether day-of-month counts in the Jalali or the Gregorian calendar; the 31st / Esfand 30 clamp to the month's last day). An hourly Celery task books each due date as a normal expense **exactly once** (row lock + unique `(recurring, due_on)` key), caps catch-up after downtime, never back-fills after a pause, and auto-pauses + notifies the owner if a booking becomes impossible |
+| **Emrooz (Today)** | The circle opens on **today**: Jalali date and fixed-solar occasions, what you owe / are owed, settlements waiting for you, recurring bills due, tonight's planned dinner and soon-to-expire pantry items, today's itinerary or the next trip's countdown. Weather and air quality come from a provider behind a Strategy (Open-Meteo, cached, own endpoint, silently absent when off or down) |
+| **Maps** | Itinerary places can be searched (Neshan Search API behind a Strategy, key via env, off by default) and pinned to coordinates; "navigate" uses an RFC 5870 `geo:` link so the phone's own default maps app (Neshan, Balad, Google...) opens |
+| **Onboarding** | Public `/welcome` landing page; a brand-new user is walked through name → first circle → first module, landing on that module's designed empty state |
 | **RBAC** | owner · admin · member · viewer from one permission table (`circles/permissions.py`); services ask “may X?”, never “is owner?”; matrix + last-owner protection tested; UI hides what the server would refuse |
 | **Auth / JWT** | OTP login, 15-min access + rotating refresh with **blacklist-after-rotation** (replay of a stolen token fails), server-side logout, per-IP OTP throttle on top of per-phone limits, separate `JWT_SIGNING_KEY`, tokens only in httpOnly cookies behind a same-origin BFF |
 | **Scale** | Keyset pagination via row-value seek, revision-keyed read cache, streaming export, index-backed filters; 200k-expense benchmark on Postgres 16 in [docs/scalability.md](docs/scalability.md) |
@@ -43,7 +47,7 @@ Without Docker: `make demo-local` (needs Redis on :6379, the backend venv and `n
 | **Frontend** | Typed client generated from OpenAPI, live split preview, Persian digits everywhere (input normalised both ways), RTL-first with logical properties, motion (morphing buttons, spring sheets) |
 
 ## Quality gates (CI)
-`ruff` · `mypy --strict` · `import-linter` (architecture) · migrations-in-sync · `pytest` on **SQLite and Postgres** · OpenAPI-in-sync with the TS client · `tsc` · `vitest` · `next build` · **Playwright e2e** (mobile + desktop, seeded stack, RTL/overflow/Latin-digit guards, role checks). Tagging `vX.Y.Z` builds and pushes both Docker images to GHCR (`release.yml`).
+`ruff` · `mypy --strict` · `import-linter` (architecture) · migrations-in-sync · `pytest` on **SQLite and Postgres** · OpenAPI-in-sync with the TS client · `tsc` · `vitest` · `next build` · **Playwright e2e** (mobile + desktop, seeded stack, RTL/overflow/Latin-digit guards, role checks). Plus `pip-audit`, `npm audit`, `gitleaks`, **CodeQL**, weekly Dependabot, and a job that **builds both Docker images and boots them** (this is what catches a dependency missing from an image). Tagging `vX.Y.Z` builds and pushes both images to GHCR and cuts a GitHub Release (`release.yml`).
 
 ```bash
 make check           # everything except e2e
@@ -55,7 +59,8 @@ make bench           # 200k-expense benchmark (DATABASE_URL → Postgres)
 Modular monolith with an enforced dependency graph ([ADR 0001](docs/adr/0001-architecture.md)):
 
 ```
-payments | notifications | safar   ← react to events / compose lower layers
+emrooz                             ← read-only "today" view over every module
+payments | notifications | safar | ashpazi   ← react to events / compose lower layers
         ledger                     ← expenses, splits, settlement, read cache
         circles                    ← circles, members, roles, invites
         accounts                   ← phone-OTP login, JWT, SMS adapters
@@ -66,12 +71,15 @@ payments | notifications | safar   ← react to events / compose lower layers
 ## Honest limits
 - Zarinpal, Kavenegar and Docker Compose/GHCR release were written against their documentation/mocks and are **not exercised against live services** here.
 - Benchmarks are single-node, untuned Postgres; see [docs/scalability.md](docs/scalability.md) for what was and was not done (no partitioning, no incremental balance table).
-- Map links use OpenStreetMap; Neshan/Balad deep links are a drop-in later.
+- **Neshan place search** follows Neshan's public API as documented (`Api-Key` header, `items[].location{x,y}`) but was **never called against the live service** (host unreachable from the build sandbox); parsing is defensive and any failure degrades to plain text. Same for Open-Meteo weather/AQI. No vendor-private Neshan/Balad URL schemes are hard-coded.
+- Emrooz computes only fixed **solar** holidays; lunar (hijri) holidays such as Ashura are *not* computed and the API says so.
+- GitHub Actions workflows pass `actionlint` and every job's commands were replayed locally, but the workflows themselves have **not run on GitHub**; the Docker images were not built here (no daemon).
+- `npm audit` reports a High in the PostCSS bundled with Next 15.5.x (build-time CSS stringify; no attacker-controlled CSS here; no 15.x fix exists), so CI gates on *critical*.
 
 ## Roadmap
 1. ✅ Core, accounts, circles, ledger, notifications, payments, web app, RBAC, JWT hardening, scale work, Safar, Ashpazi, demo + e2e
 2. ✅ Ashpazi (cooking by today's prices)
-3. Emrooz (Tehran today)
+3. ✅ Recurring expenses, maps, landing + onboarding, Emrooz (today)
 4. PWA offline queue, push notifications
 
 ## Screens
