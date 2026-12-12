@@ -478,6 +478,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/circles/{circle_id}/today/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1_circles_today_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/circles/{circle_id}/trips/": {
         parameters: {
             query?: never;
@@ -710,6 +726,23 @@ export interface paths {
             cookie?: never;
         };
         get: operations["v1_circles_what_can_i_make_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/emrooz/weather/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Separate from /today/ so the page never waits on a slow third party. */
+        get: operations["v1_emrooz_weather_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1042,6 +1075,12 @@ export interface components {
          * @enum {string}
          */
         ItineraryKindEnum: "sight" | "food" | "stay" | "move" | "fun";
+        Jalali: {
+            year: number;
+            month: number;
+            day: number;
+            month_name: string;
+        };
         JoinRequest: {
             /** Format: uuid */
             claim_membership_id?: string;
@@ -1433,6 +1472,14 @@ export interface components {
          * @enum {string}
          */
         RecurringCalendarEnum: "jalali" | "gregorian";
+        RecurringDue: {
+            /** Format: uuid */
+            id: string;
+            description: string;
+            amount: number;
+            /** Format: date */
+            next_due: string;
+        };
         RecurringInRequest: {
             description: string;
             /**
@@ -1592,6 +1639,62 @@ export interface components {
             by_member_paid: components["schemas"]["MemberTotal"][];
             by_member_owed: components["schemas"]["MemberTotal"][];
         };
+        Today: {
+            /** Format: date */
+            date: string;
+            jalali: components["schemas"]["Jalali"];
+            weekday: string;
+            is_friday: boolean;
+            is_holiday: boolean;
+            occasions: string[];
+            calendar_note: string;
+            money: components["schemas"]["TodayMoney"];
+            cook: components["schemas"]["TodayCook"];
+            trip: components["schemas"]["TodayTrip"] | null;
+        };
+        TodayCook: {
+            meals: components["schemas"]["TodayMeal"][];
+            expiring: components["schemas"]["TodayExpiring"][];
+        };
+        TodayExpiring: {
+            name: string;
+            days_left: number;
+            mine: boolean;
+        };
+        TodayMeal: {
+            meal: string;
+            title: string;
+            servings: number;
+        };
+        TodayMoney: {
+            /** @description My net position in Rials: + owed to me, - I owe */
+            balance: number;
+            /** @description Settlements waiting for my confirmation */
+            to_confirm: number;
+            recurring_due: components["schemas"]["RecurringDue"][];
+        };
+        TodayTrip: {
+            kind: components["schemas"]["TodayTripKindEnum"];
+            /** Format: uuid */
+            id: string;
+            title: string;
+            day_number?: number;
+            days_total?: number;
+            days_to_go?: number;
+            items: components["schemas"]["TodayTripItem"][];
+        };
+        TodayTripItem: {
+            /** Format: time */
+            time: string | null;
+            title: string;
+            place: string;
+        };
+        /**
+         * @description * `active` - active
+         *     * `upcoming` - upcoming
+         * @enum {string}
+         */
+        TodayTripKindEnum: "active" | "upcoming";
         TokenPair: {
             access: string;
             refresh: string;
@@ -1711,6 +1814,22 @@ export interface components {
         };
         VoteRequest: {
             option_ids: string[];
+        };
+        Weather: {
+            /** Format: double */
+            temp: number;
+            /** Format: double */
+            low: number | null;
+            /** Format: double */
+            high: number | null;
+            /** @description WMO weather code */
+            code: number | null;
+            /** @description US AQI */
+            aqi: number | null;
+        };
+        WeatherResponse: {
+            enabled: boolean;
+            weather: components["schemas"]["Weather"] | null;
         };
     };
     responses: never;
@@ -2746,6 +2865,27 @@ export interface operations {
             };
         };
     };
+    v1_circles_today_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Today"];
+                };
+            };
+        };
+    };
     v1_circles_trips_list: {
         parameters: {
             query?: never;
@@ -3360,6 +3500,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Match"][];
+                };
+            };
+        };
+    };
+    v1_emrooz_weather_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeatherResponse"];
                 };
             };
         };

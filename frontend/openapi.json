@@ -1213,6 +1213,27 @@ paths:
               schema:
                 $ref: '#/components/schemas/Summary'
           description: ''
+  /api/v1/circles/{circle_id}/today/:
+    get:
+      operationId: v1_circles_today_retrieve
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - emrooz
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Today'
+          description: ''
   /api/v1/circles/{circle_id}/trips/:
     get:
       operationId: v1_circles_trips_list
@@ -2046,6 +2067,21 @@ paths:
                 items:
                   $ref: '#/components/schemas/Match'
           description: ''
+  /api/v1/emrooz/weather/:
+    get:
+      operationId: v1_emrooz_weather_retrieve
+      description: Separate from /today/ so the page never waits on a slow third party.
+      tags:
+      - emrooz
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WeatherResponse'
+          description: ''
   /api/v1/invites/{token}/join/:
     post:
       operationId: v1_invites_join_create
@@ -2651,6 +2687,22 @@ components:
         * `stay` - Stay
         * `move` - Transport
         * `fun` - Activity
+    Jalali:
+      type: object
+      properties:
+        year:
+          type: integer
+        month:
+          type: integer
+        day:
+          type: integer
+        month_name:
+          type: string
+      required:
+      - day
+      - month
+      - month_name
+      - year
     JoinRequest:
       type: object
       properties:
@@ -3574,6 +3626,24 @@ components:
       description: |-
         * `jalali` - Jalali
         * `gregorian` - Gregorian
+    RecurringDue:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        description:
+          type: string
+        amount:
+          type: integer
+        next_due:
+          type: string
+          format: date
+      required:
+      - amount
+      - description
+      - id
+      - next_due
     RecurringInRequest:
       type: object
       properties:
@@ -3920,6 +3990,150 @@ components:
       - by_member_paid
       - count
       - total
+    Today:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        jalali:
+          $ref: '#/components/schemas/Jalali'
+        weekday:
+          type: string
+        is_friday:
+          type: boolean
+        is_holiday:
+          type: boolean
+        occasions:
+          type: array
+          items:
+            type: string
+        calendar_note:
+          type: string
+        money:
+          $ref: '#/components/schemas/TodayMoney'
+        cook:
+          $ref: '#/components/schemas/TodayCook'
+        trip:
+          allOf:
+          - $ref: '#/components/schemas/TodayTrip'
+          nullable: true
+      required:
+      - calendar_note
+      - cook
+      - date
+      - is_friday
+      - is_holiday
+      - jalali
+      - money
+      - occasions
+      - trip
+      - weekday
+    TodayCook:
+      type: object
+      properties:
+        meals:
+          type: array
+          items:
+            $ref: '#/components/schemas/TodayMeal'
+        expiring:
+          type: array
+          items:
+            $ref: '#/components/schemas/TodayExpiring'
+      required:
+      - expiring
+      - meals
+    TodayExpiring:
+      type: object
+      properties:
+        name:
+          type: string
+        days_left:
+          type: integer
+        mine:
+          type: boolean
+      required:
+      - days_left
+      - mine
+      - name
+    TodayMeal:
+      type: object
+      properties:
+        meal:
+          type: string
+        title:
+          type: string
+        servings:
+          type: integer
+      required:
+      - meal
+      - servings
+      - title
+    TodayMoney:
+      type: object
+      properties:
+        balance:
+          type: integer
+          description: 'My net position in Rials: + owed to me, - I owe'
+        to_confirm:
+          type: integer
+          description: Settlements waiting for my confirmation
+        recurring_due:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecurringDue'
+      required:
+      - balance
+      - recurring_due
+      - to_confirm
+    TodayTrip:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/TodayTripKindEnum'
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        day_number:
+          type: integer
+        days_total:
+          type: integer
+        days_to_go:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TodayTripItem'
+      required:
+      - id
+      - items
+      - kind
+      - title
+    TodayTripItem:
+      type: object
+      properties:
+        time:
+          type: string
+          format: time
+          nullable: true
+        title:
+          type: string
+        place:
+          type: string
+      required:
+      - place
+      - time
+      - title
+    TodayTripKindEnum:
+      enum:
+      - active
+      - upcoming
+      type: string
+      description: |-
+        * `active` - active
+        * `upcoming` - upcoming
     TokenPair:
       type: object
       properties:
@@ -4193,6 +4407,46 @@ components:
           maxItems: 10
       required:
       - option_ids
+    Weather:
+      type: object
+      properties:
+        temp:
+          type: number
+          format: double
+        low:
+          type: number
+          format: double
+          nullable: true
+        high:
+          type: number
+          format: double
+          nullable: true
+        code:
+          type: integer
+          nullable: true
+          description: WMO weather code
+        aqi:
+          type: integer
+          nullable: true
+          description: US AQI
+      required:
+      - aqi
+      - code
+      - high
+      - low
+      - temp
+    WeatherResponse:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        weather:
+          allOf:
+          - $ref: '#/components/schemas/Weather'
+          nullable: true
+      required:
+      - enabled
+      - weather
   securitySchemes:
     jwtAuth:
       type: http

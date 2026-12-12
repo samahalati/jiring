@@ -6,7 +6,7 @@ a pending settlement and a Nowruz trip whose villa is already shared into the le
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 from typing import Any
 
 from django.core.management import call_command
@@ -17,6 +17,7 @@ from apps.accounts.models import User
 from apps.circles.models import Circle, Membership
 from apps.circles.services import create_circle
 from apps.core.money import Money
+from apps.ledger import recurring
 from apps.ledger import services as ledger
 from apps.safar import nowruz, services
 from apps.safar.models import ItineraryItem, PackingItem, Reservation
@@ -72,6 +73,12 @@ class Command(BaseCommand):
         ledger.record_settlement(
             reza, sender_id=reza.pk, receiver_id=ali.pk, amount=Money(300_000 * TOMAN)
         )
+
+        recurring.create(
+            ali, description="اجاره‌ی ماهانه", amount=Money(12_000_000 * TOMAN), unit="month",
+            calendar="jalali", first_due=date.today() + timedelta(days=3),
+            split_input={"members": everyone},
+        )  # fmt: skip
 
         year = nowruz.upcoming_year(date.today())
         window = nowruz.windows(year)[2]
