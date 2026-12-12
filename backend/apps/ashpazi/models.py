@@ -102,6 +102,28 @@ class MealPlanEntry(UUIDModel):
         ]
 
 
+class PantryItem(UUIDModel, TimeStampedModel):
+    """What one member has at home. `shared` items count towards the circle's combined pantry;
+    unshared ones only help their owner's own matches."""
+
+    circle = models.ForeignKey(Circle, on_delete=models.CASCADE, related_name="pantry")
+    owner = models.ForeignKey(Membership, on_delete=models.CASCADE, related_name="pantry")
+    ingredient = models.ForeignKey(Ingredient, on_delete=models.PROTECT, related_name="+")
+    qty = models.PositiveIntegerField(help_text="Base units (g / ml / pieces)")
+    expires_on = models.DateField(null=True, blank=True)
+    shared = models.BooleanField(default=True)
+
+    class Meta:
+        ordering: ClassVar = ["ingredient__name"]
+        indexes: ClassVar = [models.Index(fields=["circle", "shared"])]
+        constraints: ClassVar = [
+            models.UniqueConstraint(
+                fields=["owner", "ingredient"], name="one_pantry_row_per_owner_ingredient"
+            ),
+            models.CheckConstraint(condition=Q(qty__gt=0), name="pantry_qty_ok"),
+        ]
+
+
 class Purchase(UUIDModel, TimeStampedModel):
     """One grocery run for a date range; the unique key makes a double click buy exactly once."""
 

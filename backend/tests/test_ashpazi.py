@@ -292,3 +292,170 @@ def test_shopping_query_count_is_constant(team, recipe, django_assert_max_num_qu
         )
     with django_assert_max_num_queries(8):
         selectors.shopping_list(team["owner"].circle, DAY, DAY + dt.timedelta(days=6))
+
+
+# --- pantry & "what can I make" ---------------------------------------------------------------
+from apps.ashpazi import matching  # noqa: E402
+from apps.ashpazi.models import PantryItem  # noqa: E402
+
+
+def _have(team, food, member="owner", **qty):
+    for key, (q, kw) in qty.items():
+        services.set_pantry_item(team[member], ingredient=food[key], qty=q, **kw)
+
+
+def test_matching_is_pure_and_quantities_matter() -> None:
+    lines = [
+        costing.Line("rice", "برنج", "g", 400, 1000, 2_000_000),
+        costing.Line("egg", "تخم‌مرغ", "piece", 4, 1, 60_000),
+    ]
+    full = matching.match_recipe(lines, 4, 4, {"rice": 400, "egg": 4}, {})
+    assert full.status == "ready" and full.missing == []
+    short = matching.match_recipe(
+        lines, 4, 4, {"rice": 200, "egg": 4}, {}
+    )  # 200 g does not cover 400 g
+    assert short.status == "almost" and [(m.name, m.qty, m.cost) for m in short.missing] == [
+        ("برنج", 200, 400_000)
+    ]
+    assert (
+        matching.match_recipe(lines, 4, 8, {"rice": 400, "egg": 8}, {}).missing[0].qty == 400
+    )  # scaling
+    far = matching.match_recipe(
+        [costing.Line(str(i), f"x{i}", "g", 1, 1, 1) for i in range(5)], 1, 1, {}, {}
+    )
+    assert far.status == "far"
+    assert matching.match_recipe(
+        lines, 4, 4, {"rice": 400, "egg": 4}, {"egg": 2}
+    ).uses_expiring == ["تخم‌مرغ"]
+
+
+def test_personal_vs_circle_pantry_and_ranking(team, food, recipe) -> None:
+    # recipe "املت" (base 2): 4 eggs + 300 g rice
+    services.set_pantry_item(team["owner"], ingredient=food["egg"], qty=4)
+    services.set_pantry_item(team["member"], ingredient=food["rice"], qty=500, shared=True)
+    services.set_pantry_item(
+        team["member"], ingredient=food["egg"], qty=10, shared=False
+    )  # private
+    c = team["owner"].circle
+
+    mine = selectors.what_can_i_make(c, team["owner"], scope="mine")[0]
+    assert mine[0] == recipe and [m.name for m in mine[1].missing] == ["برنج"]
+    shared = selectors.what_can_i_make(c, team["owner"], scope="circle")[0]
+    assert (
+        shared[1].status == "ready"
+    )  # rice from the member + eggs from the owner; the private eggs are not counted
+    members_own = selectors.what_can_i_make(c, team["member"], scope="mine")[0]
+    assert members_own[1].status == "ready"  # my private eggs do count for *me*
+
+
+def test_expired_items_are_not_stock_and_expiring_ones_rank_first(team, food, recipe) -> None:
+    today = dt.date.today()
+    services.save_recipe(
+        team["owner"],
+        title="فقط تخم",
+        base_servings=2,
+        minutes=5,
+        steps="",
+        lines=[{"ingredient": food["egg"].pk, "qty": 4}],
+    )
+    services.set_pantry_item(
+        team["owner"], ingredient=food["egg"], qty=4, expires_on=today + dt.timedelta(days=2)
+    )
+    services.set_pantry_item(
+        team["owner"], ingredient=food["rice"], qty=300, expires_on=today + dt.timedelta(days=30)
+    )
+    ready = selectors.what_can_i_make(team["owner"].circle, team["owner"], scope="mine")
+    assert [r.title for r, m, _ in ready if m.status == "ready"] == [
+        "املت",
+        "فقط تخم",
+    ]  # tie: both use the expiring eggs, then by title
+    assert ready[0][1].uses_expiring == ["تخم‌مرغ"]  # the recipe that saves the eggs wins ties
+
+    PantryItem.objects.filter(owner=team["owner"], ingredient=food["egg"]).update(
+        expires_on=today - dt.timedelta(days=1)
+    )
+    after = {
+        r.title: m
+        for r, m, _ in selectors.what_can_i_make(team["owner"].circle, team["owner"], scope="mine")
+    }
+    assert (
+        after["فقط تخم"].status == "almost" and after["املت"].status == "almost"
+    )  # expired eggs no longer count
+
+
+def test_max_missing_filters_the_list(team, food, recipe) -> None:
+    c = team["owner"].circle
+    assert selectors.what_can_i_make(c, team["owner"], scope="mine", max_missing=0) == []
+    assert len(selectors.what_can_i_make(c, team["owner"], scope="mine", max_missing=2)) == 1
+
+
+def test_shopping_list_subtracts_the_shared_pantry(team, food, recipe) -> None:
+    c = team["owner"].circle
+    services.plan_meal(
+        team["owner"], day=DAY, meal="dinner", recipe=recipe, servings=2
+    )  # 4 eggs + 300 g rice
+    services.set_pantry_item(team["member"], ingredient=food["rice"], qty=1000)
+    services.set_pantry_item(
+        team["viewer"].__class__.objects.get(pk=team["member"].pk),
+        ingredient=food["egg"],
+        qty=3,
+        shared=False,
+    )  # private: ignored
+    listing = selectors.shopping_list(c, DAY, DAY)
+    assert listing["covered"] == ["برنج"] and [
+        (r["name"], r["need"], r["have"], r["qty"]) for r in listing["rows"]
+    ] == [("تخم‌مرغ", 4, 0, 4)]
+    assert listing["total"] == 4 * 60_000
+    # everything covered -> a clear "nothing to buy" instead of an empty purchase
+    services.set_pantry_item(team["owner"], ingredient=food["egg"], qty=4)
+    with pytest.raises(ValidationFailed) as err:
+        services.buy_groceries(team["owner"], start=DAY, end=DAY)
+    assert err.value.code == "nothing_to_buy"
+
+
+def test_pantry_rules(team, food) -> None:
+    item = services.set_pantry_item(team["member"], ingredient=food["egg"], qty=6)
+    again = services.set_pantry_item(
+        team["member"], ingredient=food["egg"], qty=2
+    )  # upsert, not a second row
+    assert item.pk == again.pk and PantryItem.objects.count() == 1 and again.qty == 2
+    with pytest.raises(PermissionDenied):
+        services.remove_pantry_item(team["owner"], again)  # only the owner of the item
+    with pytest.raises(PermissionDenied):
+        services.set_pantry_item(team["viewer"], ingredient=food["egg"], qty=1)
+    with pytest.raises(ValidationFailed):
+        services.set_pantry_item(team["owner"], ingredient=food["egg"], qty=0)
+    services.remove_pantry_item(team["member"], again)
+    assert not PantryItem.objects.exists()
+
+
+def test_pantry_api(team, food, recipe) -> None:
+    client = APIClient()
+    client.force_authenticate(team["member"].user)
+    cid = team["owner"].circle_id
+    put = client.put(
+        reverse("pantry", args=[cid]),
+        {"ingredient": str(food["egg"].pk), "qty": 4, "shared": True},
+        format="json",
+    )
+    assert put.status_code == 200 and put.data["name"] == "تخم‌مرغ"
+    assert [
+        i["qty"] for i in client.get(reverse("pantry", args=[cid]), {"scope": "circle"}).data
+    ] == [4]
+    assert client.get(reverse("pantry", args=[cid]), {"scope": "nope"}).status_code == 422
+    match = client.get(
+        reverse("what-can-i-make", args=[cid]), {"scope": "mine", "max_missing": 2}
+    ).data
+    assert (
+        match[0]["title"] == "املت"
+        and match[0]["status"] == "almost"
+        and match[0]["missing"][0]["name"] == "برنج"
+    )
+    # someone else's item: not deletable by me, invisible from another circle
+    owner = APIClient()
+    owner.force_authenticate(team["owner"].user)
+    assert owner.delete(reverse("pantry-item", args=[cid, put.data["id"]])).status_code == 403
+    outsider = APIClient()
+    outsider.force_authenticate(UserFactory())
+    assert outsider.get(reverse("pantry", args=[cid])).status_code == 404
+    assert client.delete(reverse("pantry-item", args=[cid, put.data["id"]])).status_code == 204

@@ -115,6 +115,20 @@ class Command(BaseCommand):
         ).first()
         if owner is None:
             return
+        today = date.today()
+        reza = Membership.objects.filter(circle=owner.circle, role=Membership.Role.MEMBER).first()
+        stock = [  # who, ingredient, qty (g/ml/pieces), days until it expires
+            (owner, "تخم‌مرغ", 6, 2), (owner, "گوجه‌فرنگی", 400, 4), (owner, "برنج ایرانی", 200, None),
+            (reza, "روغن مایع", 500, None), (reza, "نمک", 500, None), (reza, "پیاز", 300, 6),
+        ]  # fmt: skip
+        for who, name, qty, days in stock:
+            if who is not None:
+                services.set_pantry_item(
+                    who,
+                    ingredient=Ingredient.objects.get(name=name),
+                    qty=qty,
+                    expires_on=today + timedelta(days=days) if days else None,
+                )
         for offset, title in enumerate(["کوکو سبزی", "قورمه‌سبزی", "املت گوجه"]):
             recipe = Recipe.objects.get(circle=None, title=title)
             services.plan_meal(

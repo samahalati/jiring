@@ -11,7 +11,8 @@ from rest_framework.views import APIView
 from apps.accounts.models import User
 from apps.ashpazi import selectors, services
 from apps.ashpazi.costing import Costed
-from apps.ashpazi.models import MealPlanEntry, Recipe
+from apps.ashpazi.matching import Match
+from apps.ashpazi.models import Ingredient, MealPlanEntry, PantryItem, Recipe
 from apps.circles import selectors as circles
 from apps.core.api import validated
 from apps.core.exceptions import NotFound, ValidationFailed
@@ -19,6 +20,9 @@ from apps.core.exceptions import NotFound, ValidationFailed
 from .serializers import (
     BuyInSerializer,
     IngredientSerializer,
+    MatchSerializer,
+    PantryItemInSerializer,
+    PantryItemSerializer,
     PlanEntryInSerializer,
     PlanEntrySerializer,
     PurchaseSerializer,
@@ -198,3 +202,83 @@ class ShoppingView(APIView):
             _me(request, circle_id), **validated(BuyInSerializer, request)
         )
         return Response(PurchaseSerializer(purchase).data, status=status.HTTP_201_CREATED)  # type: ignore[arg-type]
+
+
+SCOPE = OpenApiParameter(
+    "scope",
+    str,
+    enum=["mine", "circle"],
+    required=False,
+    description="mine (default) or the circle's shared pantry",
+)
+
+
+def _scope(request: Request) -> str:
+    scope = request.query_params.get("scope", "mine")
+    if scope not in ("mine", "circle"):
+        raise ValidationFailed("scope نامعتبر است", code="bad_scope")
+    return scope
+
+
+class PantryView(APIView):
+    @extend_schema(tags=TAG, parameters=[SCOPE], responses=PantryItemSerializer(many=True))
+    def get(self, request: Request, circle_id: uuid.UUID) -> Response:
+        me = _me(request, circle_id)
+        items = selectors.pantry(me.circle, _scope(request), me)
+        return Response(PantryItemSerializer(items, many=True).data)  # type: ignore[arg-type]
+
+    @extend_schema(tags=TAG, request=PantryItemInSerializer, responses=PantryItemSerializer)
+    def put(self, request: Request, circle_id: uuid.UUID) -> Response:
+        me = _me(request, circle_id)
+        data = validated(PantryItemInSerializer, request)
+        try:
+            ingredient = Ingredient.objects.get(pk=data.pop("ingredient"))
+        except Ingredient.DoesNotExist as exc:
+            raise ValidationFailed("ماده‌ی نامعتبر", code="unknown_ingredient") from exc
+        item = services.set_pantry_item(me, ingredient=ingredient, **data)
+        return Response(PantryItemSerializer(item).data)  # type: ignore[arg-type]
+
+
+class PantryItemView(APIView):
+    @extend_schema(tags=TAG, responses={204: None})
+    def delete(self, request: Request, circle_id: uuid.UUID, pk: uuid.UUID) -> Response:
+        me = _me(request, circle_id)
+        try:
+            item = PantryItem.objects.get(
+                pk=pk, circle=me.circle
+            )  # other circles' ids look like 404
+        except PantryItem.DoesNotExist as exc:
+            raise NotFound("قلم پیدا نشد", code="pantry_item_not_found") from exc
+        services.remove_pantry_item(me, item)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class WhatCanIMakeView(APIView):
+    @extend_schema(
+        tags=TAG,
+        parameters=[
+            SCOPE,
+            OpenApiParameter("servings", int, required=False),
+            OpenApiParameter(
+                "max_missing", int, required=False, description="e.g. 2 = at most two items short"
+            ),
+        ],
+        responses=MatchSerializer(many=True),
+    )
+    def get(self, request: Request, circle_id: uuid.UUID) -> Response:
+        me = _me(request, circle_id)
+        rows = selectors.what_can_i_make(
+            me.circle, me, scope=_scope(request),
+            servings=_int(request, "servings", 1, 100),
+            max_missing=_int(request, "max_missing", 0, 40),
+        )  # fmt: skip
+        return Response([_match_json(r, m, n) for r, m, n in rows])
+
+
+def _match_json(recipe: Recipe, m: Match, servings: int) -> dict[str, Any]:
+    return {
+        "recipe": recipe.pk, "title": recipe.title, "minutes": recipe.minutes, "servings": servings,
+        "status": m.status, "covered": m.covered, "total": m.total,
+        "missing": [vars_of(x) for x in m.missing], "missing_cost": m.missing_cost,
+        "uses_expiring": m.uses_expiring,
+    }  # fmt: skip

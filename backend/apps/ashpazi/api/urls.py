@@ -9,5 +9,8 @@ urlpatterns = [
     path(C + "recipes/<uuid:pk>/", v.RecipeDetailView.as_view(), name="recipe-detail"),
     path(C + "meal-plan/", v.PlanView.as_view(), name="meal-plan"),
     path(C + "meal-plan/<uuid:pk>/", v.PlanEntryView.as_view(), name="meal-plan-entry"),
+    path(C + "pantry/", v.PantryView.as_view(), name="pantry"),
+    path(C + "pantry/<uuid:pk>/", v.PantryItemView.as_view(), name="pantry-item"),
+    path(C + "what-can-i-make/", v.WhatCanIMakeView.as_view(), name="what-can-i-make"),
     path(C + "shopping/", v.ShoppingView.as_view(), name="shopping"),
 ]
