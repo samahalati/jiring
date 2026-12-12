@@ -64,6 +64,18 @@ class PlanEntrySerializer(serializers.Serializer[None]):
     title = serializers.CharField()
     servings = serializers.IntegerField()
     total = serializers.IntegerField()
+    cooked = serializers.BooleanField()
+
+
+class CookedLineSerializer(serializers.Serializer[None]):
+    ingredient = serializers.CharField()
+    unit = serializers.ChoiceField(choices=Ingredient.Unit.choices)
+    qty = serializers.IntegerField()
+
+
+class CookedSerializer(serializers.Serializer[None]):
+    used = CookedLineSerializer(many=True)
+    short = CookedLineSerializer(many=True, help_text="not in the pantry, so nothing was deducted")
 
 
 class ShoppingRowSerializer(serializers.Serializer[None]):

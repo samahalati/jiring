@@ -19,6 +19,7 @@ from apps.core.exceptions import NotFound, ValidationFailed
 
 from .serializers import (
     BuyInSerializer,
+    CookedSerializer,
     IngredientSerializer,
     MatchSerializer,
     PantryItemInSerializer,
@@ -174,6 +175,7 @@ def _entry_json(e: MealPlanEntry, c: Costed) -> dict[str, Any]:
         "title": e.recipe.title,
         "servings": e.servings,
         "total": c.total,
+        "cooked": e.cooked_at is not None,
     }
 
 
@@ -187,6 +189,17 @@ class PlanEntryView(APIView):
             raise NotFound("برنامه پیدا نشد", code="entry_not_found") from exc
         services.unplan_meal(me, entry)
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class PlanEntryCookedView(APIView):
+    @extend_schema(tags=TAG, request=None, responses={200: CookedSerializer})
+    def post(self, request: Request, circle_id: uuid.UUID, pk: uuid.UUID) -> Response:
+        me = _me(request, circle_id)
+        try:
+            entry = MealPlanEntry.objects.get(pk=pk, circle=me.circle)
+        except MealPlanEntry.DoesNotExist as exc:
+            raise NotFound("برنامه پیدا نشد", code="entry_not_found") from exc
+        return Response(services.mark_cooked(me, entry))
 
 
 class ShoppingView(APIView):

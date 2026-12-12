@@ -93,6 +93,9 @@ class MealPlanEntry(UUIDModel):
     meal = models.CharField(max_length=6, choices=Meal.choices, default=Meal.DINNER)
     recipe = models.ForeignKey(Recipe, on_delete=models.CASCADE, related_name="+")
     servings = models.PositiveSmallIntegerField(default=4)
+    cooked_at = models.DateTimeField(
+        null=True, blank=True, help_text="Set once the pantry has been deducted for this meal"
+    )
 
     class Meta:
         ordering: ClassVar = ["day", "meal"]
@@ -131,6 +134,7 @@ class Purchase(UUIDModel, TimeStampedModel):
     start = models.DateField()
     end = models.DateField()
     amount = models.BigIntegerField()
+    lines = models.JSONField(default=list, help_text="The shopping list as it was bought")
     expense = models.OneToOneField(
         Expense, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )

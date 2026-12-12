@@ -427,7 +427,11 @@ export function usePlanActions(id: string) {
     mutationFn: async (entry: string) => unwrap(await api.DELETE("/api/v1/circles/{circle_id}/meal-plan/{id}/", { params: { path: { circle_id: id, id: entry } } })),
     onSuccess: done,
   });
-  return { put, remove };
+  const cooked = useMutation({
+    mutationFn: async (entry: string) => unwrap(await api.POST("/api/v1/circles/{circle_id}/meal-plan/{id}/cooked/", { params: { path: { circle_id: id, id: entry } } })),
+    onSuccess: done, // the pantry shrank: stock, matches, today's suggestion
+  });
+  return { put, remove, cooked };
 }
 
 export const useShopping = (id: string, start: string, end: string) =>

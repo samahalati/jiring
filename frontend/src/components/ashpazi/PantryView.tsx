@@ -64,7 +64,7 @@ export function PantryView({ circleId, members, canEdit, days }: { circleId: str
         {list.isLoading ? <div className="grid place-items-center py-8"><Dots /></div> : list.error && !list.data ? <ErrorState message={list.error.message} onRetry={() => list.refetch()} /> : !list.data?.length ? (
           <Empty title={scope === "mine" ? "آشپزخانه‌ات خالی است" : "کسی چیزی به اشتراک نگذاشته"} hint={scope === "mine" ? "چند ماده را از بالا انتخاب کن تا بگوییم چی می‌شود پخت." : undefined} />
         ) : (
-          <ul className="grid gap-2">
+          <ul className="grid grid-cols-1 gap-2">
             {list.data.map((i) => (
               <li key={i.id} className="glass flex items-center gap-3 rounded-2xl px-4 py-3">
                 <div className="min-w-0 flex-1">

@@ -519,6 +519,33 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/circles/{circle_id}/meal-plan/{id}/cooked/:
+    post:
+      operationId: v1_circles_meal_plan_cooked_create
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - ashpazi
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cooked'
+          description: ''
   /api/v1/circles/{circle_id}/members/:
     get:
       operationId: v1_circles_members_list
@@ -2425,6 +2452,34 @@ components:
           maxLength: 80
       required:
       - name
+    Cooked:
+      type: object
+      properties:
+        used:
+          type: array
+          items:
+            $ref: '#/components/schemas/CookedLine'
+        short:
+          type: array
+          items:
+            $ref: '#/components/schemas/CookedLine'
+          description: not in the pantry, so nothing was deducted
+      required:
+      - short
+      - used
+    CookedLine:
+      type: object
+      properties:
+        ingredient:
+          type: string
+        unit:
+          $ref: '#/components/schemas/IngredientUnitEnum'
+        qty:
+          type: integer
+      required:
+      - ingredient
+      - qty
+      - unit
     CostedLine:
       type: object
       properties:
@@ -3415,7 +3470,10 @@ components:
           type: integer
         total:
           type: integer
+        cooked:
+          type: boolean
       required:
+      - cooked
       - day
       - id
       - meal

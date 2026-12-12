@@ -49,9 +49,8 @@ circle ledger, so money never has to be re-entered.
 - **Quantities matter:** 200 g rice does not satisfy a 400 g line; servings rescale quantities.
 - **Must-have (done):** price history & trend, cheapest-first recipes, per-person budget filter, meal plan,
   shopping list → ledger, pantry + matching + expiry ranking, personal/shared views.
+- **Cooking loop ✅:** "پختیم" on a planned meal deducts the (servings-scaled) quantities from the pantry, soonest-to-expire first, from the circle's shared items plus the cook's own; a pantry that falls short does not block it (the gap is reported). "Bought" adds the list to the buyer's pantry and snapshots the list on the purchase, so it keeps showing what was bought. Both are transactional and double-tap safe (see `docs/adr/0004-cooking-loop.md`).
 - **Later:**
-  - "I cooked it" — deduct the used amounts from the pantry.
-  - Auto-add bought items to the pantry after "bought".
   - Real price feed (operator-provided JSON; no official price API exists in Iran).
   - Dietary filters (vegetarian, no-gluten), recipe photos.
 - **Not planned:** photo-of-fridge recognition (needs a paid vision service; privacy/cost trade-off).

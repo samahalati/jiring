@@ -5,16 +5,19 @@ from datetime import date
 from typing import Any
 
 from django.db import IntegrityError, transaction
+from django.db.models import F, Q
+from django.utils import timezone
 
 from apps.circles.models import Membership
 from apps.circles.permissions import Perm, require
 from apps.core.events import publish
-from apps.core.exceptions import Conflict, PermissionDenied, ValidationFailed
+from apps.core.exceptions import Conflict, NotFound, PermissionDenied, ValidationFailed
 from apps.core.money import Money
 from apps.ledger import services as ledger
 from apps.ledger.models import Category
 
 from . import selectors
+from .costing import scale_qty
 from .events import GroceriesBought
 from .models import Ingredient, MealPlanEntry, PantryItem, Price, Purchase, Recipe, RecipeLine
 
@@ -106,10 +109,20 @@ def remove_pantry_item(actor: Membership, item: PantryItem) -> None:
 def plan_meal(
     actor: Membership, *, day: date, meal: str, recipe: Recipe, servings: int
 ) -> MealPlanEntry:
-    """Upsert the slot (one meal per day+meal), so re-planning replaces rather than duplicates."""
+    """Upsert the slot (one meal per day+meal), so re-planning replaces rather than duplicates.
+    Re-planning the very same cooked meal keeps it cooked (no second pantry deduction); a
+    different recipe or headcount is a new meal."""
     require(actor, Perm.EDIT_MEALS)
+    slot: dict[str, Any] = {"circle": actor.circle, "day": day, "meal": meal}
+    current = MealPlanEntry.objects.filter(**slot).first()
+    if (
+        current
+        and current.cooked_at
+        and (current.recipe_id, current.servings) == (recipe.pk, servings)
+    ):
+        return current
     entry, _ = MealPlanEntry.objects.update_or_create(
-        circle=actor.circle, day=day, meal=meal, defaults={"recipe": recipe, "servings": servings}
+        **slot, defaults={"recipe": recipe, "servings": servings, "cooked_at": None}
     )
     return entry
 
@@ -117,6 +130,69 @@ def plan_meal(
 def unplan_meal(actor: Membership, entry: MealPlanEntry) -> None:
     require(actor, Perm.EDIT_MEALS)
     entry.delete()
+
+
+@transaction.atomic
+def mark_cooked(actor: Membership, entry: MealPlanEntry) -> dict[str, list[dict[str, Any]]]:
+    """ "We cooked it": take the recipe's (scaled) quantities out of the pantry, soonest-to-expire
+    first, from the circle's shared items plus my own. Cooking is a fact, so a short pantry does
+    not block it: what could not be covered is reported back. The row lock on the entry makes a
+    double tap deduct once; the second gets 409."""
+    require(actor, Perm.EDIT_MEALS)
+    try:  # re-read under the lock, scoped to my circle (it may have been unplanned meanwhile)
+        entry = (
+            MealPlanEntry.objects.select_for_update()
+            .select_related("recipe")
+            .get(pk=entry.pk, circle=actor.circle)
+        )
+    except MealPlanEntry.DoesNotExist as exc:
+        raise NotFound("برنامه پیدا نشد", code="entry_not_found") from exc
+    if entry.cooked_at:
+        raise Conflict("این وعده قبلاً پخته‌شده ثبت شده", code="already_cooked")
+    today = timezone.localdate()
+    used: list[dict[str, Any]] = []
+    short: list[dict[str, Any]] = []
+    for line in entry.recipe.lines.select_related("ingredient"):
+        need = scale_qty(line.qty, entry.recipe.base_servings, entry.servings)
+        stock = (
+            PantryItem.objects.select_for_update()
+            .filter(circle=actor.circle, ingredient=line.ingredient)
+            .filter(Q(shared=True) | Q(owner=actor))
+            .filter(Q(expires_on__isnull=True) | Q(expires_on__gte=today))
+            .order_by(F("expires_on").asc(nulls_last=True), "created_at")
+        )
+        left = need
+        for item in stock:
+            take = min(item.qty, left)
+            left -= take
+            if take == item.qty:
+                item.delete()
+            else:
+                item.qty -= take
+                item.save(update_fields=["qty", "updated_at"])
+            if not left:
+                break
+        row = {"ingredient": line.ingredient.name, "unit": line.ingredient.unit}
+        if need - left:
+            used.append({**row, "qty": need - left})
+        if left:
+            short.append({**row, "qty": left})
+    entry.cooked_at = timezone.now()
+    entry.save(update_fields=["cooked_at"])
+    return {"used": used, "short": short}
+
+
+def _stock_up(actor: Membership, rows: list[dict[str, Any]]) -> None:
+    """Bought goods go into my pantry (shared by default), added to what I already hold."""
+    for row in rows:
+        item, created = PantryItem.objects.select_for_update().get_or_create(
+            owner=actor,
+            ingredient_id=row["ingredient"],
+            defaults={"circle": actor.circle, "qty": row["qty"]},
+        )
+        if not created:
+            item.qty += row["qty"]
+            item.save(update_fields=["qty", "updated_at"])
 
 
 # --- groceries -> ledger ----------------------------------------------------------------------
@@ -133,6 +209,8 @@ def buy_groceries(
     The unique (circle, start, end) key is the arbiter if two people tap "bought" together."""
     require(actor, Perm.EDIT_MEALS)
     check_range(start, end)
+    if Purchase.objects.filter(circle=actor.circle, start=start, end=end).exists():
+        raise Conflict("خرید این بازه قبلاً ثبت شده", code="already_bought")
     listing = selectors.shopping_list(actor.circle, start, end)
     final = listing["total"] if amount is None else amount
     if not listing["rows"]:
@@ -146,7 +224,12 @@ def buy_groceries(
     try:
         with transaction.atomic():
             purchase = Purchase.objects.create(
-                circle=actor.circle, start=start, end=end, amount=final, created_by=actor
+                circle=actor.circle,
+                start=start,
+                end=end,
+                amount=final,
+                lines=listing["rows"],
+                created_by=actor,
             )
     except IntegrityError as exc:
         raise Conflict("خرید این بازه قبلاً ثبت شده", code="already_bought") from exc
@@ -161,6 +244,7 @@ def buy_groceries(
         tag=purchase.tag,
     )
     purchase.save(update_fields=["expense"])
+    _stock_up(actor, listing["rows"])
     publish(
         GroceriesBought(
             circle_id=str(actor.circle_id),

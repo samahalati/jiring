@@ -140,6 +140,9 @@ def plan(circle: Circle, start: date, end: date) -> list[tuple[MealPlanEntry, Co
 def shopping_list(circle: Circle, start: date, end: date) -> dict[str, Any]:
     """Everything the planned meals need, summed per ingredient *before* costing so rounding
     happens once per item, as it would at the shop."""
+    purchase = Purchase.objects.filter(circle=circle, start=start, end=end).first()
+    if purchase:  # bought: show the list as it was, not what is left to buy now it is stocked
+        return _listing(start, end, purchase.lines, [], purchase)
     prices = _prices()
     today = timezone.localdate()
     have, _ = _stock(
@@ -170,6 +173,16 @@ def shopping_list(circle: Circle, start: date, end: date) -> dict[str, Any]:
             )
         else:
             covered.append(n)
+    return _listing(start, end, rows, covered, None)
+
+
+def _listing(
+    start: date,
+    end: date,
+    rows: list[dict[str, Any]],
+    covered: list[str],
+    purchase: Purchase | None,
+) -> dict[str, Any]:
     return {
         "start": start,
         "end": end,
@@ -177,5 +190,5 @@ def shopping_list(circle: Circle, start: date, end: date) -> dict[str, Any]:
         "covered": covered,
         "total": sum(r["cost"] for r in rows),
         "missing": [r["name"] for r in rows if r["price"] is None],
-        "purchase": Purchase.objects.filter(circle=circle, start=start, end=end).first(),
+        "purchase": purchase,
     }

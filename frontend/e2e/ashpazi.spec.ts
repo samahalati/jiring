@@ -89,8 +89,15 @@ test.describe("pantry: share what you have, see what you can cook", () => {
 
   test("tap an ingredient in, set the amount, it appears and counts", async ({ page }) => {
     await openCook(page, "آشپزخانه");
+    // Buying groceries (an earlier test) stocks the pantry, so start from a pantry without it.
+    const row = page.getByRole("region", { name: "موجودی" }).getByRole("listitem").filter({ hasText: "سبزی کوکو" });
+    if (await row.count()) {
+      await row.getByRole("button", { name: "حذف", exact: true }).click();
+      await row.getByRole("button", { name: "حذف شود؟" }).click();
+    }
+    await expect(page.getByRole("region", { name: "موجودی" })).not.toContainText("سبزی کوکو");
     await page.getByRole("searchbox", { name: "جستجوی ماده برای افزودن" }).fill("سبزی کوکو");
-    await page.getByRole("button", { name: /سبزی کوکو/ }).click();
+    await page.getByRole("region", { name: "افزودن ماده" }).getByRole("button", { name: /سبزی کوکو/ }).click();
     const dialog = page.getByRole("dialog");
     await dialog.getByRole("button", { name: /۱ کیلو/ }).click();
     expect(await dialog.innerText()).not.toMatch(/[0-9]/);

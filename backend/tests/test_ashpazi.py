@@ -459,3 +459,101 @@ def test_pantry_api(team, food, recipe) -> None:
     outsider.force_authenticate(UserFactory())
     assert outsider.get(reverse("pantry", args=[cid])).status_code == 404
     assert client.delete(reverse("pantry-item", args=[cid, put.data["id"]])).status_code == 204
+
+
+# --- cooking and stocking up --------------------------------------------------------------------
+def _plan_omelette(team, recipe, servings=2):
+    return services.plan_meal(
+        team["owner"], day=DAY, meal="dinner", recipe=recipe, servings=servings
+    )  # 4 eggs + 300 g rice at 2 servings
+
+
+def _qty(food, key):
+    from apps.ashpazi.models import PantryItem
+
+    return sum(PantryItem.objects.filter(ingredient=food[key]).values_list("qty", flat=True))
+
+
+def test_cooking_deducts_soonest_expiry_first_and_only_once(team, food, recipe) -> None:
+    today = dt.date.today()
+    soon, later = today + dt.timedelta(days=60), today + dt.timedelta(days=90)
+    services.set_pantry_item(team["owner"], ingredient=food["rice"], qty=200, expires_on=soon)
+    services.set_pantry_item(team["member"], ingredient=food["rice"], qty=500, expires_on=later)
+    services.set_pantry_item(team["owner"], ingredient=food["egg"], qty=6)
+    entry = _plan_omelette(team, recipe)
+
+    result = services.mark_cooked(team["member"], entry)
+    assert {r["ingredient"]: r["qty"] for r in result["used"]} == {"برنج": 300, "تخم‌مرغ": 4}
+    assert result["short"] == []
+    assert _qty(food, "rice") == 400 and _qty(food, "egg") == 2
+    # the 200 g row that expires first was used up and removed; the later one gave the rest
+    assert list(team["owner"].pantry.values_list("ingredient__name", flat=True)) == ["تخم‌مرغ"]
+    with pytest.raises(Conflict) as err:
+        services.mark_cooked(team["owner"], entry)
+    assert err.value.code == "already_cooked" and _qty(food, "rice") == 400
+
+
+def test_cooking_with_a_short_pantry_reports_the_gap_and_skips_private_and_expired(
+    team, food, recipe
+) -> None:
+    services.set_pantry_item(team["member"], ingredient=food["egg"], qty=3, shared=False)  # private
+    services.set_pantry_item(
+        team["owner"], ingredient=food["rice"], qty=999, expires_on=dt.date(2000, 1, 1)
+    )  # expired
+    services.set_pantry_item(team["owner"], ingredient=food["rice"], qty=100)  # replaces the row
+    result = services.mark_cooked(team["owner"], _plan_omelette(team, recipe))
+    assert {r["ingredient"]: r["qty"] for r in result["used"]} == {"برنج": 100}
+    assert {r["ingredient"]: r["qty"] for r in result["short"]} == {"برنج": 200, "تخم‌مرغ": 4}
+    assert _qty(food, "egg") == 3  # someone else's private stock is never touched
+
+
+def test_cooking_needs_edit_rights_and_replanning_a_new_meal_resets_it(team, food, recipe) -> None:
+    entry = _plan_omelette(team, recipe)
+    with pytest.raises(PermissionDenied):
+        services.mark_cooked(team["viewer"], entry)
+    services.mark_cooked(team["owner"], entry)
+    same = services.plan_meal(team["owner"], day=DAY, meal="dinner", recipe=recipe, servings=2)
+    assert same.cooked_at is not None  # same meal again: still cooked, no second deduction
+    bigger = services.plan_meal(team["owner"], day=DAY, meal="dinner", recipe=recipe, servings=4)
+    assert bigger.cooked_at is None
+
+
+def test_buying_groceries_stocks_the_buyers_pantry_and_cooking_uses_it_up(
+    team, food, recipe
+) -> None:
+    services.set_pantry_item(team["owner"], ingredient=food["rice"], qty=100)
+    entry = _plan_omelette(team, recipe)
+    services.buy_groceries(team["member"], start=DAY, end=DAY)  # buys 4 eggs + 200 g rice
+    assert _qty(food, "egg") == 4 and _qty(food, "rice") == 300
+    assert team["member"].pantry.filter(shared=True).count() == 2
+    result = services.mark_cooked(team["owner"], entry)
+    assert result["short"] == [] and _qty(food, "egg") == 0 and _qty(food, "rice") == 0
+
+
+def test_cooked_endpoint_and_flag(team, food, recipe) -> None:
+    entry = _plan_omelette(team, recipe)
+    services.set_pantry_item(team["owner"], ingredient=food["egg"], qty=4)
+    client = APIClient()
+    client.force_authenticate(team["owner"].user)
+    cid = team["owner"].circle_id
+    url = reverse("meal-cooked", args=[cid, entry.pk])
+    res = client.post(url)
+    assert res.status_code == 200 and res.json()["short"][0]["ingredient"] == "برنج"
+    assert client.post(url).json()["error"]["code"] == "already_cooked"
+    plan = client.get(reverse("meal-plan", args=[cid]), {"start": DAY, "end": DAY}).json()
+    assert plan[0]["cooked"] is True
+    other = APIClient()
+    other.force_authenticate(UserFactory())
+    assert other.post(url).status_code in (403, 404)
+
+
+def test_cooking_another_circles_or_a_deleted_entry_is_not_found(team, food, recipe) -> None:
+    from apps.core.exceptions import NotFound
+
+    entry = _plan_omelette(team, recipe)
+    stranger = circles.create_circle(owner=UserFactory(), name="غریبه")
+    with pytest.raises(NotFound):
+        services.mark_cooked(Membership.objects.get(circle=stranger), entry)
+    entry.delete()
+    with pytest.raises(NotFound):
+        services.mark_cooked(team["owner"], entry)

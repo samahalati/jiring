@@ -13,6 +13,9 @@ import { addDays, eachDay, todayIso } from "@/lib/jdate";
 import { faNum, formatToman, parseToman, toRial } from "@/lib/money";
 import { MEALS, PlanSheet } from "./PlanSheet";
 
+type Line = { ingredient: string; unit: string; qty: number };
+const lineText = (l: Line) => `${l.ingredient} ${fmtQty(l.qty, l.unit as Unit)}`;
+
 function Shopping({ circleId, start, end, canEdit }: { circleId: string; start: string; end: string; canEdit: boolean }) {
   const { data, isLoading, error, refetch } = useShopping(circleId, start, end);
   const buy = useBuyGroceries(circleId);
@@ -49,7 +52,8 @@ export function PlanView({ circleId, canEdit }: { circleId: string; canEdit: boo
   const end = addDays(start, 6);
   const days = eachDay(start, end);
   const { data, isLoading, error, refetch } = useMealPlan(circleId, start, end);
-  const { remove } = usePlanActions(circleId);
+  const { remove, cooked } = usePlanActions(circleId);
+  const [result, setResult] = useState<null | { title: string; used: Line[]; short: Line[] }>(null);
   const [slot, setSlot] = useState<null | { day?: string; meal?: "lunch" | "dinner"; recipe?: Recipe; servings?: number }>(null);
   if (isLoading) return <div className="grid place-items-center py-12"><Dots /></div>;
   if (error) return <ErrorState message={error.message} onRetry={() => refetch()} />;
@@ -69,6 +73,10 @@ export function PlanView({ circleId, canEdit }: { circleId: string; canEdit: boo
                 {e ? (
                   <>
                     <span className="min-w-0 flex-1 truncate font-semibold">{e.title} <span className="font-normal text-ink-soft">· {faNum(e.servings)} نفر · {formatToman(e.total)}</span></span>
+                    {canEdit && !e.cooked && day <= start && (
+                      <button aria-label={`پختیم ${e.title}`} disabled={cooked.isPending} onClick={() => cooked.mutate(e.id, { onSuccess: (r) => setResult({ title: e.title, ...r }) })} className="inline-flex h-9 items-center gap-1 rounded-full bg-ink px-3 text-xs font-bold text-white disabled:opacity-60"><Icon name="check" size={14} /> پختیم</button>
+                    )}
+                    {e.cooked && <span className="inline-flex items-center gap-1 rounded-full bg-mint/20 px-2.5 py-1 text-xs font-bold text-mint"><Icon name="check" size={14} /> پخته شد</span>}
                     {canEdit && <button aria-label={`حذف ${e.title}`} onClick={() => remove.mutate(e.id)} className="grid size-9 place-items-center rounded-full text-coral-deep"><Icon name="trash" size={16} /></button>}
                   </>
                 ) : canEdit ? (
@@ -79,6 +87,14 @@ export function PlanView({ circleId, canEdit }: { circleId: string; canEdit: boo
           })}
         </article>
       ))}
+      {cooked.error && <p role="alert" className="text-center text-sm text-coral-deep">{cooked.error.message}</p>}
+      {result && (
+        <section role="status" data-testid="cooked-result" className="glass grid gap-1.5 rounded-3xl p-4 text-sm">
+          <div className="flex items-center justify-between"><b>{result.title} پخته شد</b><button aria-label="بستن" onClick={() => setResult(null)} className="grid size-8 place-items-center rounded-full"><Icon name="x" size={14} /></button></div>
+          {result.used.length > 0 ? <p>از انبار کم شد: {result.used.map(lineText).join("، ")}</p> : <p className="text-ink-soft">چیزی از انبار کم نشد.</p>}
+          {result.short.length > 0 && <p className="text-coral-deep">در انبار نبود: {result.short.map(lineText).join("، ")}</p>}
+        </section>
+      )}
       {week > 0 && <p className="text-center text-sm text-ink-soft">هزینه‌ی غذای هفته: <b className="text-ink">{formatToman(week)}</b></p>}
       <Shopping circleId={circleId} start={start} end={end} canEdit={canEdit} />
       {slot && <PlanSheet circleId={circleId} days={days} onClose={() => setSlot(null)} {...slot} />}

@@ -236,6 +236,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/circles/{circle_id}/meal-plan/{id}/cooked/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1_circles_meal_plan_cooked_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/circles/{circle_id}/members/": {
         parameters: {
             query?: never;
@@ -972,6 +988,16 @@ export interface components {
         CircleRequest: {
             name: string;
         };
+        Cooked: {
+            used: components["schemas"]["CookedLine"][];
+            /** @description not in the pantry, so nothing was deducted */
+            short: components["schemas"]["CookedLine"][];
+        };
+        CookedLine: {
+            ingredient: string;
+            unit: components["schemas"]["IngredientUnitEnum"];
+            qty: number;
+        };
         CostedLine: {
             /** Format: uuid */
             ingredient_id: string;
@@ -1406,6 +1432,7 @@ export interface components {
             title: string;
             servings: number;
             total: number;
+            cooked: boolean;
         };
         PlanEntryInRequest: {
             /** Format: date */
@@ -2361,6 +2388,28 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    v1_circles_meal_plan_cooked_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circle_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Cooked"];
+                };
             };
         };
     };
