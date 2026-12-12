@@ -12,7 +12,7 @@ export function PackingPanel({ circleId, trip, members, canEdit }: { circleId: s
   const { list, add, patch, remove } = usePacking(circleId, trip.id);
   const [text, setText] = useState("");
   if (list.isLoading) return <div className="grid place-items-center py-12"><Dots /></div>;
-  if (list.error) return <ErrorState message={list.error.message} onRetry={() => list.refetch()} />;
+  if (list.error && !list.data) return <ErrorState message={list.error.message} onRetry={() => list.refetch()} />;
   const items = list.data ?? [];
   const done = items.filter((i) => i.done).length;
   const who = (id?: string | null) => members.find((m) => m.id === id);

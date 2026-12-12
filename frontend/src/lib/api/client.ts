@@ -1,7 +1,6 @@
 import createClient from "openapi-fetch";
 import type { paths } from "./schema";
 
-export const api = createClient<paths>({ baseUrl: "" });
 
 export class ApiError extends Error {
   constructor(
@@ -23,3 +22,17 @@ export function unwrap<T>(r: { data?: T; error?: unknown; response: Response }):
   }
   return r.data as T;
 }
+
+export const OFFLINE_MESSAGE = "اینترنت وصل نیست؛ این کار فقط وقتی آنلاین هستی ممکن است";
+
+/** A failed `fetch` (no network) becomes a readable ApiError instead of an English "Failed to fetch". */
+export const api = createClient<paths>({
+  baseUrl: "",
+  fetch: async (req) => {
+    try {
+      return await fetch(req);
+    } catch {
+      throw new ApiError(OFFLINE_MESSAGE, "offline", 0);
+    }
+  },
+});

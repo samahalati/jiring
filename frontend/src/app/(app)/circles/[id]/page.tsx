@@ -39,7 +39,7 @@ function CircleView() {
   const [adding, setAdding] = useState(false);
 
   if (circle.isLoading || members.isLoading) return <div className="grid place-items-center py-24"><Dots /></div>;
-  if (circle.error || !circle.data || !members.data) return <p className="glass rounded-3xl p-8 text-center">این حلقه پیدا نشد.</p>;
+  if (!circle.data || !members.data) return <p className="glass rounded-3xl p-8 text-center">این حلقه پیدا نشد.</p>;
   const list = members.data;
 
   return (

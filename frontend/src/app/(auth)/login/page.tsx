@@ -1,5 +1,6 @@
 "use client";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { Suspense, useState } from "react";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/Button";
@@ -9,6 +10,7 @@ import { formatPhone, onlyDigits, toFa } from "@/lib/digits";
 
 function LoginForm() {
   const router = useRouter();
+  const qc = useQueryClient();
   const next = useSearchParams().get("next") ?? "/";
   const [step, setStep] = useState<"phone" | "code">("phone");
   const [phone, setPhone] = useState("");
@@ -40,6 +42,7 @@ function LoginForm() {
       if (code.length < 6) throw new ApiError("کد ۶ رقمی را کامل وارد کن", "code", 0);
       const res = await fetch("/api/session", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ phone, code }) });
       if (!res.ok) throw new ApiError(((await res.json()) as { error?: { message?: string } }).error?.message ?? "کد نادرست است", "otp", res.status);
+      qc.clear(); // nothing from a previous account may linger in memory or the persisted cache
       router.replace(next);
       router.refresh();
     });

@@ -7,7 +7,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 RUN="${E2E_RUN_DIR:-/tmp/jiring-e2e}"
 export DJANGO_SETTINGS_MODULE=config.settings.dev
 export DATABASE_URL="${DATABASE_URL:-sqlite:///$RUN/db.sqlite3}"
-export PLACES_BACKEND=fake WEATHER_BACKEND=fake
+export PLACES_BACKEND=fake WEATHER_BACKEND=fake PUSH_BACKEND=fake VAPID_PUBLIC_KEY=BEtestOnlyPublicKeyNotARealOne
 export CELERY_TASK_ALWAYS_EAGER=true OTP_FIXED_CODE="${OTP_FIXED_CODE:-123456}"
 export THROTTLE_OTP=1000/min THROTTLE_USER=100000/min THROTTLE_ANON=100000/min
 export REDIS_URL="${REDIS_URL:-redis://localhost:6379/5}"   # own DB index: safe to flush

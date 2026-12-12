@@ -18,7 +18,7 @@ function Shopping({ circleId, start, end, canEdit }: { circleId: string; start: 
   const buy = useBuyGroceries(circleId);
   const [actual, setActual] = useState("");
   if (isLoading) return <div className="grid place-items-center py-8"><Dots /></div>;
-  if (error || !data) return <ErrorState message={error?.message ?? "خطا"} onRetry={() => refetch()} />;
+  if (!data) return <ErrorState message={error?.message ?? "خطا"} onRetry={() => refetch()} />;
   if (!data.rows.length) return null;
   return (
     <section className="glass grid gap-3 rounded-3xl p-4" aria-label="لیست خرید">
