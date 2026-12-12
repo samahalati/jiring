@@ -79,3 +79,16 @@ def poll_created(p: dict[str, Any]) -> None:
         title="نظرسنجی جدید برای سفر", body=p["question"],
         data={"circle_id": p["circle_id"], "trip_id": p["trip_id"]},
     )  # fmt: skip
+
+
+@subscribe("safar.reservation_shared")
+def reservation_shared(p: dict[str, Any]) -> None:
+    notify_members(
+        p["participant_ids"],
+        event_id=p["event_id"],
+        kind="reservation_shared",
+        exclude=p["actor_id"],
+        title=f"سهم شما از «{p['title']}» ثبت شد",
+        body=_toman(p["amount"]),
+        data={"circle_id": p["circle_id"], "trip_id": p["trip_id"]},
+    )  # fmt: skip

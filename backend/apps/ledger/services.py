@@ -131,6 +131,7 @@ def edit_expense(actor: Membership, expense: Expense, **fields: object) -> Expen
         "category": old.category,
         "spent_on": old.spent_on,
         "note": old.note,
+        "tag": old.tag,  # an edited trip expense must stay on its trip
     }
     merged = {**base, **fields}
     if "paid_by" not in fields and merged["amount"] != base["amount"]:

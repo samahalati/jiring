@@ -196,6 +196,15 @@ def vote(actor: Membership, poll: Poll, option_ids: list[uuid.UUID]) -> Poll:
     return locked
 
 
+def delete_poll(actor: Membership, poll: Poll) -> None:
+    """Authors may retract their own poll; admins may remove any."""
+    if poll.created_by_id != actor.pk:
+        require(actor, Perm.MANAGE_TRIPS)
+    else:
+        require(actor, Perm.EDIT_TRIPS)
+    poll.delete()
+
+
 def close_poll(actor: Membership, poll: Poll) -> Poll:
     """The author or anyone allowed to manage trips may close a poll."""
     if poll.created_by_id != actor.pk:

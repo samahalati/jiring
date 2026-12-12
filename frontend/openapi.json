@@ -232,6 +232,10 @@ paths:
         name: q
         schema:
           type: string
+      - in: query
+        name: tag
+        schema:
+          type: string
       tags:
       - ledger
       security:
@@ -822,6 +826,34 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/circles/{circle_id}/trips/{trip_id}/calendar.ics:
+    get:
+      operationId: v1_circles_trips_calendar.ics_retrieve
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: trip_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - safar
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            text/calendar:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/v1/circles/{circle_id}/trips/{trip_id}/itinerary/:
     get:
       operationId: list_itinerary
@@ -1167,6 +1199,35 @@ paths:
               schema:
                 $ref: '#/components/schemas/Poll'
           description: ''
+  /api/v1/circles/{circle_id}/trips/{trip_id}/polls/{id}/:
+    delete:
+      operationId: v1_circles_trips_polls_destroy
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: trip_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - safar
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/circles/{circle_id}/trips/{trip_id}/polls/{id}/close/:
     post:
       operationId: v1_circles_trips_polls_close_create
@@ -1706,6 +1767,10 @@ components:
           description: Rials
         category:
           $ref: '#/components/schemas/CategoryEnum'
+        tag:
+          type: string
+          description: Link to another module, e.g. trip:<uuid>
+          maxLength: 48
         spent_on:
           type: string
           format: date
@@ -2874,12 +2939,17 @@ components:
           type: integer
         packing_done:
           type: integer
+        paid_by:
+          type: array
+          items:
+            $ref: '#/components/schemas/MemberTotal'
       required:
       - actual
       - budget
       - over_budget
       - packing_done
       - packing_total
+      - paid_by
       - planned
       - planned_days
       - remaining

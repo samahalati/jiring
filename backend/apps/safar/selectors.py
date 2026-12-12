@@ -53,4 +53,5 @@ def summary(trip: Trip) -> dict[str, Any]:
         "planned_days": itinerary["days"],
         "packing_total": packing["total"],
         "packing_done": packing["done"],
+        "paid_by": ledger.paid_with_tag(trip.circle, trip.tag),
     }

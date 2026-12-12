@@ -43,7 +43,16 @@ class ExpenseListView(APIView):
         responses=cursor_schema(ExpenseSerializer),
         parameters=[
             OpenApiParameter(n, str, required=False)
-            for n in ("category", "member", "date_from", "date_to", "q", "include_voided", "cursor")
+            for n in (
+                "category",
+                "member",
+                "date_from",
+                "date_to",
+                "q",
+                "include_voided",
+                "tag",
+                "cursor",
+            )
         ]
         + [OpenApiParameter("limit", int, required=False)],
     )
@@ -55,6 +64,7 @@ class ExpenseListView(APIView):
             date_from=date.fromisoformat(p["date_from"]) if p.get("date_from") else None,
             date_to=date.fromisoformat(p["date_to"]) if p.get("date_to") else None,
             q=p.get("q"),
+            tag=p.get("tag"),
             include_voided=p.get("include_voided") == "true",
         )
         return keyset_paginate(
