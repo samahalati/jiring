@@ -96,8 +96,8 @@ export function TodayPanel({ circleId, members, onGo }: { circleId: string; memb
       </Card>
 
       <Card icon="pot" title="امروز چی بپزیم؟" action={{ label: "آشپزی", onClick: () => onGo("cook") }}>
-        {cook.meals.length ? cook.meals.map((m) => <p key={m.meal} className="text-sm"><b>{MEAL_LABEL[m.meal] ?? m.meal}:</b> {m.title} <span className="text-ink-soft">({faNum(m.servings)} نفر)</span></p>)
-          : cook.suggestion ? (
+        {cook.meals.map((m) => <p key={m.meal} className="text-sm"><b>{MEAL_LABEL[m.meal] ?? m.meal}:</b> {m.title} <span className="text-ink-soft">({faNum(m.servings)} نفر)</span></p>)}
+        {cook.suggestion ? (
             <div className="grid gap-2 rounded-2xl bg-white/50 p-3" data-testid="dinner-suggestion">
               <p className="text-sm text-ink-soft">پیشنهاد امشب از روی مواد خانه</p>
               <p className="font-semibold">{cook.suggestion.title} <span className="text-sm font-normal text-ink-soft">({faNum(cook.suggestion.servings)} نفر)</span></p>
@@ -112,7 +112,7 @@ export function TodayPanel({ circleId, members, onGo }: { circleId: string; memb
               )}
               {plan.error && <p role="alert" className="text-xs text-coral-deep">{plan.error.message}</p>}
             </div>
-          ) : <button onClick={() => onGo("cook")} className="text-start text-sm text-ink-soft underline-offset-4 hover:underline">چیزی برنامه‌ریزی نشده؛ ببین با مواد خانه چه می‌شود پخت</button>}
+          ) : !cook.meals.length && <button onClick={() => onGo("cook")} className="text-start text-sm text-ink-soft underline-offset-4 hover:underline">چیزی برنامه‌ریزی نشده؛ ببین با مواد خانه چه می‌شود پخت</button>}
         {cook.expiring.map((e) => (
           <p key={e.name} className="text-sm text-coral-deep">{e.name} {e.days_left === 0 ? "امروز" : `${dayWord(e.days_left)}`} تاریخ‌مصرفش تمام می‌شود{e.mine ? "" : " (مال دیگری)"}</p>
         ))}

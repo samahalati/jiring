@@ -16,7 +16,8 @@ test("one tap plans tonight's dinner from what the circle has", async ({ page })
       return { status: r.status, json: r.status === 204 ? null : await r.json() };
     }, [method, url, body] as const);
   const ingredient = ((await send("GET", "/api/v1/ashpazi/ingredients/")).json as { id: string }[])[0]!.id;
-  expect((await send("POST", `/api/v1/circles/${circle}/recipes/`, { title: "املت یک‌دقیقه‌ای", base_servings: 4, minutes: 10, steps: "", lines: [{ ingredient, qty: 1 }] })).status).toBe(201);
+  const recipe = await send("POST", `/api/v1/circles/${circle}/recipes/`, { title: "املت یک‌دقیقه‌ای", base_servings: 4, minutes: 10, steps: "", lines: [{ ingredient, qty: 1 }] });
+  expect(recipe.status).toBe(201);
   expect((await send("PUT", `/api/v1/circles/${circle}/pantry/`, { ingredient, qty: 100_000, shared: true })).status).toBe(200);
 
   // Clear tonight's seeded dinner through the API so there is something to suggest.
@@ -26,7 +27,11 @@ test("one tap plans tonight's dinner from what the circle has", async ({ page })
     await page.evaluate(async ([id, entry]) => void (await fetch(`/api/v1/circles/${id}/meal-plan/${entry}/`, { method: "DELETE" })), [circle, e.id]);
   }
 
+  // A lunch is already planned: it must not hide the dinner suggestion.
+  await send("PUT", `/api/v1/circles/${circle}/meal-plan/`, { day, meal: "lunch", recipe: (recipe.json as { id: string }).id, servings: 4 });
+
   await page.reload();
+  await expect(page.getByText("ناهار:")).toBeVisible();
   const box = page.getByTestId("dinner-suggestion");
   await expect(box).toBeVisible();
   await expect(box).toContainText("پیشنهاد امشب");
