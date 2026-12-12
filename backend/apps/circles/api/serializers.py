@@ -36,3 +36,7 @@ class InviteSerializer(serializers.ModelSerializer[Invite]):
 
 class JoinSerializer(serializers.Serializer[None]):
     claim_membership_id = serializers.UUIDField(required=False)
+
+
+class RoleSerializer(serializers.Serializer[None]):
+    role = serializers.ChoiceField(Membership.Role.choices)

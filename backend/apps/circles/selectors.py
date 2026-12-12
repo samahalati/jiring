@@ -28,6 +28,13 @@ def membership_of(user: User, circle_id: uuid.UUID) -> Membership:
         raise NotFound("حلقه پیدا نشد", code="circle_not_found") from exc
 
 
+def get_member(circle: Circle, member_id: uuid.UUID) -> Membership:
+    try:
+        return circle.memberships.select_related("user").get(pk=member_id)
+    except Membership.DoesNotExist as exc:
+        raise NotFound("عضو پیدا نشد", code="member_not_found") from exc
+
+
 def usable_invite(token: str) -> Invite:
     try:
         invite = Invite.objects.select_related("circle").get(token=token)

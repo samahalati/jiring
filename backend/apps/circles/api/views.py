@@ -18,6 +18,7 @@ from .serializers import (
     InviteSerializer,
     JoinSerializer,
     MembershipSerializer,
+    RoleSerializer,
 )
 
 
@@ -89,3 +90,14 @@ class InviteJoinView(APIView):
             user=_user(request), token=token, claim_membership_id=claim
         )
         return Response(MembershipSerializer(membership, context={"request": request}).data)
+
+
+class MemberRoleView(APIView):
+    @extend_schema(request=RoleSerializer, responses=MembershipSerializer, tags=["circles"])
+    def patch(self, request: Request, circle_id: uuid.UUID, member_id: uuid.UUID) -> Response:
+        actor = _member(request, circle_id)
+        target = selectors.get_member(actor.circle, member_id)
+        updated = services.change_role(
+            actor=actor, target=target, **validated(RoleSerializer, request)
+        )
+        return Response(MembershipSerializer(updated, context={"request": request}).data)

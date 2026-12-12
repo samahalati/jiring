@@ -11,6 +11,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.circles.models import Membership
+from apps.circles.permissions import Perm, can, require
 from apps.core.events import publish
 from apps.core.exceptions import NotFound, PermissionDenied, ValidationFailed
 from apps.core.money import Money
@@ -29,7 +30,7 @@ def _ensure_members(actor: Membership, ids: set[uuid.UUID]) -> None:
 
 
 def _can_modify(actor: Membership, owner_id: uuid.UUID) -> bool:
-    return actor.pk == owner_id or actor.role == Membership.Role.OWNER
+    return actor.pk == owner_id or can(actor, Perm.VOID_ANY_EXPENSE)
 
 
 @transaction.atomic
@@ -46,6 +47,7 @@ def add_expense(
     note: str = "",
     replaces: Expense | None = None,
 ) -> Expense:
+    require(actor, Perm.ADD_EXPENSE)
     if amount.rials <= 0:
         raise ValidationFailed("مبلغ باید بزرگ‌تر از صفر باشد", code="invalid_amount")
     paid_by = paid_by or {actor.pk: amount}
@@ -149,7 +151,8 @@ def record_settlement(
 ) -> Settlement:
     if amount.rials <= 0 or sender_id == receiver_id:
         raise ValidationFailed("تسویه نامعتبر است", code="invalid_settlement")
-    if actor.pk not in (sender_id, receiver_id) and actor.role != Membership.Role.OWNER:
+    require(actor, Perm.RECORD_SETTLEMENT)
+    if actor.pk not in (sender_id, receiver_id) and not can(actor, Perm.MANAGE_SETTLEMENTS):
         raise PermissionDenied("فقط طرفین تسویه یا مدیر می‌توانند آن را ثبت کنند")
     _ensure_members(actor, {sender_id, receiver_id})
     settlement = Settlement.objects.create(
@@ -199,7 +202,7 @@ def _confirm(settlement: Settlement, allowed: Callable[[Settlement], bool]) -> S
 def confirm_settlement(actor: Membership, settlement: Settlement) -> Settlement:
     """Only the receiver (or an owner) can say "yes, I got the money"."""
     return _confirm(
-        settlement, lambda s: actor.pk == s.receiver_id or actor.role == Membership.Role.OWNER
+        settlement, lambda s: actor.pk == s.receiver_id or can(actor, Perm.MANAGE_SETTLEMENTS)
     )
 
 
@@ -214,9 +217,8 @@ def reject_settlement(actor: Membership, settlement: Settlement) -> Settlement:
     locked = Settlement.objects.select_for_update().get(pk=settlement.pk)
     if locked.status != Settlement.Status.PENDING:
         raise NotFound("این تسویه دیگر قابل رد نیست", code="settlement_closed")
-    if (
-        actor.pk not in (locked.receiver_id, locked.sender_id)
-        and actor.role != Membership.Role.OWNER
+    if actor.pk not in (locked.receiver_id, locked.sender_id) and not can(
+        actor, Perm.MANAGE_SETTLEMENTS
     ):
         raise PermissionDenied("فقط طرفین تسویه می‌توانند آن را رد کنند")
     locked.status = Settlement.Status.REJECTED

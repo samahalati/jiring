@@ -16,6 +16,7 @@ from apps.core.validation import clean_name
 from . import selectors
 from .events import CircleCreated, MemberJoined
 from .models import Circle, Invite, Membership
+from .permissions import Perm, require
 
 INVITE_TTL = timedelta(days=7)
 
@@ -28,14 +29,10 @@ def create_circle(*, owner: User, name: str) -> Circle:
     return circle
 
 
-def _require_owner(actor: Membership) -> None:
-    if actor.role != Membership.Role.OWNER:
-        raise PermissionDenied("فقط مدیر حلقه می‌تواند این کار را انجام دهد")
-
-
 @transaction.atomic
 def add_guest(*, actor: Membership, name: str) -> Membership:
     """Add someone by name only, so expenses can be recorded before they sign up."""
+    require(actor, Perm.ADD_GUEST)
     name = clean_name(name, field="نام مهمان")
     try:
         with transaction.atomic():  # savepoint: a lost race must not poison the outer transaction
@@ -48,7 +45,7 @@ def add_guest(*, actor: Membership, name: str) -> Membership:
 
 @transaction.atomic
 def create_invite(*, actor: Membership) -> Invite:
-    _require_owner(actor)
+    require(actor, Perm.INVITE)
     if actor.user is None:  # guests cannot own a circle; defensive for the type checker
         raise PermissionDenied("مهمان نمی‌تواند دعوت بسازد")
     return Invite.objects.create(
@@ -88,3 +85,24 @@ def join_with_invite(
         )
     )
     return membership
+
+
+@transaction.atomic
+def change_role(*, actor: Membership, target: Membership, role: str) -> Membership:
+    """Owners assign roles. A circle always keeps at least one owner."""
+    require(actor, Perm.MANAGE_ROLES, "فقط مدیر اصلی می‌تواند نقش‌ها را تغییر دهد")
+    if role not in Membership.Role.values:
+        raise ValidationFailed("نقش نامعتبر است", code="invalid_role")
+    if target.circle_id != actor.circle_id:
+        raise ValidationFailed("عضو در این حلقه نیست", code="unknown_member")
+    if target.is_guest and role == Membership.Role.OWNER:
+        raise ValidationFailed("مهمان نمی‌تواند مدیر اصلی شود", code="invalid_role")
+    if target.role == Membership.Role.OWNER and role != Membership.Role.OWNER:
+        owners = Membership.objects.select_for_update().filter(
+            circle_id=actor.circle_id, role=Membership.Role.OWNER
+        )
+        if owners.count() <= 1:
+            raise Conflict("حلقه باید حداقل یک مدیر اصلی داشته باشد", code="last_owner")
+    target.role = role
+    target.save(update_fields=["role", "updated_at"])
+    return target

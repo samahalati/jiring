@@ -9,5 +9,10 @@ urlpatterns = [
     path(
         "circles/<uuid:circle_id>/invites/", views.InviteCreateView.as_view(), name="invite-create"
     ),
+    path(
+        "circles/<uuid:circle_id>/members/<uuid:member_id>/",
+        views.MemberRoleView.as_view(),
+        name="member-role",
+    ),
     path("invites/<str:token>/join/", views.InviteJoinView.as_view(), name="invite-join"),
 ]
