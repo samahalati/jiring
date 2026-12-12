@@ -34,6 +34,7 @@ INSTALLED_APPS = [
     "apps.payments",
     "apps.safar",
     "apps.ashpazi",
+    "apps.emrooz",
 ]
 
 MIDDLEWARE = [
@@ -155,6 +156,9 @@ OTP = {
 ASHPAZI_PRICE_FEED = env("ASHPAZI_PRICE_FEED", default="")  # URL or file of {ingredient: rials}
 PLACES_BACKEND = env("PLACES_BACKEND", default="none")  # none | neshan | fake
 NESHAN_API_KEY = env("NESHAN_API_KEY", default="")
+WEATHER_BACKEND = env("WEATHER_BACKEND", default="none")  # none | openmeteo | fake
+EMROOZ_LAT = env.float("EMROOZ_LAT", default=35.6892)  # Tehran
+EMROOZ_LNG = env.float("EMROOZ_LNG", default=51.3890)
 PAYMENT_GATEWAY = env("PAYMENT_GATEWAY", default="fake")  # fake | zarinpal
 ZARINPAL_MERCHANT_ID = env("ZARINPAL_MERCHANT_ID", default="")
 ZARINPAL_SANDBOX = env.bool("ZARINPAL_SANDBOX", default=True)

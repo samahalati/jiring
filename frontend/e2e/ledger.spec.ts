@@ -6,6 +6,7 @@ test.use({ storageState: stateFile("admin") });
 test("add an expense, see it listed, voiding is an inline confirm", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: /خانه‌ی مشترک/ }).first().click();
+  await page.getByRole("tab", { name: "هزینه‌ها" }).click(); // the circle opens on Today
   await page.getByRole("button", { name: "افزودن هزینه" }).click();
   await page.getByLabel("مبلغ (تومان)").fill(toFa("250000"));
   await page.getByLabel("بابت چی؟").fill("کافه");
@@ -23,6 +24,7 @@ test("add an expense, see it listed, voiding is an inline confirm", async ({ pag
 test("submitting an empty expense explains what is missing", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: /خانه‌ی مشترک/ }).first().click();
+  await page.getByRole("tab", { name: "هزینه‌ها" }).click(); // the circle opens on Today
   await page.getByRole("button", { name: "افزودن هزینه" }).click();
   await page.getByRole("button", { name: /ثبت هزینه/ }).click();
   await expect(page.locator("p[role=alert]")).toContainText("مبلغ");
@@ -31,6 +33,7 @@ test("submitting an empty expense explains what is missing", async ({ page }) =>
 test("recurring expense: the user picks the rhythm, can pause and delete it", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: /خانه‌ی مشترک/ }).first().click();
+  await page.getByRole("tab", { name: "هزینه‌ها" }).click();
   await page.getByRole("tab", { name: "تکرارشونده" }).click();
   await expect(page.getByRole("button", { name: /هزینه‌ی تکرارشونده‌ی جدید/ })).toBeVisible();
   await page.getByRole("button", { name: /هزینه‌ی تکرارشونده‌ی جدید/ }).click();
@@ -44,10 +47,27 @@ test("recurring expense: the user picks the rhythm, can pause and delete it", as
   const item = page.getByTestId("recurring-item").filter({ hasText: "اینترنت خانه" });
   await expect(item).toContainText("هر دو هفته");
   await expect(item).toContainText("نوبت‌های بعدی");
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow, "long rhythm text must not widen the page").toBeLessThanOrEqual(1);
+  expect(await item.innerText()).not.toMatch(/\d/); // Persian digits only
 
   await item.getByRole("button", { name: "توقف موقت" }).click();
   await expect(item).toContainText("متوقف");
   await item.getByRole("button", { name: "حذف" }).click();
   await item.getByRole("button", { name: "بله، حذف شود" }).click();
   await expect(page.getByTestId("recurring-item").filter({ hasText: "اینترنت خانه" })).toHaveCount(0);
+});
+
+test("today tab: the date, what's owed, tonight's dinner, the trip", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: /خانه‌ی مشترک/ }).first().click();
+  await expect(page.getByRole("tab", { name: "امروز" })).toHaveAttribute("aria-selected", "true"); // the circle opens on Today
+  await expect(page.getByRole("region", { name: "امروز", exact: true }).getByRole("heading")).toContainText(/۱۴[۰-۹]{2}/); // Jalali year, Persian digits
+  await expect(page.getByRole("region", { name: "حساب‌وکتاب" })).toContainText(/بدهکاری|طلبکاری|صاف/);
+  await expect(page.getByRole("region", { name: "حساب‌وکتاب" })).toContainText("اجاره‌ی ماهانه");
+  await expect(page.getByRole("region", { name: "امروز چی بپزیم؟" })).toContainText("کوکو سبزی");
+  await expect(page.getByRole("region", { name: "امروز چی بپزیم؟" })).toContainText("تخم‌مرغ");
+  await expect(page.getByRole("region", { name: "امروز", exact: true }).getByText(/نیمه‌ابری/)).toBeVisible(); // fake weather provider in the e2e stack
+  await page.getByRole("button", { name: "آشپزی", exact: true }).click();
+  await expect(page).toHaveURL(/tab=cook/);
 });

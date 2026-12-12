@@ -7,6 +7,7 @@ import { BalancesPanel } from "@/components/circle/BalancesPanel";
 import { ExpenseSheet } from "@/components/circle/ExpenseSheet";
 import { ExpensesPanel } from "@/components/circle/ExpensesPanel";
 import { MembersPanel } from "@/components/circle/MembersPanel";
+import { TodayPanel } from "@/components/circle/TodayPanel";
 import { SummaryPanel } from "@/components/circle/SummaryPanel";
 import { AshpaziPanel } from "@/components/ashpazi/AshpaziPanel";
 import { TripsPanel } from "@/components/safar/TripsPanel";
@@ -16,6 +17,7 @@ import { useCircle, useMembers } from "@/lib/api/hooks";
 import { can } from "@/lib/rbac";
 
 const TABS: { id: string; label: string; icon: IconName }[] = [
+  { id: "today", label: "امروز", icon: "calendar" },
   { id: "expenses", label: "هزینه‌ها", icon: "bills" },
   { id: "balances", label: "تسویه", icon: "wallet" },
   { id: "members", label: "اعضا", icon: "users" },
@@ -32,7 +34,7 @@ function CircleView() {
   const payment = search.get("payment");
   const circle = useCircle(id);
   const members = useMembers(id);
-  const tab = TABS.some((t) => t.id === search.get("tab")) ? (search.get("tab") as string) : "expenses";
+  const tab = TABS.some((t) => t.id === search.get("tab")) ? (search.get("tab") as string) : "today";
   const setTab = (id: string) => router.replace(`${pathname}?tab=${id}`, { scroll: false }); // tabs live in the URL: shareable, back-button safe
   const [adding, setAdding] = useState(false);
 
@@ -49,7 +51,7 @@ function CircleView() {
       </div>
       {payment && <p role="status" className={`animate-pop rounded-2xl px-4 py-3 text-sm font-semibold ${payment === "success" ? "bg-mint/15 text-mint" : "bg-coral/20 text-coral-deep"}`}>{payment === "success" ? "پرداخت با موفقیت انجام و تسویه ثبت شد." : "پرداخت انجام نشد."}</p>}
 
-      <nav role="tablist" className="glass sticky top-2 z-30 grid grid-cols-6 gap-1 rounded-full p-1">
+      <nav role="tablist" className="glass sticky top-2 z-30 grid grid-cols-7 gap-1 rounded-full p-1">
         {TABS.map((t) => (
           <button key={t.id} role="tab" aria-label={t.label} aria-selected={tab === t.id} onClick={() => setTab(t.id)}
             className="flex h-11 items-center justify-center gap-1.5 rounded-full text-sm font-semibold transition aria-selected:bg-ink aria-selected:text-white">
@@ -59,6 +61,7 @@ function CircleView() {
       </nav>
 
       <div key={tab} className="animate-rise">
+        {tab === "today" && <TodayPanel circleId={id} members={list} onGo={setTab} />}
         {tab === "expenses" && <ExpensesPanel circleId={id} members={list} />}
         {tab === "balances" && <BalancesPanel circleId={id} members={list} />}
         {tab === "members" && <MembersPanel circleId={id} members={list} />}

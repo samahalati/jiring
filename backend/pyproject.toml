@@ -78,7 +78,7 @@ forbidden_modules = ["apps.accounts", "apps.circles", "apps.ledger", "apps.notif
 [[tool.importlinter.contracts]]
 name = "Feature apps form a one-way layering"
 type = "layers"
-layers = ["apps.payments | apps.notifications | apps.safar | apps.ashpazi", "apps.ledger", "apps.circles", "apps.accounts", "apps.core"]
+layers = ["apps.emrooz", "apps.payments | apps.notifications | apps.safar | apps.ashpazi", "apps.ledger", "apps.circles", "apps.accounts", "apps.core"]
 
 [[tool.importlinter.contracts]]
 name = "Inside an app: api -> services -> selectors -> models"

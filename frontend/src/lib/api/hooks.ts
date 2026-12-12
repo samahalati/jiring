@@ -28,6 +28,7 @@ export type PlanEntry = S["PlanEntry"];
 export type Shopping = S["Shopping"];
 export type PantryItem = S["PantryItem"];
 export type Match = S["Match"];
+export type Today = S["Today"];
 export type Recurring = S["Recurring"];
 export type RecurringIn = S["RecurringInRequest"];
 
@@ -313,6 +314,20 @@ export const usePlaces = (q: string) =>
     staleTime: 3600_000,
     queryFn: async () => unwrap(await api.GET("/api/v1/safar/places/", { params: { query: { q } } })),
   });
+export const useToday = (id: string) =>
+  useQuery({
+    queryKey: keys.of(id, "today"),
+    queryFn: async () => unwrap(await api.GET("/api/v1/circles/{circle_id}/today/", p(id))),
+  });
+
+/** Separate query: a slow weather provider never delays the rest of the page. */
+export const useWeather = () =>
+  useQuery({
+    queryKey: ["weather"],
+    staleTime: 15 * 60_000,
+    queryFn: async () => unwrap(await api.GET("/api/v1/emrooz/weather/", {})),
+  });
+
 export const usePacking = (id: string, trip: string) => useChild<Packing>(id, trip, "packing");
 export const useReservations = (id: string, trip: string) => useChild<Reservation>(id, trip, "reservations");
 

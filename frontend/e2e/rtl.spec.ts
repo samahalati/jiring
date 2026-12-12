@@ -5,7 +5,8 @@ test.use({ storageState: stateFile("owner") });
 
 const PAGES = [
   ["circles", "/"],
-  ["expenses", "CIRCLE"],
+  ["today", "CIRCLE"],
+  ["expenses", "CIRCLE?tab=expenses"],
   ["balances", "CIRCLE?tab=balances"],
   ["members", "CIRCLE?tab=members"],
   ["trips", "CIRCLE?tab=trips"],

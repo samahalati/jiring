@@ -24,7 +24,7 @@ export function RecurringView({ circleId, members }: { circleId: string; members
   if (error) return <ErrorState message={error.message} onRetry={() => refetch()} />;
 
   return (
-    <div className="grid gap-3">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
       {canAdd && (
         <button onClick={() => setSheet(true)} className="glass flex h-12 items-center justify-center gap-2 rounded-full text-sm font-semibold transition active:scale-95">
           <Icon name="plus" size={18} /> هزینه‌ی تکرارشونده‌ی جدید
@@ -33,9 +33,9 @@ export function RecurringView({ circleId, members }: { circleId: string; members
       {!data?.length ? (
         <Empty title="هزینه‌ی تکرارشونده‌ای نیست" hint="اجاره، اینترنت یا قبض‌هایی که هر دوره تکرار می‌شوند را یک بار تعریف کن؛ خودش ثبت می‌شود." />
       ) : (
-        <ul className="grid gap-2.5">
+        <ul className="grid grid-cols-[minmax(0,1fr)] gap-2.5">
           {data.map((r) => (
-            <li key={r.id} className="glass grid gap-2 rounded-3xl p-4" data-testid="recurring-item">
+            <li key={r.id} className="glass grid grid-cols-[minmax(0,1fr)] gap-2 rounded-3xl p-4" data-testid="recurring-item">
               <div className="flex items-center gap-3">
                 <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-ink text-coral"><Icon name={categoryOf(r.category ?? "bills").icon} /></span>
                 <span className="min-w-0 flex-1">
