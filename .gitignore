@@ -13,3 +13,4 @@ staticfiles/
 frontend/e2e/.auth/
 frontend/playwright-report/
 frontend/test-results/
+dump.rdb
