@@ -1,12 +1,13 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Dots } from "@/components/ui/Dots";
 import { Empty } from "@/components/ui/Empty";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Field } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
+import { Onboarding } from "@/components/Onboarding";
 import { Sheet } from "@/components/ui/Sheet";
 import { useCircles, useCreateCircle, useMe, useUpdateMe } from "@/lib/api/hooks";
 import { jalali } from "@/lib/jalali";
@@ -29,6 +30,11 @@ export default function Home() {
   const create = useCreateCircle();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
+  // Decided once, from the first answer: creating the circle mid-wizard must not unmount the wizard.
+  const [wizard, setWizard] = useState<boolean | null>(null);
+  useEffect(() => { if (wizard === null && data) setWizard(data.length === 0); }, [data, wizard]);
+
+  if (wizard) return <main className="grid gap-6"><Onboarding onSkip={() => setWizard(false)} /></main>;
 
   return (
     <main className="grid gap-6">

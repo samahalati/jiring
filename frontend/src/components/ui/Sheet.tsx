@@ -1,5 +1,6 @@
 "use client";
 import { useEffect } from "react";
+import { createPortal } from "react-dom";
 
 /** Bottom sheet on phones, centred dialog on desktop. Esc / backdrop close it. */
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: React.ReactNode }) {
@@ -16,7 +17,9 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
     };
   }, [open, onClose]);
   if (!open) return null;
-  return (
+  // Portalled to <body>: an animated (transformed) ancestor would otherwise trap the dialog under
+  // sticky page chrome such as the tab bar.
+  return createPortal(
     <div className="fixed inset-0 z-50 grid items-end sm:place-items-center" role="dialog" aria-modal="true" aria-label={title}>
       <button aria-label="بستن" className="absolute inset-0 bg-ink/40 backdrop-blur-sm" onClick={onClose} />
       <div className="glass animate-rise relative max-h-[92dvh] w-full overflow-y-auto rounded-t-[2rem] p-5 sm:max-w-xl sm:rounded-[2rem] sm:p-7">
@@ -26,6 +29,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
