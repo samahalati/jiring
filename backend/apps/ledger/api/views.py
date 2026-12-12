@@ -17,6 +17,7 @@ from apps.circles.models import Membership
 from apps.core.api import cursor_schema, keyset_paginate, paginate, paginated_schema, validated
 from apps.core.idempotency import idempotent
 from apps.core.money import Money
+from apps.core.validation import csv_cell
 from apps.ledger import selectors, services
 from apps.ledger.splits import split_kinds
 
@@ -132,11 +133,13 @@ class ExpenseExportView(APIView):
             for spent_on, description, category, amount, payers, shares in selectors.export_rows(
                 me.circle
             ):
-                yield writer.writerow([
-                    spent_on, description, category, amount,
-                    "; ".join(names.get(m, "?") for m in payers),
-                    "; ".join(names.get(m, "?") for m in shares),
-                ])  # fmt: skip
+                yield writer.writerow(
+                    map(csv_cell, (
+                        spent_on, description, category, amount,
+                        "; ".join(names.get(m, "?") for m in payers),
+                        "; ".join(names.get(m, "?") for m in shares),
+                    ))
+                )  # fmt: skip
 
         response = StreamingHttpResponse(rows(), content_type="text/csv; charset=utf-8")
         response["Content-Disposition"] = 'attachment; filename="expenses.csv"'
