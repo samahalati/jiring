@@ -1,4 +1,5 @@
 "use client";
+import { useHydrated } from "@/lib/hydrated";
 import { faNum } from "@/lib/money";
 import Link from "next/link";
 import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -32,13 +33,14 @@ function CircleView() {
   const router = useRouter();
   const pathname = usePathname();
   const payment = search.get("payment");
+  const hydrated = useHydrated();
   const circle = useCircle(id);
   const members = useMembers(id);
   const tab = TABS.some((t) => t.id === search.get("tab")) ? (search.get("tab") as string) : "today";
   const setTab = (id: string) => router.replace(`${pathname}?tab=${id}`, { scroll: false }); // tabs live in the URL: shareable, back-button safe
   const [adding, setAdding] = useState(false);
 
-  if (circle.isLoading || members.isLoading) return <div className="grid place-items-center py-24"><Dots /></div>;
+  if (!hydrated || circle.isLoading || members.isLoading) return <div className="grid place-items-center py-24"><Dots /></div>;
   if (!circle.data || !members.data) return <p className="glass rounded-3xl p-8 text-center">این حلقه پیدا نشد.</p>;
   const list = members.data;
 

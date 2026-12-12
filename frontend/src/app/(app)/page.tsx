@@ -1,4 +1,5 @@
 "use client";
+import { useHydrated } from "@/lib/hydrated";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
@@ -26,6 +27,7 @@ function NamePrompt() {
 }
 
 export default function Home() {
+  const hydrated = useHydrated();
   const { data, isLoading, error, refetch } = useCircles();
   const create = useCreateCircle();
   const [open, setOpen] = useState(false);
@@ -47,7 +49,7 @@ export default function Home() {
         <Button onClick={() => setOpen(true)}><Icon name="plus" size={18} /> حلقه‌ی جدید</Button>
       </div>
 
-      {isLoading ? (
+      {isLoading || !hydrated ? (
         <div className="grid place-items-center py-16"><Dots /></div>
       ) : error && !data ? (
         <ErrorState message={error.message} onRetry={() => refetch()} />

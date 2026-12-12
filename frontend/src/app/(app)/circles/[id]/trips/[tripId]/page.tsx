@@ -1,4 +1,5 @@
 "use client";
+import { useHydrated } from "@/lib/hydrated";
 import Link from "next/link";
 import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
@@ -54,13 +55,14 @@ function TripView() {
   const search = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
+  const hydrated = useHydrated();
   const trip = useTrip(id, tripId);
   const remove = useDeleteTrip(id, tripId);
   const [editing, setEditing] = useState(false);
   const members = useMembers(id);
   const tab = TABS.some((t) => t.id === search.get("tab")) ? (search.get("tab") as string) : "plan";
 
-  if (trip.isLoading || members.isLoading) return <div className="grid place-items-center py-24"><Dots /></div>;
+  if (!hydrated || trip.isLoading || members.isLoading) return <div className="grid place-items-center py-24"><Dots /></div>;
   if (!trip.data || !members.data) return <ErrorState message="این سفر پیدا نشد." onRetry={() => trip.refetch()} />;
   const t = trip.data;
   const list = members.data;
