@@ -28,6 +28,9 @@ INSTALLED_APPS = [
     "apps.core",
     "apps.accounts",
     "apps.circles",
+    "apps.ledger",
+    "apps.notifications",
+    "apps.payments",
 ]
 
 MIDDLEWARE = [
@@ -117,6 +120,10 @@ OTP = {
     "MAX_REQUESTS_PER_HOUR": 5,
     "MAX_VERIFY_ATTEMPTS": 5,
 }
+PAYMENT_GATEWAY = env("PAYMENT_GATEWAY", default="fake")  # fake | zarinpal
+ZARINPAL_MERCHANT_ID = env("ZARINPAL_MERCHANT_ID", default="")
+ZARINPAL_SANDBOX = env.bool("ZARINPAL_SANDBOX", default=True)
+FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:3000")
 SMS_BACKEND = env("SMS_BACKEND", default="console")  # console | kavenegar
 KAVENEGAR_API_KEY = env("KAVENEGAR_API_KEY", default="")
 KAVENEGAR_OTP_TEMPLATE = env("KAVENEGAR_OTP_TEMPLATE", default="jiring-otp")

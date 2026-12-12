@@ -2,6 +2,7 @@
 
 from typing import Any, cast
 
+from rest_framework.pagination import LimitOffsetPagination
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.serializers import BaseSerializer
@@ -34,3 +35,10 @@ def validated[S: BaseSerializer[Any]](serializer_cls: type[S], request: Request)
     serializer = serializer_cls(data=request.data)
     serializer.is_valid(raise_exception=True)
     return cast(dict[str, Any], serializer.validated_data)
+
+
+def paginate(request: Request, queryset: Any, serializer_cls: Any) -> Response:
+    """Limit/offset pagination in one line for list endpoints."""
+    paginator = LimitOffsetPagination()
+    page: Any = paginator.paginate_queryset(queryset, request)
+    return paginator.get_paginated_response(serializer_cls(page, many=True).data)

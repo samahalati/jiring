@@ -12,7 +12,8 @@ def test_dispatch_runs_handlers_once_and_marks_processed() -> None:
     OutboxMessage.objects.create(event_type="t.ok", payload={"a": 1})
     assert events.dispatch_pending() == 1
     assert events.dispatch_pending() == 0
-    assert seen == [{"a": 1}]
+    assert len(seen) == 1
+    assert seen[0]["a"] == 1 and "event_id" in seen[0]
 
 
 def test_failing_handler_is_retried_then_given_up() -> None:
