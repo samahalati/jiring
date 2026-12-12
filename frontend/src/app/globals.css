@@ -4,6 +4,16 @@
 @import "@fontsource/baloo-bhaijaan-2/700.css";
 @import "@fontsource/baloo-bhaijaan-2/800.css";
 
+/* Baloo draws Persian digits and separators in its own style, which clashed with the Vazirmatn
+ * numbers everywhere else. This face covers ONLY digits/separators (Persian, Arabic-Indic, Latin)
+ * and reuses Vazirmatn's file, so every number in the app looks the same, display text included. */
+@font-face {
+  font-family: "Digits";
+  font-weight: 100 900;
+  src: url("../../node_modules/@fontsource-variable/vazirmatn/files/vazirmatn-arabic-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0030-0039, U+0660-066C, U+06F0-06F9, U+002C, U+002E, U+003A, U+066B, U+066C;
+}
+
 /* Palette: 60% Lucia blue wallpaper · 30% Vice City chrome surfaces · 10% Ocean Drive coral */
 @theme {
   --color-lucia: #4aa3e8;
@@ -15,7 +25,7 @@
   --color-coral-deep: #e63a5c;
   --color-mint: #1f9d78;
   --font-sans: "Vazirmatn Variable", "Inter Variable", system-ui, sans-serif;
-  --font-display: "Baloo Bhaijaan 2", "Vazirmatn Variable", sans-serif;
+  --font-display: "Digits", "Baloo Bhaijaan 2", "Vazirmatn Variable", sans-serif;
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
   --animate-rise: rise 0.6s var(--ease-glide) both;

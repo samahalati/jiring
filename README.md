@@ -71,3 +71,10 @@ payments | notifications | safar   ← react to events / compose lower layers
 1. ✅ Core, accounts, circles, ledger, notifications, payments, web app, RBAC, JWT hardening, scale work, Safar, demo + e2e
 2. Ashpazi (cooking by today's prices) · Emrooz (Tehran today)
 3. PWA offline queue, push notifications
+
+## Screens
+| Expenses | Roles | Trip plan | Booking → ledger |
+|---|---|---|---|
+| ![](docs/demo/02-expenses.png) | ![](docs/demo/04-roles.png) | ![](docs/demo/07-trip-plan.png) | ![](docs/demo/11-share-to-ledger.png) |
+
+Full tour: [docs/demo/tour.webm](docs/demo/tour.webm) (recorded by Playwright against the seeded stack).
