@@ -153,6 +153,8 @@ OTP = {
     "MAX_VERIFY_ATTEMPTS": 5,
 }
 ASHPAZI_PRICE_FEED = env("ASHPAZI_PRICE_FEED", default="")  # URL or file of {ingredient: rials}
+PLACES_BACKEND = env("PLACES_BACKEND", default="none")  # none | neshan | fake
+NESHAN_API_KEY = env("NESHAN_API_KEY", default="")
 PAYMENT_GATEWAY = env("PAYMENT_GATEWAY", default="fake")  # fake | zarinpal
 ZARINPAL_MERCHANT_ID = env("ZARINPAL_MERCHANT_ID", default="")
 ZARINPAL_SANDBOX = env.bool("ZARINPAL_SANDBOX", default=True)

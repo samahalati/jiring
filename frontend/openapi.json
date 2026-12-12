@@ -2223,6 +2223,35 @@ paths:
                 items:
                   $ref: '#/components/schemas/PackingSuggestion'
           description: ''
+  /api/v1/safar/places/:
+    get:
+      operationId: v1_safar_places_retrieve
+      description: 'Place suggestions for the itinerary form. `enabled: false` tells
+        the UI to stay free-text.'
+      parameters:
+      - in: query
+        name: lat
+        schema:
+          type: string
+      - in: query
+        name: lng
+        schema:
+          type: string
+      - in: query
+        name: q
+        schema:
+          type: string
+      tags:
+      - safar
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlaceSearch'
+          description: ''
 components:
   schemas:
     Balance:
@@ -3227,6 +3256,36 @@ components:
           format: uri
       required:
       - payment_url
+    Place:
+      type: object
+      properties:
+        title:
+          type: string
+        address:
+          type: string
+        lat:
+          type: number
+          format: double
+        lng:
+          type: number
+          format: double
+      required:
+      - address
+      - lat
+      - lng
+      - title
+    PlaceSearch:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Place'
+      required:
+      - enabled
+      - results
     PlanEntry:
       type: object
       properties:

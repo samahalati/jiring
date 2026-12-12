@@ -13,7 +13,8 @@ import { type Itinerary, type TripDetail, useItinerary, useNowruz } from "@/lib/
 import { jalali } from "@/lib/jalali";
 import { eachDay, inclusiveDays } from "@/lib/jdate";
 import { faNum, formatToman, groupDigits, parseToman, toRial, toToman } from "@/lib/money";
-import { chip, find, ITEM_KINDS, mapLink } from "./meta";
+import { chip, find, geoLink, ITEM_KINDS, mapLink } from "./meta";
+import { PlacePicker } from "./PlacePicker";
 
 /** Add an item on `day`, or edit `item` (same form). */
 function ItemSheet({ circleId, trip, day, item, onClose }: { circleId: string; trip: TripDetail; day: string; item?: Itinerary; onClose: () => void }) {
@@ -22,6 +23,7 @@ function ItemSheet({ circleId, trip, day, item, onClose }: { circleId: string; t
   const [d, setD] = useState(day);
   const [title, setTitle] = useState(item?.title ?? "");
   const [place, setPlace] = useState(item?.place ?? "");
+  const [coords, setCoords] = useState<{ lat: number | null; lng: number | null }>({ lat: item?.lat ?? null, lng: item?.lng ?? null });
   const [time, setTime] = useState(item?.time?.slice(0, 5) ?? "");
   const [kind, setKind] = useState(item?.kind ?? "sight");
   const [cost, setCost] = useState(item?.est_cost ? groupDigits(toToman(item.est_cost)) : "");
@@ -31,7 +33,7 @@ function ItemSheet({ circleId, trip, day, item, onClose }: { circleId: string; t
   function submit(e: React.FormEvent) {
     e.preventDefault();
     if (problem) return setShown(true);
-    const body = { day: d, title, place, kind, time: time || null, est_cost: cost ? toRial(parseToman(cost)) : 0 };
+    const body = { day: d, title, place, ...coords, kind, time: time || null, est_cost: cost ? toRial(parseToman(cost)) : 0 };
     if (item) patch.mutate({ item: item.id, body }, { onSuccess: onClose });
     else add.mutate(body, { onSuccess: onClose });
   }
@@ -47,7 +49,7 @@ function ItemSheet({ circleId, trip, day, item, onClose }: { circleId: string; t
           <Field label="ساعت (اختیاری)" type="time" dir="ltr" value={time} onChange={(e) => setTime(e.target.value)} />
           <Field label="هزینه‌ی تخمینی (تومان)" inputMode="numeric" value={cost} onChange={(e) => setCost(groupDigits(parseToman(e.target.value)))} placeholder="۰" />
         </div>
-        <Field label="مکان (برای نقشه)" placeholder="نام جای مورد نظر" value={place} onChange={(e) => setPlace(e.target.value)} maxLength={120} />
+        <PlacePicker value={place} pinned={coords.lat != null} onText={(v) => { setPlace(v); setCoords({ lat: null, lng: null }); }} onPick={(pl) => { setPlace(pl.title); setCoords({ lat: pl.lat, lng: pl.lng }); if (!title.trim()) setTitle(pl.title); }} />
         {(save.error || (shown && problem)) && <p role="alert" className="text-sm text-coral-deep">{save.error?.message ?? problem}</p>}
         <Button type="submit" size="lg" loading={save.isPending}>{item ? "ذخیره" : "افزودن"}</Button>
       </form>
@@ -89,6 +91,7 @@ export function ItineraryPanel({ circleId, trip, canEdit }: { circleId: string; 
                 </div>
                 <div className="flex items-center gap-3 ps-[3.25rem] text-xs">
                   <a href={mapLink(i)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-ink-soft underline-offset-4 hover:underline"><Icon name="map" size={14} /> نقشه</a>
+                  {geoLink(i) && <a href={geoLink(i)!} className="inline-flex items-center gap-1 font-semibold text-ink-soft underline-offset-4 hover:underline"><Icon name="trip" size={14} /> مسیریابی</a>}
                   {canEdit && <button onClick={() => setEditing(i)} className="inline-flex items-center gap-1 font-semibold text-ink-soft"><Icon name="edit" size={14} /> ویرایش</button>}
                   {canEdit && <InlineConfirm icon={<Icon name="trash" size={14} />} label="حذف" confirmLabel="بله، حذف شود" onConfirm={() => remove.mutate(i.id)} />}
                 </div>
