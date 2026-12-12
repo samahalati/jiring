@@ -24,16 +24,16 @@ circle ledger, so money never has to be re-entered.
 - **Core scenario:** "I paid the villa; split it between 4 people, then tell us who pays whom."
 - **Must-have (done):** equal/shares/exact/percent splits, append-only expenses (edit = void + replace),
   minimal-transfer settlement plan, Zarinpal payment, roles (owner/admin/member/viewer), CSV export.
-- **Later:** recurring expenses (rent), receipt photo attachment, per-category monthly budget alerts.
-- **❓** Do you want recurring monthly expenses (rent) before the next module?
+- **Recurring expenses ✅ (your answer: the user chooses the recurrence):** every N days / weeks / months, Jalali or Gregorian day-of-month, pause/resume, auto-booked once per due date.
+- **Later:** receipt photo attachment, per-category monthly budget alerts.
 
 ### 2. Safar (سفر) — group trip planner, any time of year ✅ built
 - **Core scenario:** "Plan a trip with 4 friends (north in summer, desert in winter, Nowruz week…): dates, day-by-day plan, what to pack,
   vote on the day, book the villa, split it — and see if we're over budget."
 - **Must-have (done):** Jalali dates, optional Nowruz quick-pick windows, itinerary, packing list, polls, bookings → ledger,
   budget vs actual, who paid what, calendar (.ics) export, edit/delete, notifications.
-- **Later:** map pins via Neshan/Balad, shared photo album, "leave at" reminders.
-- **❓** Is Neshan/Balad map integration important for you, or is the OpenStreetMap link enough?
+- **Maps ✅ (your answer: Neshan):** optional Neshan place search pins an item to coordinates; navigation opens the phone's default maps app. Needs `NESHAN_API_KEY`.
+- **Later:** shared photo album, "leave at" reminders.
 
 ### 3. Ashpazi (آشپزی) — cook with what you have, by today's prices ✅ built, pantry in progress
 - **Core scenario (your words):** *"I share my ingredients and the app says what I can make."*
@@ -56,24 +56,24 @@ circle ledger, so money never has to be re-entered.
   - Dietary filters (vegetarian, no-gluten), recipe photos.
 - **Not planned:** photo-of-fridge recognition (needs a paid vision service; privacy/cost trade-off).
 
-### 4. Emrooz (امروز) — "Tehran today" ⏳ not started
-- **Proposal:** one screen with what matters *today* in the city: Jalali date + holiday/occasion, air
-  quality (AQI), traffic/odd-even (طرح ترافیک) status, weather, and the circle's own items for today
-  (meals planned, trip countdown, who owes whom).
-- **Core scenario:** "Open the app in the morning: should I drive, what's for dinner, anything due?"
-- **❓** Which data do you trust/want? (AQI, odd-even, weather, prayer times, gold/currency rate…) and
-  are public sources acceptable, given sanctions/API-access limits?
+### 4. Emrooz (امروز) — the circle's "today" ✅ built
+- **Core scenario:** "Open the app in the morning: what's the date, do I owe anyone, what's for dinner, anything expiring, is a trip coming?"
+- **Your answer was "I don't know", so I decided:** only data the app already owns (money, meals, pantry,
+  trips, recurring bills) plus the Jalali date and **fixed solar** occasions, all computed offline; weather +
+  air quality from Open-Meteo as an optional, cached, failure-tolerant extra.
+- **Not built, on purpose:** odd-even traffic zones and live traffic (no reliable public source),
+  lunar holidays (need an official table), gold/currency rates (no trustworthy free feed).
+- **Later:** prayer times, odd-even status if a source appears, a one-tap "plan tonight's dinner".
 
-## Landing & onboarding (to build — not done yet)
-You were right that the app so far is screens, not a product. Proposed:
+## Landing & onboarding ✅ built (one promise not kept: sample data)
+You were right that the app so far was screens, not a product. What shipped:
 
 1. **Landing page** (public, `/welcome`): headline "یه حلقه، یه کیف پول مشترک", 3 scenario cards
-   (split a bill · plan Nowruz · cook with what you have), live mini-demo with the seeded circle,
+   (split a bill · plan a trip · cook with what you have), how-it-started steps,
    Persian-first, RTL, one CTA "با شماره‌ی موبایل شروع کن".
 2. **Onboarding** (first login, 3 steps, skippable): name → create/join a circle (invite link) →
-   "what do you want to do first?" picks a module and lands on its **designed empty state**
-   (with a one-tap sample: "add a sample trip", "tick 5 things you have at home").
-3. **Empty states with a next action** everywhere (no blank lists).
+   "what do you want to do first?" picks a module and lands on its **designed empty state**.
+3. **Empty states with a hint** on every list (no blank screens).
 
 ## What to show an employer in 3 minutes (demo script)
 1. Log in with the demo phone → circle with 4 roles (RBAC): viewer sees no add buttons (10 s).
@@ -95,3 +95,6 @@ You were right that the app so far is screens, not a product. Proposed:
 2. Neshan/Balad maps, or keep OpenStreetMap links?
 3. Emrooz data sources: which, and public APIs OK?
 4. Landing + onboarding next (recommended: yes, before Emrooz)?
+
+> Not built: one-tap *sample data* in onboarding. Sample expenses would pollute a real ledger; the
+> designed empty states (and the demo seed) cover the first-run need instead.
