@@ -94,6 +94,25 @@ class BalanceSerializer(serializers.Serializer[None]):
     balance = serializers.IntegerField()
 
 
+class CategoryTotalSerializer(serializers.Serializer[None]):
+    category = serializers.CharField()
+    total = serializers.IntegerField()
+    n = serializers.IntegerField()
+
+
+class MemberTotalSerializer(serializers.Serializer[None]):
+    member = serializers.UUIDField()
+    total = serializers.IntegerField()
+
+
+class SummarySerializer(serializers.Serializer[None]):
+    total = serializers.IntegerField()
+    count = serializers.IntegerField()
+    by_category = CategoryTotalSerializer(many=True)
+    by_member_paid = MemberTotalSerializer(many=True)
+    by_member_owed = MemberTotalSerializer(many=True)
+
+
 class TransferSerializer(serializers.Serializer[None]):
     sender = serializers.UUIDField()
     receiver = serializers.UUIDField()

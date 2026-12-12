@@ -13,10 +13,15 @@ class CircleSerializer(serializers.ModelSerializer[Circle]):
 class MembershipSerializer(serializers.ModelSerializer[Membership]):
     display_name = serializers.CharField(read_only=True)
     is_guest = serializers.BooleanField(read_only=True)
+    is_me = serializers.SerializerMethodField()
 
     class Meta:
         model = Membership
-        fields = ("id", "display_name", "is_guest", "role")
+        fields = ("id", "display_name", "is_guest", "is_me", "role")
+
+    def get_is_me(self, obj: Membership) -> bool:
+        request = self.context.get("request")
+        return bool(request and obj.user_id == request.user.pk)
 
 
 class GuestCreateSerializer(serializers.Serializer[None]):

@@ -5,6 +5,7 @@ from django.conf import settings
 from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
 from django.urls import reverse
 from drf_spectacular.utils import extend_schema
+from rest_framework import serializers
 from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -17,8 +18,12 @@ from apps.payments import services
 from apps.payments.models import Payment
 
 
+class PaymentUrlSerializer(serializers.Serializer[None]):
+    payment_url = serializers.URLField()
+
+
 class PayView(APIView):
-    @extend_schema(tags=["payments"], request=None, responses={200: dict})
+    @extend_schema(tags=["payments"], request=None, responses=PaymentUrlSerializer)
     def post(self, request: Request, circle_id: uuid.UUID, settlement_id: uuid.UUID) -> Response:
         me = circles.membership_of(cast(User, request.user), circle_id)
         settlement = ledger.get_settlement(me.circle, settlement_id)

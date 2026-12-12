@@ -8,7 +8,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.models import User
-from apps.core.api import paginate, validated
+from apps.core.api import paginate, paginated_schema, validated
 from apps.notifications import services
 from apps.notifications.models import Notification
 
@@ -17,6 +17,14 @@ class NotificationSerializer(serializers.ModelSerializer[Notification]):
     class Meta:
         model = Notification
         fields = ("id", "kind", "title", "body", "data", "read_at", "created_at")
+
+
+class CountSerializer(serializers.Serializer[None]):
+    count = serializers.IntegerField()
+
+
+class UpdatedSerializer(serializers.Serializer[None]):
+    updated = serializers.IntegerField()
 
 
 class MarkReadSerializer(serializers.Serializer[None]):
@@ -28,7 +36,7 @@ def _user(request: Request) -> User:
 
 
 class NotificationListView(APIView):
-    @extend_schema(tags=["notifications"], responses=NotificationSerializer(many=True))
+    @extend_schema(tags=["notifications"], responses=paginated_schema(NotificationSerializer))
     def get(self, request: Request) -> Response:
         unread = request.query_params.get("unread") == "true"
         return paginate(
@@ -37,13 +45,13 @@ class NotificationListView(APIView):
 
 
 class UnreadCountView(APIView):
-    @extend_schema(tags=["notifications"], responses={200: dict})
+    @extend_schema(tags=["notifications"], responses=CountSerializer)
     def get(self, request: Request) -> Response:
         return Response({"count": services.for_user(_user(request), unread_only=True).count()})
 
 
 class MarkReadView(APIView):
-    @extend_schema(tags=["notifications"], request=MarkReadSerializer, responses={200: dict})
+    @extend_schema(tags=["notifications"], request=MarkReadSerializer, responses=UpdatedSerializer)
     def post(self, request: Request) -> Response:
         ids: list[uuid.UUID] | None = validated(MarkReadSerializer, request).get("ids")
         return Response(

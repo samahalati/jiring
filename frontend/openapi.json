@@ -1,0 +1,1397 @@
+openapi: 3.0.3
+info:
+  title: Jiring API
+  version: 0.1.0
+  description: 'جیرینگ: shared expenses, trips, cooking and the city, in one circle.'
+paths:
+  /api/v1/auth/otp/request/:
+    post:
+      operationId: v1_auth_otp_request_create
+      description: Login endpoints are the only anonymous ones.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OtpRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OtpRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OtpRequestRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/v1/auth/otp/verify/:
+    post:
+      operationId: v1_auth_otp_verify_create
+      description: Login endpoints are the only anonymous ones.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OtpVerifyRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OtpVerifyRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OtpVerifyRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenPair'
+          description: ''
+  /api/v1/auth/token/refresh/:
+    post:
+      operationId: v1_auth_token_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefresh'
+          description: ''
+  /api/v1/circles/:
+    get:
+      operationId: v1_circles_list
+      tags:
+      - circles
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Circle'
+          description: ''
+    post:
+      operationId: v1_circles_create
+      tags:
+      - circles
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CircleRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CircleRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CircleRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Circle'
+          description: ''
+  /api/v1/circles/{circle_id}/:
+    get:
+      operationId: v1_circles_retrieve
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - circles
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Circle'
+          description: ''
+  /api/v1/circles/{circle_id}/balances/:
+    get:
+      operationId: v1_circles_balances_list
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - ledger
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Balance'
+          description: ''
+  /api/v1/circles/{circle_id}/expenses/:
+    get:
+      operationId: v1_circles_expenses_retrieve
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: string
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: date_from
+        schema:
+          type: string
+      - in: query
+        name: date_to
+        schema:
+          type: string
+      - in: query
+        name: include_voided
+        schema:
+          type: string
+      - in: query
+        name: member
+        schema:
+          type: string
+      - in: query
+        name: q
+        schema:
+          type: string
+      tags:
+      - ledger
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedExpenseList'
+          description: ''
+    post:
+      operationId: v1_circles_expenses_create
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - ledger
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExpenseInRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ExpenseInRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ExpenseInRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Expense'
+          description: ''
+  /api/v1/circles/{circle_id}/expenses/{expense_id}/:
+    get:
+      operationId: v1_circles_expenses_retrieve_2
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: expense_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - ledger
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Expense'
+          description: ''
+    patch:
+      operationId: v1_circles_expenses_partial_update
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: expense_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - ledger
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedExpenseInRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedExpenseInRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedExpenseInRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Expense'
+          description: ''
+    delete:
+      operationId: v1_circles_expenses_destroy
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: expense_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - ledger
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/circles/{circle_id}/expenses/export.csv:
+    get:
+      operationId: v1_circles_expenses_export.csv_retrieve
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - ledger
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/circles/{circle_id}/invites/:
+    post:
+      operationId: v1_circles_invites_create
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - circles
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invite'
+          description: ''
+  /api/v1/circles/{circle_id}/members/:
+    get:
+      operationId: v1_circles_members_list
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - circles
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Membership'
+          description: ''
+    post:
+      operationId: v1_circles_members_create
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - circles
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GuestCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GuestCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GuestCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Membership'
+          description: ''
+  /api/v1/circles/{circle_id}/settle-up/:
+    get:
+      operationId: v1_circles_settle_up_list
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - ledger
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Transfer'
+          description: ''
+  /api/v1/circles/{circle_id}/settlements/:
+    get:
+      operationId: v1_circles_settlements_retrieve
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - ledger
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSettlementList'
+          description: ''
+    post:
+      operationId: v1_circles_settlements_create
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - ledger
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SettlementInRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SettlementInRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SettlementInRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Settlement'
+          description: ''
+  /api/v1/circles/{circle_id}/settlements/{settlement_id}/confirm/:
+    post:
+      operationId: v1_circles_settlements_confirm_create
+      description: '`confirm` / `reject` are the only two transitions a settlement
+        allows.'
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: settlement_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - ledger
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Settlement'
+          description: ''
+  /api/v1/circles/{circle_id}/settlements/{settlement_id}/pay/:
+    post:
+      operationId: v1_circles_settlements_pay_create
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: settlement_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - payments
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentUrl'
+          description: ''
+  /api/v1/circles/{circle_id}/settlements/{settlement_id}/reject/:
+    post:
+      operationId: v1_circles_settlements_reject_create
+      description: '`confirm` / `reject` are the only two transitions a settlement
+        allows.'
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: settlement_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - ledger
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Settlement'
+          description: ''
+  /api/v1/circles/{circle_id}/summary/:
+    get:
+      operationId: v1_circles_summary_retrieve
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - ledger
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Summary'
+          description: ''
+  /api/v1/invites/{token}/join/:
+    post:
+      operationId: v1_invites_join_create
+      parameters:
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - circles
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JoinRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/JoinRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/JoinRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Membership'
+          description: ''
+  /api/v1/me/:
+    get:
+      operationId: v1_me_retrieve
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+    patch:
+      operationId: v1_me_partial_update
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedUserRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedUserRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedUserRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+  /api/v1/meta/split-kinds/:
+    get:
+      operationId: v1_meta_split_kinds_retrieve
+      tags:
+      - ledger
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SplitKinds'
+          description: ''
+  /api/v1/notifications/:
+    get:
+      operationId: v1_notifications_retrieve
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedNotificationList'
+          description: ''
+  /api/v1/notifications/read/:
+    post:
+      operationId: v1_notifications_read_create
+      tags:
+      - notifications
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MarkReadRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MarkReadRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MarkReadRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Updated'
+          description: ''
+  /api/v1/notifications/unread-count/:
+    get:
+      operationId: v1_notifications_unread_count_retrieve
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Count'
+          description: ''
+components:
+  schemas:
+    Balance:
+      type: object
+      properties:
+        member:
+          type: string
+          format: uuid
+        display_name:
+          type: string
+        balance:
+          type: integer
+      required:
+      - balance
+      - display_name
+      - member
+    CategoryEnum:
+      enum:
+      - food
+      - transport
+      - stay
+      - shopping
+      - bills
+      - fun
+      - other
+      type: string
+      description: |-
+        * `food` - Food
+        * `transport` - Transport
+        * `stay` - Stay
+        * `shopping` - Shopping
+        * `bills` - Bills
+        * `fun` - Fun
+        * `other` - Other
+    CategoryTotal:
+      type: object
+      properties:
+        category:
+          type: string
+        total:
+          type: integer
+        n:
+          type: integer
+      required:
+      - category
+      - n
+      - total
+    Circle:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 80
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - name
+    CircleRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+      required:
+      - name
+    Count:
+      type: object
+      properties:
+        count:
+          type: integer
+      required:
+      - count
+    Expense:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        description:
+          type: string
+          maxLength: 120
+        amount:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+          description: Rials
+        category:
+          $ref: '#/components/schemas/CategoryEnum'
+        spent_on:
+          type: string
+          format: date
+        note:
+          type: string
+        created_by:
+          type: string
+          format: uuid
+          readOnly: true
+        split_kind:
+          type: string
+          maxLength: 16
+        split_input: {}
+        voided:
+          type: boolean
+          readOnly: true
+        replaces:
+          type: string
+          format: uuid
+          readOnly: true
+        payers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Line'
+          readOnly: true
+        shares:
+          type: array
+          items:
+            $ref: '#/components/schemas/Line'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - amount
+      - created_at
+      - created_by
+      - description
+      - id
+      - payers
+      - replaces
+      - shares
+      - split_kind
+      - voided
+    ExpenseInRequest:
+      type: object
+      properties:
+        description:
+          type: string
+          minLength: 1
+          maxLength: 120
+        amount:
+          type: integer
+          minimum: 1
+          description: Rials
+        category:
+          allOf:
+          - $ref: '#/components/schemas/CategoryEnum'
+          default: other
+        spent_on:
+          type: string
+          format: date
+        note:
+          type: string
+          maxLength: 500
+        paid_by:
+          type: array
+          items:
+            $ref: '#/components/schemas/PayerInRequest'
+        split_kind:
+          allOf:
+          - $ref: '#/components/schemas/SplitKindEnum'
+          default: equal
+        split:
+          type: object
+          additionalProperties: {}
+      required:
+      - amount
+      - description
+    GuestCreateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+      required:
+      - name
+    Invite:
+      type: object
+      properties:
+        token:
+          type: string
+          maxLength: 32
+        expires_at:
+          type: string
+          format: date-time
+      required:
+      - expires_at
+    JoinRequest:
+      type: object
+      properties:
+        claim_membership_id:
+          type: string
+          format: uuid
+    Line:
+      type: object
+      properties:
+        member:
+          type: string
+          format: uuid
+        amount:
+          type: integer
+          minimum: 0
+      required:
+      - amount
+      - member
+    MarkReadRequest:
+      type: object
+      properties:
+        ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+    MemberTotal:
+      type: object
+      properties:
+        member:
+          type: string
+          format: uuid
+        total:
+          type: integer
+      required:
+      - member
+      - total
+    Membership:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        display_name:
+          type: string
+          readOnly: true
+        is_guest:
+          type: boolean
+          readOnly: true
+        is_me:
+          type: boolean
+          readOnly: true
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+      required:
+      - display_name
+      - id
+      - is_guest
+      - is_me
+    MethodEnum:
+      enum:
+      - cash
+      - card
+      - gateway
+      type: string
+      description: |-
+        * `cash` - Cash
+        * `card` - Card to card
+        * `gateway` - Payment gateway
+    Notification:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          type: string
+          maxLength: 40
+        title:
+          type: string
+          maxLength: 120
+        body:
+          type: string
+          maxLength: 300
+        data: {}
+        read_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - kind
+      - title
+    OtpRequestRequest:
+      type: object
+      properties:
+        phone:
+          type: string
+          minLength: 1
+          maxLength: 20
+      required:
+      - phone
+    OtpVerifyRequest:
+      type: object
+      properties:
+        phone:
+          type: string
+          minLength: 1
+          maxLength: 20
+        code:
+          type: string
+          minLength: 4
+          maxLength: 8
+      required:
+      - code
+      - phone
+    PaginatedExpenseList:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          format: uri
+          nullable: true
+        previous:
+          type: string
+          format: uri
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Expense'
+      required:
+      - count
+      - next
+      - previous
+      - results
+    PaginatedNotificationList:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          format: uri
+          nullable: true
+        previous:
+          type: string
+          format: uri
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notification'
+      required:
+      - count
+      - next
+      - previous
+      - results
+    PaginatedSettlementList:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          format: uri
+          nullable: true
+        previous:
+          type: string
+          format: uri
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Settlement'
+      required:
+      - count
+      - next
+      - previous
+      - results
+    PatchedExpenseInRequest:
+      type: object
+      properties:
+        description:
+          type: string
+          minLength: 1
+          maxLength: 120
+        amount:
+          type: integer
+          minimum: 1
+          description: Rials
+        category:
+          allOf:
+          - $ref: '#/components/schemas/CategoryEnum'
+          default: other
+        spent_on:
+          type: string
+          format: date
+        note:
+          type: string
+          maxLength: 500
+        paid_by:
+          type: array
+          items:
+            $ref: '#/components/schemas/PayerInRequest'
+        split_kind:
+          allOf:
+          - $ref: '#/components/schemas/SplitKindEnum'
+          default: equal
+        split:
+          type: object
+          additionalProperties: {}
+    PatchedUserRequest:
+      type: object
+      properties:
+        display_name:
+          type: string
+          maxLength: 60
+    PayerInRequest:
+      type: object
+      properties:
+        member:
+          type: string
+          format: uuid
+        amount:
+          type: integer
+          minimum: 1
+      required:
+      - amount
+      - member
+    PaymentUrl:
+      type: object
+      properties:
+        payment_url:
+          type: string
+          format: uri
+      required:
+      - payment_url
+    RoleEnum:
+      enum:
+      - owner
+      - member
+      type: string
+      description: |-
+        * `owner` - Owner
+        * `member` - Member
+    Settlement:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        sender:
+          type: string
+          format: uuid
+        receiver:
+          type: string
+          format: uuid
+        amount:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+          description: Rials
+        method:
+          $ref: '#/components/schemas/MethodEnum'
+        status:
+          allOf:
+          - $ref: '#/components/schemas/StatusEnum'
+          readOnly: true
+        confirmed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - amount
+      - confirmed_at
+      - created_at
+      - id
+      - receiver
+      - sender
+      - status
+    SettlementInRequest:
+      type: object
+      properties:
+        sender:
+          type: string
+          format: uuid
+        receiver:
+          type: string
+          format: uuid
+        amount:
+          type: integer
+          minimum: 1
+        method:
+          allOf:
+          - $ref: '#/components/schemas/MethodEnum'
+          default: cash
+      required:
+      - amount
+      - receiver
+      - sender
+    SplitKindEnum:
+      enum:
+      - equal
+      - exact
+      - itemized
+      - percent
+      - shares
+      type: string
+      description: |-
+        * `equal` - equal
+        * `exact` - exact
+        * `itemized` - itemized
+        * `percent` - percent
+        * `shares` - shares
+    SplitKinds:
+      type: object
+      properties:
+        kinds:
+          type: array
+          items:
+            type: string
+      required:
+      - kinds
+    StatusEnum:
+      enum:
+      - pending
+      - confirmed
+      - rejected
+      type: string
+      description: |-
+        * `pending` - Pending
+        * `confirmed` - Confirmed
+        * `rejected` - Rejected
+    Summary:
+      type: object
+      properties:
+        total:
+          type: integer
+        count:
+          type: integer
+        by_category:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategoryTotal'
+        by_member_paid:
+          type: array
+          items:
+            $ref: '#/components/schemas/MemberTotal'
+        by_member_owed:
+          type: array
+          items:
+            $ref: '#/components/schemas/MemberTotal'
+      required:
+      - by_category
+      - by_member_owed
+      - by_member_paid
+      - count
+      - total
+    TokenPair:
+      type: object
+      properties:
+        access:
+          type: string
+        refresh:
+          type: string
+        user:
+          $ref: '#/components/schemas/User'
+      required:
+      - access
+      - refresh
+      - user
+    TokenRefresh:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+      required:
+      - access
+      - refresh
+    TokenRefreshRequest:
+      type: object
+      properties:
+        refresh:
+          type: string
+          minLength: 1
+      required:
+      - refresh
+    Transfer:
+      type: object
+      properties:
+        sender:
+          type: string
+          format: uuid
+        receiver:
+          type: string
+          format: uuid
+        amount:
+          type: integer
+      required:
+      - amount
+      - receiver
+      - sender
+    Updated:
+      type: object
+      properties:
+        updated:
+          type: integer
+      required:
+      - updated
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        phone:
+          type: string
+          readOnly: true
+          description: E.164, e.g. +989121234567
+        display_name:
+          type: string
+          maxLength: 60
+      required:
+      - id
+      - phone
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

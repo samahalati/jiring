@@ -1,0 +1,20 @@
+import type { Metadata, Viewport } from "next";
+import "./globals.css";
+import { Providers } from "./providers";
+
+export const metadata: Metadata = {
+  title: { default: "جیرینگ", template: "%s · جیرینگ" },
+  description: "دنگ و دفتر دوستانه: هزینه‌ها، تسویه و سفر در یک حلقه",
+  manifest: "/manifest.webmanifest",
+};
+export const viewport: Viewport = { themeColor: "#14113a", width: "device-width", initialScale: 1 };
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="fa" dir="rtl">
+      <body className="antialiased">
+        <Providers>{children}</Providers>
+      </body>
+    </html>
+  );
+}

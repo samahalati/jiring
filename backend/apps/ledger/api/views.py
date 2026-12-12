@@ -4,8 +4,8 @@ from datetime import date
 from typing import cast
 
 from django.http import HttpResponse
-from drf_spectacular.utils import OpenApiParameter, extend_schema
-from rest_framework import status
+from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
+from rest_framework import serializers, status
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -13,7 +13,7 @@ from rest_framework.views import APIView
 from apps.accounts.models import User
 from apps.circles import selectors as circles
 from apps.circles.models import Membership
-from apps.core.api import paginate, validated
+from apps.core.api import paginate, paginated_schema, validated
 from apps.core.idempotency import idempotent
 from apps.core.money import Money
 from apps.ledger import selectors, services
@@ -25,6 +25,7 @@ from .serializers import (
     ExpenseSerializer,
     SettlementInSerializer,
     SettlementSerializer,
+    SummarySerializer,
     TransferSerializer,
 )
 
@@ -38,7 +39,7 @@ def _member(request: Request, circle_id: uuid.UUID) -> Membership:
 class ExpenseListView(APIView):
     @extend_schema(
         tags=TAG,
-        responses=ExpenseSerializer(many=True),
+        responses=paginated_schema(ExpenseSerializer),
         parameters=[
             OpenApiParameter(n, str, required=False)
             for n in ("category", "member", "date_from", "date_to", "q", "include_voided")
@@ -130,19 +131,24 @@ class SettleUpPlanView(APIView):
 
 
 class SummaryView(APIView):
-    @extend_schema(tags=TAG, responses={200: dict})
+    @extend_schema(tags=TAG, responses=SummarySerializer)
     def get(self, request: Request, circle_id: uuid.UUID) -> Response:
         return Response(selectors.spending_summary(_member(request, circle_id).circle))
 
 
 class SplitKindsView(APIView):
-    @extend_schema(tags=TAG, responses={200: list[str]})
+    @extend_schema(
+        tags=TAG,
+        responses=inline_serializer(
+            "SplitKinds", {"kinds": serializers.ListField(child=serializers.CharField())}
+        ),
+    )
     def get(self, request: Request) -> Response:
-        return Response(split_kinds())
+        return Response({"kinds": split_kinds()})
 
 
 class SettlementListView(APIView):
-    @extend_schema(tags=TAG, responses=SettlementSerializer(many=True))
+    @extend_schema(tags=TAG, responses=paginated_schema(SettlementSerializer))
     def get(self, request: Request, circle_id: uuid.UUID) -> Response:
         me = _member(request, circle_id)
         return paginate(request, me.circle.settlements.all(), SettlementSerializer)

@@ -1,0 +1,86 @@
+"use client";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
+import { Logo } from "@/components/Logo";
+import { Button } from "@/components/ui/Button";
+import { Field } from "@/components/ui/Field";
+import { api, ApiError, unwrap } from "@/lib/api/client";
+
+function LoginForm() {
+  const router = useRouter();
+  const next = useSearchParams().get("next") ?? "/";
+  const [step, setStep] = useState<"phone" | "code">("phone");
+  const [phone, setPhone] = useState("");
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function run(fn: () => Promise<void>) {
+    setBusy(true);
+    setError(null);
+    try {
+      await fn();
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "ارتباط با سرور برقرار نشد");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const sendCode = () =>
+    run(async () => {
+      unwrap(await api.POST("/api/v1/auth/otp/request/", { body: { phone } }));
+      setStep("code");
+    });
+
+  const verify = () =>
+    run(async () => {
+      const res = await fetch("/api/session", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ phone, code }) });
+      if (!res.ok) throw new ApiError(((await res.json()) as { error?: { message?: string } }).error?.message ?? "کد نادرست است", "otp", res.status);
+      router.replace(next);
+      router.refresh();
+    });
+
+  return (
+    <main className="mx-auto grid min-h-dvh max-w-md content-center gap-8 px-5 py-10">
+      <div className="reveal mx-auto w-72 text-ink sm:w-80">
+        <Logo />
+      </div>
+      <form
+        className="glass animate-rise grid gap-5 rounded-[2rem] p-6 sm:p-8"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void (step === "phone" ? sendCode() : verify());
+        }}
+      >
+        <div>
+          <h1 className="display text-3xl font-extrabold">{step === "phone" ? "خوش آمدی" : "کد را وارد کن"}</h1>
+          <p className="mt-1 text-sm text-ink-soft">
+            {step === "phone" ? "شماره موبایلت را بنویس تا کد تأیید برایت پیامک شود." : `کد ۶ رقمی به ${phone} فرستاده شد.`}
+          </p>
+        </div>
+        {step === "phone" ? (
+          <Field label="شماره موبایل" inputMode="tel" autoComplete="tel" dir="ltr" placeholder="09123456789" value={phone} onChange={(e) => setPhone(e.target.value)} error={error} autoFocus />
+        ) : (
+          <Field label="کد تأیید" inputMode="numeric" autoComplete="one-time-code" dir="ltr" maxLength={8} className="[&_input]:text-center [&_input]:text-2xl [&_input]:tracking-[0.5em]" value={code} onChange={(e) => setCode(e.target.value)} error={error} autoFocus />
+        )}
+        <Button type="submit" size="lg" loading={busy} disabled={step === "phone" ? phone.length < 10 : code.length < 4}>
+          {step === "phone" ? "دریافت کد" : "ورود"}
+        </Button>
+        {step === "code" && (
+          <Button type="button" variant="ghost" size="sm" onClick={() => { setStep("phone"); setCode(""); setError(null); }}>
+            ویرایش شماره
+          </Button>
+        )}
+      </form>
+    </main>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense>
+      <LoginForm />
+    </Suspense>
+  );
+}

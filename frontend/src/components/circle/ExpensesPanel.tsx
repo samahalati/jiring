@@ -1,0 +1,70 @@
+"use client";
+import { useState } from "react";
+import { Dots } from "@/components/ui/Dots";
+import { Empty } from "@/components/ui/Empty";
+import { CATEGORIES, categoryOf, Icon } from "@/components/ui/Icon";
+import { type Member, useExpenses, useVoidExpense } from "@/lib/api/hooks";
+import { jalali } from "@/lib/jalali";
+import { formatToman } from "@/lib/money";
+
+export function ExpensesPanel({ circleId, members }: { circleId: string; members: Member[] }) {
+  const [category, setCategory] = useState<string>();
+  const [q, setQ] = useState("");
+  const { data, isLoading } = useExpenses(circleId, { category, q: q || undefined });
+  const voidExpense = useVoidExpense(circleId);
+  const [open, setOpen] = useState<string | null>(null);
+  const name = (id: string) => members.find((m) => m.id === id)?.display_name ?? "؟";
+
+  return (
+    <section className="grid gap-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجو در هزینه‌ها" aria-label="جستجو" className="glass h-11 min-w-0 flex-1 rounded-full px-5 outline-none focus:ring-4 focus:ring-coral/25" />
+        <a href={`/api/v1/circles/${circleId}/expenses/export.csv`} className="glass grid h-11 place-items-center rounded-full px-4 text-sm font-semibold" aria-label="دریافت فایل CSV"><Icon name="download" size={18} /></a>
+      </div>
+      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label="فیلتر دسته‌بندی">
+        {[{ id: undefined, label: "همه", icon: "coins" as const }, ...CATEGORIES].map((c) => (
+          <button key={c.id ?? "all"} aria-pressed={category === c.id} onClick={() => setCategory(c.id)}
+            className="glass flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-sm transition active:scale-95 aria-pressed:bg-ink aria-pressed:text-white">
+            <Icon name={c.icon} size={16} /> {c.label}
+          </button>
+        ))}
+      </div>
+
+      {isLoading ? (
+        <div className="grid place-items-center py-12"><Dots /></div>
+      ) : !data?.results.length ? (
+        <Empty title="هزینه‌ای ثبت نشده" hint="با دکمه‌ی + اولین هزینه را اضافه کن." />
+      ) : (
+        <ul className="grid gap-2.5">
+          {data.results.map((e, i) => {
+            const cat = categoryOf(e.category ?? "other");
+            const expanded = open === e.id;
+            return (
+              <li key={e.id} className="glass animate-rise overflow-hidden rounded-3xl" style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}>
+                <button className="flex w-full items-center gap-3 p-4 text-start" aria-expanded={expanded} onClick={() => setOpen(expanded ? null : e.id)}>
+                  <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-ink text-coral"><Icon name={cat.icon} /></span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-semibold">{e.description}</span>
+                    <span className="block truncate text-xs text-ink-soft">{e.payers.map((p) => name(p.member)).join("، ")} پرداخت کرد · {jalali(e.spent_on ?? e.created_at)}</span>
+                  </span>
+                  <span className="font-bold tabular-nums">{formatToman(e.amount)}</span>
+                </button>
+                {expanded && (
+                  <div className="animate-rise grid gap-1 border-t border-white/60 px-4 pb-4 pt-3 text-sm">
+                    {e.shares.map((s) => (
+                      <p key={s.member} className="flex justify-between"><span>{name(s.member)}</span><span className="tabular-nums">{formatToman(s.amount)}</span></p>
+                    ))}
+                    {e.note && <p className="mt-1 text-xs text-ink-soft">{e.note}</p>}
+                    <button onClick={() => confirm("این هزینه باطل شود؟") && voidExpense.mutate(e.id)} className="mt-2 flex items-center gap-1.5 self-start text-xs font-semibold text-coral-deep">
+                      <Icon name="trash" size={14} /> باطل کردن
+                    </button>
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}
