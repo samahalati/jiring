@@ -2,9 +2,10 @@ FROM python:3.13-slim AS base
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /app
 COPY pyproject.toml ./
-RUN pip install --no-cache-dir "django>=5.2,<5.3" djangorestframework djangorestframework-simplejwt \
-    drf-spectacular django-environ django-cors-headers django-stubs-ext celery redis httpx \
-    "psycopg[binary]" gunicorn
+# Runtime deps come from pyproject.toml (single source of truth: a hand-kept list drifted and
+# shipped an image without jdatetime). Dev tools are a separate dependency group and stay out.
+RUN python -c "import tomllib; print(*tomllib.load(open('pyproject.toml','rb'))['project']['dependencies'], sep='\\n')" > /tmp/requirements.txt \
+ && pip install --no-cache-dir -r /tmp/requirements.txt
 COPY . .
 RUN useradd -m app && chown -R app /app
 USER app

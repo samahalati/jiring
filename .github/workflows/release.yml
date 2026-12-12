@@ -1,13 +1,16 @@
 name: release
-# Tag `vX.Y.Z` -> build both images and publish them to GHCR (untested until the first tag is pushed).
+# Tag `vX.Y.Z` -> verify the images boot, publish them to GHCR, cut a GitHub Release.
+# (Never run yet: it executes for the first time when the first tag is pushed.)
 on:
   push: { tags: ["v*.*.*"] }
+concurrency: { group: release, cancel-in-progress: false }
 
-permissions: { contents: read, packages: write }
+permissions: { contents: write, packages: write }
 
 jobs:
   images:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     strategy:
       matrix:
         include:
@@ -24,12 +27,23 @@ jobs:
           images: ghcr.io/${{ github.repository }}-${{ matrix.name }}
           tags: |
             type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
             type=raw,value=latest
       - uses: docker/build-push-action@v6
         with:
           context: ${{ matrix.context }}
           push: true
+          provenance: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,scope=${{ matrix.name }},mode=max
+
+  github-release:
+    needs: images
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: gh release create "$GITHUB_REF_NAME" --generate-notes --verify-tag
+        env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
