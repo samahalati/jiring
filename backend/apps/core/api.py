@@ -36,9 +36,11 @@ def exception_handler(exc: Exception, context: dict[str, Any]) -> Response | Non
     return response
 
 
-def validated[S: BaseSerializer[Any]](serializer_cls: type[S], request: Request) -> dict[str, Any]:
+def validated[S: BaseSerializer[Any]](
+    serializer_cls: type[S], request: Request, *, partial: bool = False
+) -> dict[str, Any]:
     """Validate `request.data` with a serializer and return the clean data (422-style on error)."""
-    serializer = serializer_cls(data=request.data)
+    serializer = serializer_cls(data=request.data, partial=partial)
     serializer.is_valid(raise_exception=True)
     return cast(dict[str, Any], serializer.validated_data)
 
