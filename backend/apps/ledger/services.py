@@ -14,7 +14,7 @@ from apps.circles.models import Membership
 from apps.circles.permissions import Perm, can, require
 from apps.core.events import publish
 from apps.core.exceptions import NotFound, PermissionDenied, ValidationFailed
-from apps.core.money import Money
+from apps.core.money import MAX_RIALS, Money
 from apps.core.validation import clean_name
 
 from . import selectors
@@ -49,8 +49,8 @@ def add_expense(
     replaces: Expense | None = None,
 ) -> Expense:
     require(actor, Perm.ADD_EXPENSE)
-    if amount.rials <= 0:
-        raise ValidationFailed("مبلغ باید بزرگ‌تر از صفر باشد", code="invalid_amount")
+    if not 0 < amount.rials <= MAX_RIALS:
+        raise ValidationFailed("مبلغ نامعتبر است", code="invalid_amount")
     paid_by = paid_by or {actor.pk: amount}
     if sum(p.rials for p in paid_by.values()) != amount.rials or any(
         p.rials <= 0 for p in paid_by.values()
@@ -152,7 +152,7 @@ def record_settlement(
     amount: Money,
     method: str = Settlement.Method.CASH,
 ) -> Settlement:
-    if amount.rials <= 0 or sender_id == receiver_id:
+    if not 0 < amount.rials <= MAX_RIALS or sender_id == receiver_id:
         raise ValidationFailed("تسویه نامعتبر است", code="invalid_settlement")
     require(actor, Perm.RECORD_SETTLEMENT)
     if actor.pk not in (sender_id, receiver_id) and not can(actor, Perm.MANAGE_SETTLEMENTS):

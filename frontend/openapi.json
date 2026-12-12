@@ -2009,7 +2009,9 @@ components:
           format: date
         amount:
           type: integer
+          maximum: 10000000000000
           minimum: 1
+          format: int64
           nullable: true
       required:
       - end
@@ -2192,7 +2194,9 @@ components:
           maxLength: 120
         amount:
           type: integer
+          maximum: 10000000000000
           minimum: 1
+          format: int64
           description: Rials
         category:
           allOf:
@@ -2298,14 +2302,18 @@ components:
         lat:
           type: number
           format: double
+          maximum: 90
+          minimum: -90
           nullable: true
         lng:
           type: number
           format: double
+          maximum: 180
+          minimum: -180
           nullable: true
         est_cost:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 10000000000000
           minimum: -9223372036854775808
           format: int64
           description: Rials, whole group
@@ -2338,14 +2346,18 @@ components:
         lat:
           type: number
           format: double
+          maximum: 90
+          minimum: -90
           nullable: true
         lng:
           type: number
           format: double
+          maximum: 180
+          minimum: -180
           nullable: true
         est_cost:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 10000000000000
           minimum: -9223372036854775808
           format: int64
           description: Rials, whole group
@@ -2674,7 +2686,9 @@ components:
           maxLength: 120
         amount:
           type: integer
+          maximum: 10000000000000
           minimum: 1
+          format: int64
           description: Rials
         category:
           allOf:
@@ -2719,14 +2733,18 @@ components:
         lat:
           type: number
           format: double
+          maximum: 90
+          minimum: -90
           nullable: true
         lng:
           type: number
           format: double
+          maximum: 180
+          minimum: -180
           nullable: true
         est_cost:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 10000000000000
           minimum: -9223372036854775808
           format: int64
           description: Rials, whole group
@@ -2766,7 +2784,7 @@ components:
           maxLength: 40
         amount:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 10000000000000
           minimum: -9223372036854775808
           format: int64
           description: Rials, whole group
@@ -2806,7 +2824,7 @@ components:
           format: date
         budget:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 10000000000000
           minimum: -9223372036854775808
           format: int64
           nullable: true
@@ -2827,7 +2845,9 @@ components:
           format: uuid
         amount:
           type: integer
+          maximum: 10000000000000
           minimum: 1
+          format: int64
       required:
       - amount
       - member
@@ -3070,7 +3090,7 @@ components:
           maxLength: 40
         amount:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 10000000000000
           minimum: -9223372036854775808
           format: int64
           description: Rials, whole group
@@ -3125,7 +3145,7 @@ components:
           maxLength: 40
         amount:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 10000000000000
           minimum: -9223372036854775808
           format: int64
           description: Rials, whole group
@@ -3207,7 +3227,9 @@ components:
           format: uuid
         amount:
           type: integer
+          maximum: 10000000000000
           minimum: 1
+          format: int64
         method:
           allOf:
           - $ref: '#/components/schemas/MethodEnum'
@@ -3398,7 +3420,7 @@ components:
           format: date
         budget:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 10000000000000
           minimum: -9223372036854775808
           format: int64
           nullable: true
@@ -3440,7 +3462,7 @@ components:
           format: date
         budget:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 10000000000000
           minimum: -9223372036854775808
           format: int64
           nullable: true
@@ -3478,7 +3500,7 @@ components:
           format: date
         budget:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 10000000000000
           minimum: -9223372036854775808
           format: int64
           nullable: true

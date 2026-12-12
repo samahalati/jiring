@@ -781,6 +781,7 @@ export interface components {
             start: string;
             /** Format: date */
             end: string;
+            /** Format: int64 */
             amount?: number | null;
         };
         /**
@@ -854,7 +855,10 @@ export interface components {
         };
         ExpenseInRequest: {
             description: string;
-            /** @description Rials */
+            /**
+             * Format: int64
+             * @description Rials
+             */
             amount: number;
             /** @default other */
             category: components["schemas"]["CategoryEnum"];
@@ -1063,7 +1067,10 @@ export interface components {
         };
         PatchedExpenseInRequest: {
             description?: string;
-            /** @description Rials */
+            /**
+             * Format: int64
+             * @description Rials
+             */
             amount?: number;
             /** @default other */
             category: components["schemas"]["CategoryEnum"];
@@ -1142,6 +1149,7 @@ export interface components {
         PayerInRequest: {
             /** Format: uuid */
             member: string;
+            /** Format: int64 */
             amount: number;
         };
         PaymentUrl: {
@@ -1298,6 +1306,7 @@ export interface components {
             sender: string;
             /** Format: uuid */
             receiver: string;
+            /** Format: int64 */
             amount: number;
             /** @default cash */
             method: components["schemas"]["MethodEnum"];

@@ -7,11 +7,10 @@ import { Icon } from "@/components/ui/Icon";
 import { JalaliDate } from "@/components/ui/JalaliDate";
 import { Sheet } from "@/components/ui/Sheet";
 import { type Trip, type TripIn, useCreateTrip, useNowruz, useUpdateTrip } from "@/lib/api/hooks";
-import { daysBetween, inclusiveDays, nowruzIso, upcomingNowruzYear } from "@/lib/jdate";
+import { daysBetween, inclusiveDays, nowruzIso, todayIso as today, upcomingNowruzYear } from "@/lib/jdate";
 import { faNum, groupDigits, parseToman, toRial, toToman } from "@/lib/money";
 import { chip, TRIP_KINDS, TRIP_STATUS } from "./meta";
 
-const today = () => new Date().toISOString().slice(0, 10);
 
 /** Create a trip, or edit `trip` when given (same form, so the two can never drift apart). */
 export function TripSheet({ circleId, open, onClose, nowruz, trip }: { circleId: string; open: boolean; onClose: () => void; nowruz?: boolean; trip?: Trip }) {

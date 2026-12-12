@@ -9,6 +9,7 @@ const PAGES = [
   ["balances", "CIRCLE?tab=balances"],
   ["members", "CIRCLE?tab=members"],
   ["trips", "CIRCLE?tab=trips"],
+  ["cooking", "CIRCLE?tab=cook"],
   ["summary", "CIRCLE?tab=summary"],
 ] as const;
 

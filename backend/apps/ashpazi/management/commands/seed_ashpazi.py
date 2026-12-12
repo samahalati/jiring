@@ -102,6 +102,8 @@ class Command(BaseCommand):
                 RecipeLine.objects.bulk_create(
                     RecipeLine(recipe=recipe, ingredient=by_name[n], qty=q) for n, q in lines
                 )
+        if opts["plan_circle"]:
+            self._plan_dinners(opts["plan_circle"])
         self.stdout.write(
             f"ashpazi: {Ingredient.objects.count()} ingredients, {Recipe.objects.filter(circle=None).count()} recipes"
         )

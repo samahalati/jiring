@@ -24,4 +24,4 @@ async function proxy(req: NextRequest) {
   return new NextResponse(res.status === 204 ? null : res.body, { status: res.status, headers: out });
 }
 
-export { proxy as GET, proxy as POST, proxy as PATCH, proxy as DELETE };
+export { proxy as GET, proxy as POST, proxy as PUT, proxy as PATCH, proxy as DELETE };

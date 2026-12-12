@@ -11,6 +11,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Self
 
+MAX_RIALS = (
+    10**13
+)  # 1 trillion Toman: far above any real bill, far below int64 even when summed over many rows
+
 _PERSIAN_DIGITS = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
 
 
