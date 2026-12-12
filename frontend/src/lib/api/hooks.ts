@@ -1,5 +1,5 @@
 "use client";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, unwrap } from "./client";
 import type { components } from "./schema";
 
@@ -46,15 +46,19 @@ export const useMembers = (id: string) =>
     queryFn: async () => unwrap(await api.GET("/api/v1/circles/{circle_id}/members/", p(id))),
   });
 
+/** Keyset-paged: each page costs the same however many expenses the circle has. */
 export const useExpenses = (id: string, filters: { category?: string; q?: string } = {}) =>
-  useQuery({
+  useInfiniteQuery({
     queryKey: keys.of(id, "expenses", filters),
-    queryFn: async () =>
+    initialPageParam: undefined as string | undefined,
+    queryFn: async ({ pageParam }) =>
       unwrap(
         await api.GET("/api/v1/circles/{circle_id}/expenses/", {
-          params: { path: { circle_id: id }, query: { ...filters, limit: 200 } },
+          params: { path: { circle_id: id }, query: { ...filters, limit: 30, cursor: pageParam } },
         }),
       ),
+    getNextPageParam: (last) => last.next ?? undefined,
+    select: (d) => ({ expenses: d.pages.flatMap((pg) => pg.results) }),
   });
 
 export const useBalances = (id: string) =>

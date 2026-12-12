@@ -12,7 +12,7 @@ import { formatToman } from "@/lib/money";
 export function ExpensesPanel({ circleId, members }: { circleId: string; members: Member[] }) {
   const [category, setCategory] = useState<string>();
   const [q, setQ] = useState("");
-  const { data, isLoading, error, refetch } = useExpenses(circleId, { category, q: q || undefined });
+  const { data, isLoading, error, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useExpenses(circleId, { category, q: q || undefined });
   const voidExpense = useVoidExpense(circleId);
   const [open, setOpen] = useState<string | null>(null);
   const name = (id: string) => members.find((m) => m.id === id)?.display_name ?? "؟";
@@ -36,11 +36,11 @@ export function ExpensesPanel({ circleId, members }: { circleId: string; members
         <div className="grid place-items-center py-12"><Dots /></div>
       ) : error ? (
         <ErrorState message={error.message} onRetry={() => refetch()} />
-      ) : !data?.results.length ? (
+      ) : !data?.expenses.length ? (
         <Empty title="هزینه‌ای ثبت نشده" hint="با دکمه‌ی + اولین هزینه را اضافه کن." />
       ) : (
         <ul className="grid gap-2.5">
-          {data.results.map((e, i) => {
+          {data.expenses.map((e, i) => {
             const cat = categoryOf(e.category ?? "other");
             const expanded = open === e.id;
             return (
@@ -66,6 +66,11 @@ export function ExpensesPanel({ circleId, members }: { circleId: string; members
             );
           })}
         </ul>
+      )}
+      {hasNextPage && (
+        <button onClick={() => fetchNextPage()} disabled={isFetchingNextPage} className="glass mx-auto flex h-11 items-center gap-2 rounded-full px-6 text-sm font-semibold transition active:scale-95">
+          {isFetchingNextPage ? <Dots /> : "نمایش بیشتر"}
+        </button>
       )}
     </section>
   );

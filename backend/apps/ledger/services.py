@@ -45,6 +45,7 @@ def add_expense(
     category: str = Category.OTHER,
     spent_on: date | None = None,
     note: str = "",
+    tag: str = "",
     replaces: Expense | None = None,
 ) -> Expense:
     require(actor, Perm.ADD_EXPENSE)
@@ -67,6 +68,7 @@ def add_expense(
         category=category if category in Category.values else Category.OTHER,
         spent_on=spent_on or timezone.localdate(),
         note=note.strip(),
+        tag=tag,
         created_by=actor,
         split_kind=split_kind,
         split_input=split_input,

@@ -1,9 +1,10 @@
 import csv
 import uuid
+from collections.abc import Iterator
 from datetime import date
 from typing import cast
 
-from django.http import HttpResponse
+from django.http import StreamingHttpResponse
 from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
 from rest_framework import serializers, status
 from rest_framework.request import Request
@@ -13,7 +14,7 @@ from rest_framework.views import APIView
 from apps.accounts.models import User
 from apps.circles import selectors as circles
 from apps.circles.models import Membership
-from apps.core.api import paginate, paginated_schema, validated
+from apps.core.api import cursor_schema, keyset_paginate, paginate, paginated_schema, validated
 from apps.core.idempotency import idempotent
 from apps.core.money import Money
 from apps.ledger import selectors, services
@@ -39,11 +40,12 @@ def _member(request: Request, circle_id: uuid.UUID) -> Membership:
 class ExpenseListView(APIView):
     @extend_schema(
         tags=TAG,
-        responses=paginated_schema(ExpenseSerializer),
+        responses=cursor_schema(ExpenseSerializer),
         parameters=[
             OpenApiParameter(n, str, required=False)
-            for n in ("category", "member", "date_from", "date_to", "q", "include_voided")
-        ],
+            for n in ("category", "member", "date_from", "date_to", "q", "include_voided", "cursor")
+        ]
+        + [OpenApiParameter("limit", int, required=False)],
     )
     def get(self, request: Request, circle_id: uuid.UUID) -> Response:
         me, p = _member(request, circle_id), request.query_params
@@ -55,7 +57,12 @@ class ExpenseListView(APIView):
             q=p.get("q"),
             include_voided=p.get("include_voided") == "true",
         )
-        return paginate(request, selectors.expenses(me.circle, f), ExpenseSerializer)
+        return keyset_paginate(
+            request,
+            selectors.expenses(me.circle, f),
+            ExpenseSerializer,
+            keys=("spent_on", "created_at", "id"),
+        )
 
     @extend_schema(tags=TAG, request=ExpenseInSerializer, responses={201: ExpenseSerializer})
     def post(self, request: Request, circle_id: uuid.UUID) -> Response:
@@ -93,22 +100,36 @@ class ExpenseDetailView(APIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
+class _Echo:
+    def write(self, value: str) -> str:
+        return value
+
+
 class ExpenseExportView(APIView):
+    """Streams the CSV in chunks: constant memory however many expenses the circle has."""
+
     @extend_schema(tags=TAG, responses={200: bytes})
-    def get(self, request: Request, circle_id: uuid.UUID) -> HttpResponse:
+    def get(self, request: Request, circle_id: uuid.UUID) -> StreamingHttpResponse:
         me = _member(request, circle_id)
         names = {m.pk: m.display_name for m in circles.members_of(me.circle)}
-        response = HttpResponse(content_type="text/csv; charset=utf-8")
+        writer = csv.writer(_Echo())
+
+        def rows() -> Iterator[str]:
+            yield "\ufeff"  # BOM so Excel opens Persian text correctly
+            yield writer.writerow(
+                ["date", "description", "category", "amount_rial", "paid_by", "participants"]
+            )
+            for spent_on, description, category, amount, payers, shares in selectors.export_rows(
+                me.circle
+            ):
+                yield writer.writerow([
+                    spent_on, description, category, amount,
+                    "; ".join(names.get(m, "?") for m in payers),
+                    "; ".join(names.get(m, "?") for m in shares),
+                ])  # fmt: skip
+
+        response = StreamingHttpResponse(rows(), content_type="text/csv; charset=utf-8")
         response["Content-Disposition"] = 'attachment; filename="expenses.csv"'
-        response.write("﻿")  # BOM so Excel opens Persian text correctly
-        out = csv.writer(response)
-        out.writerow(["date", "description", "category", "amount_rial", "paid_by", "participants"])
-        for e in selectors.expenses(me.circle):
-            out.writerow([
-                e.spent_on, e.description, e.category, e.amount,
-                "; ".join(names.get(p.member_id, "?") for p in e.payers.all()),
-                "; ".join(names.get(s.member_id, "?") for s in e.shares.all()),
-            ])  # fmt: skip
         return response
 
 

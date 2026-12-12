@@ -1,7 +1,12 @@
 """One uniform error envelope: {"error": {"code": ..., "message": ..., "details": ...}}."""
 
+import base64
+import json
 from typing import Any, cast
 
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db.models import F, Field, Model, QuerySet
+from django.db.models.fields.tuple_lookups import TupleLessThan
 from rest_framework import serializers
 from rest_framework.pagination import LimitOffsetPagination
 from rest_framework.request import Request
@@ -9,7 +14,7 @@ from rest_framework.response import Response
 from rest_framework.serializers import BaseSerializer
 from rest_framework.views import exception_handler as drf_exception_handler
 
-from .exceptions import DomainError
+from .exceptions import DomainError, ValidationFailed
 
 
 def exception_handler(exc: Exception, context: dict[str, Any]) -> Response | None:
@@ -61,5 +66,56 @@ def paginated_schema(item: type[BaseSerializer[Any]]) -> type[serializers.Serial
                 "previous": serializers.URLField(allow_null=True),
                 "results": item(many=True),
             },
+        )
+    return _paginated[name]
+
+
+# --- keyset (cursor) pagination -------------------------------------------------------------
+def _encode_cursor(values: list[Any]) -> str:
+    return base64.urlsafe_b64encode(json.dumps([str(v) for v in values]).encode()).decode()
+
+
+def _decode_cursor(raw: str, model: type[Model], keys: tuple[str, ...]) -> list[Any]:
+    try:
+        parts = json.loads(base64.urlsafe_b64decode(raw.encode()))
+        return [
+            cast(Field[Any, Any], model._meta.get_field(k)).to_python(v)
+            for k, v in zip(keys, parts, strict=True)
+        ]
+    except (ValueError, TypeError, DjangoValidationError) as exc:
+        raise ValidationFailed("cursor نامعتبر است", code="bad_cursor") from exc
+
+
+def _seek(keys: tuple[str, ...], after: list[Any]) -> TupleLessThan:
+    """`(a, b, c) < (x, y, z)`: one row-value comparison Postgres answers with a pure index range
+    scan (the naive `a<x OR (a=x AND b<y) ...` form cannot use the index and is ~20x slower)."""
+    return TupleLessThan(tuple(F(k) for k in keys), tuple(after))
+
+
+def keyset_paginate(
+    request: Request, queryset: QuerySet[Any], serializer_cls: Any, keys: tuple[str, ...]
+) -> Response:
+    """O(page) pagination for big tables: seeks via an index instead of OFFSET-scanning.
+
+    `keys` is a unique, descending sort key (e.g. spent_on, created_at, id). Response:
+    `{"next": <opaque cursor>|null, "results": [...]}` - no COUNT(*) over millions of rows.
+    """
+    limit = min(max(int(request.query_params.get("limit", 50)), 1), 100)
+    if raw := request.query_params.get("cursor"):
+        queryset = queryset.filter(_seek(keys, _decode_cursor(raw, queryset.model, keys)))
+    rows = list(queryset.order_by(*(f"-{k}" for k in keys))[: limit + 1])
+    has_more, page = len(rows) > limit, rows[:limit]
+    nxt = _encode_cursor([getattr(page[-1], k) for k in keys]) if has_more else None
+    return Response({"next": nxt, "results": serializer_cls(page, many=True).data})
+
+
+def cursor_schema(item: type[BaseSerializer[Any]]) -> type[serializers.Serializer[Any]]:
+    """OpenAPI shape of `keyset_paginate()`."""
+    name = f"Cursor{item.__name__.removesuffix('Serializer')}Page"
+    if name not in _paginated:
+        _paginated[name] = type(
+            name,
+            (serializers.Serializer,),
+            {"next": serializers.CharField(allow_null=True), "results": item(many=True)},
         )
     return _paginated[name]
