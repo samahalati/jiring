@@ -26,6 +26,8 @@ export type Recipe = S["Recipe"];
 export type RecipeIn = S["RecipeInRequest"];
 export type PlanEntry = S["PlanEntry"];
 export type Shopping = S["Shopping"];
+export type PantryItem = S["PantryItem"];
+export type Match = S["Match"];
 
 export const keys = {
   circles: ["circles"] as const,
@@ -382,4 +384,31 @@ export function useBuyGroceries(id: string) {
     mutationFn: async (body: { start: string; end: string; amount?: number | null }) => unwrap(await api.POST("/api/v1/circles/{circle_id}/shopping/", { ...p(id), body })),
     onSuccess: done,
   });
+}
+
+export const usePantry = (id: string, scope: "mine" | "circle") =>
+  useQuery({
+    queryKey: keys.of(id, "pantry", scope),
+    queryFn: async () => unwrap(await api.GET("/api/v1/circles/{circle_id}/pantry/", { params: { path: { circle_id: id }, query: { scope } } })),
+  });
+
+/** "What can we make?" - recomputed on the server so quantities, expiry and prices stay consistent. */
+export const useMatches = (id: string, scope: "mine" | "circle", servings?: number) =>
+  useQuery({
+    queryKey: keys.of(id, "matches", [scope, servings]), // no placeholderData: never show another scope's results as current
+    queryFn: async () => unwrap(await api.GET("/api/v1/circles/{circle_id}/what-can-i-make/", { params: { path: { circle_id: id }, query: { scope, servings } } })),
+  });
+
+export function usePantryActions(id: string) {
+  const done = useInvalidateCircle(id); // matches and the shopping list both depend on the pantry
+  const put = useMutation({
+    mutationFn: async (body: { ingredient: string; qty: number; expires_on?: string | null; shared: boolean }) =>
+      unwrap(await api.PUT("/api/v1/circles/{circle_id}/pantry/", { ...p(id), body })),
+    onSuccess: done,
+  });
+  const remove = useMutation({
+    mutationFn: async (item: string) => unwrap(await api.DELETE("/api/v1/circles/{circle_id}/pantry/{id}/", { params: { path: { circle_id: id, id: item } } })),
+    onSuccess: done,
+  });
+  return { put, remove };
 }

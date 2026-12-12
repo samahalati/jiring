@@ -268,6 +268,38 @@ export interface paths {
         patch: operations["v1_circles_members_partial_update"];
         trace?: never;
     };
+    "/api/v1/circles/{circle_id}/pantry/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1_circles_pantry_list"];
+        put: operations["v1_circles_pantry_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/circles/{circle_id}/pantry/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["v1_circles_pantry_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/circles/{circle_id}/recipes/": {
         parameters: {
             query?: never;
@@ -638,6 +670,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/circles/{circle_id}/what-can-i-make/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1_circles_what_can_i_make_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/invites/{token}/join/": {
         parameters: {
             query?: never;
@@ -965,6 +1013,26 @@ export interface components {
         MarkReadRequest: {
             ids?: string[];
         };
+        Match: {
+            /** Format: uuid */
+            recipe: string;
+            title: string;
+            minutes: number;
+            servings: number;
+            status: components["schemas"]["MatchStatusEnum"];
+            covered: number;
+            total: number;
+            missing: components["schemas"]["Missing"][];
+            missing_cost: number;
+            uses_expiring: string[];
+        };
+        /**
+         * @description * `ready` - ready
+         *     * `almost` - almost
+         *     * `far` - far
+         * @enum {string}
+         */
+        MatchStatusEnum: "ready" | "almost" | "far";
         /**
          * @description * `lunch` - Lunch
          *     * `dinner` - Dinner
@@ -991,6 +1059,14 @@ export interface components {
          * @enum {string}
          */
         MethodEnum: "cash" | "card" | "gateway";
+        Missing: {
+            /** Format: uuid */
+            ingredient_id: string;
+            name: string;
+            unit: components["schemas"]["IngredientUnitEnum"];
+            qty: number;
+            cost: number;
+        };
         Notification: {
             /** Format: uuid */
             readonly id: string;
@@ -1064,6 +1140,29 @@ export interface components {
             /** Format: uri */
             previous: string | null;
             results: components["schemas"]["Settlement"][];
+        };
+        PantryItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            ingredient: string;
+            name: string;
+            unit: components["schemas"]["IngredientUnitEnum"];
+            qty: number;
+            /** Format: date */
+            expires_on: string | null;
+            shared: boolean;
+            /** Format: uuid */
+            owner: string;
+        };
+        PantryItemInRequest: {
+            /** Format: uuid */
+            ingredient: string;
+            qty: number;
+            /** Format: date */
+            expires_on?: string | null;
+            /** @default true */
+            shared: boolean;
         };
         PatchedExpenseInRequest: {
             description?: string;
@@ -1324,6 +1423,7 @@ export interface components {
             /** Format: date */
             end: string;
             rows: components["schemas"]["ShoppingRow"][];
+            covered: string[];
             total: number;
             missing: string[];
             purchase: components["schemas"]["Purchase"] | null;
@@ -1333,6 +1433,9 @@ export interface components {
             ingredient: string;
             name: string;
             unit: components["schemas"]["IngredientUnitEnum"];
+            need: number;
+            have: number;
+            /** @description still to buy */
             qty: number;
             price: number | null;
             cost: number;
@@ -2006,6 +2109,78 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Membership"];
                 };
+            };
+        };
+    };
+    v1_circles_pantry_list: {
+        parameters: {
+            query?: {
+                /** @description mine (default) or the circle's shared pantry */
+                scope?: "circle" | "mine";
+            };
+            header?: never;
+            path: {
+                circle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PantryItem"][];
+                };
+            };
+        };
+    };
+    v1_circles_pantry_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PantryItemInRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PantryItemInRequest"];
+                "multipart/form-data": components["schemas"]["PantryItemInRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PantryItem"];
+                };
+            };
+        };
+    };
+    v1_circles_pantry_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circle_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -2928,6 +3103,33 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Reservation"];
+                };
+            };
+        };
+    };
+    v1_circles_what_can_i_make_list: {
+        parameters: {
+            query?: {
+                /** @description e.g. 2 = at most two items short */
+                max_missing?: number;
+                /** @description mine (default) or the circle's shared pantry */
+                scope?: "circle" | "mine";
+                servings?: number;
+            };
+            header?: never;
+            path: {
+                circle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Match"][];
                 };
             };
         };

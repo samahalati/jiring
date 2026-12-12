@@ -9,14 +9,14 @@ from django.db import IntegrityError, transaction
 from apps.circles.models import Membership
 from apps.circles.permissions import Perm, require
 from apps.core.events import publish
-from apps.core.exceptions import Conflict, ValidationFailed
+from apps.core.exceptions import Conflict, PermissionDenied, ValidationFailed
 from apps.core.money import Money
 from apps.ledger import services as ledger
 from apps.ledger.models import Category
 
 from . import selectors
 from .events import GroceriesBought
-from .models import Ingredient, MealPlanEntry, Price, Purchase, Recipe, RecipeLine
+from .models import Ingredient, MealPlanEntry, PantryItem, Price, Purchase, Recipe, RecipeLine
 
 MAX_RANGE_DAYS = 31
 
@@ -75,6 +75,33 @@ def delete_recipe(actor: Membership, recipe: Recipe) -> None:
     recipe.delete()
 
 
+# --- pantry -----------------------------------------------------------------------------------
+def set_pantry_item(
+    actor: Membership,
+    *,
+    ingredient: Ingredient,
+    qty: int,
+    expires_on: date | None = None,
+    shared: bool = True,
+) -> PantryItem:
+    """Upsert *my* row for this ingredient (unique (owner, ingredient) keeps it idempotent)."""
+    require(actor, Perm.EDIT_MEALS)
+    if qty <= 0:
+        raise ValidationFailed("مقدار باید بیشتر از صفر باشد", code="invalid_qty")
+    item, _ = PantryItem.objects.update_or_create(
+        owner=actor, ingredient=ingredient,
+        defaults={"circle": actor.circle, "qty": qty, "expires_on": expires_on, "shared": shared},
+    )  # fmt: skip
+    return item
+
+
+def remove_pantry_item(actor: Membership, item: PantryItem) -> None:
+    require(actor, Perm.EDIT_MEALS)
+    if item.owner_id != actor.pk:
+        raise PermissionDenied("فقط صاحب این قلم می‌تواند آن را حذف کند", code="forbidden:not_owner")
+    item.delete()
+
+
 # --- meal plan --------------------------------------------------------------------------------
 def plan_meal(
     actor: Membership, *, day: date, meal: str, recipe: Recipe, servings: int
@@ -109,6 +136,10 @@ def buy_groceries(
     listing = selectors.shopping_list(actor.circle, start, end)
     final = listing["total"] if amount is None else amount
     if not listing["rows"]:
+        if listing["covered"]:
+            raise ValidationFailed(
+                "همه‌ی مواد لازم در خانه هست؛ چیزی برای خرید نیست", code="nothing_to_buy"
+            )
         raise ValidationFailed("برنامه‌ی غذایی این بازه خالی است", code="empty_list")
     if final <= 0:
         raise ValidationFailed("مبلغ باید بیشتر از صفر باشد", code="invalid_amount")

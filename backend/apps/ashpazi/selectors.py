@@ -4,17 +4,19 @@ from __future__ import annotations
 
 import uuid
 from collections import defaultdict
+from collections.abc import Iterable
 from datetime import date, timedelta
 from typing import Any
 
 from django.db.models import OuterRef, Q, QuerySet, Subquery
 from django.utils import timezone
 
-from apps.circles.models import Circle
+from apps.circles.models import Circle, Membership
 from apps.core.exceptions import NotFound
 
 from .costing import Costed, Line, cost_recipe, line_cost, scale_qty
-from .models import Ingredient, MealPlanEntry, Price, Purchase, Recipe
+from .matching import Match, match_recipe
+from .models import Ingredient, MealPlanEntry, PantryItem, Price, Purchase, Recipe
 
 
 def ingredients(q: str = "") -> QuerySet[Ingredient]:
@@ -82,6 +84,49 @@ def get_recipe(circle: Circle, recipe_id: uuid.UUID) -> Recipe:
         raise NotFound("دستور پخت پیدا نشد", code="recipe_not_found") from exc
 
 
+def pantry(circle: Circle, scope: str, me: Membership) -> QuerySet[PantryItem]:
+    """ "mine": everything I own. "circle": what the whole circle has shared (mine included)."""
+    items = PantryItem.objects.filter(circle=circle).select_related("ingredient")
+    return items.filter(owner=me) if scope == "mine" else items.filter(shared=True)
+
+
+def _stock(items: Iterable[PantryItem]) -> tuple[dict[str, int], dict[str, int]]:
+    """(quantity on hand, days until the earliest expiry) per ingredient, summed over owners."""
+    today = timezone.localdate()
+    have: dict[str, int] = defaultdict(int)
+    days_left: dict[str, int] = {}
+    for it in items:
+        key = str(it.ingredient_id)
+        have[key] += it.qty
+        if it.expires_on is not None:
+            days_left[key] = min(days_left.get(key, 10**6), (it.expires_on - today).days)
+    return dict(have), days_left
+
+
+def what_can_i_make(
+    circle: Circle,
+    me: Membership,
+    *,
+    scope: str,
+    servings: int | None = None,
+    max_missing: int | None = None,
+) -> list[tuple[Recipe, Match, int]]:
+    """Every visible recipe matched against the pantry, best first. Items that already expired
+    do not count as stock. Returns (recipe, match, servings)."""
+    today = timezone.localdate()
+    have, days_left = _stock(
+        i for i in pantry(circle, scope, me) if i.expires_on is None or i.expires_on >= today
+    )
+    prices = _prices()
+    rows = []
+    for recipe in visible_recipes(circle):
+        n = servings or recipe.base_servings
+        match = match_recipe(_lines(recipe, prices), recipe.base_servings, n, have, days_left)
+        if max_missing is None or len(match.missing) <= max_missing:
+            rows.append((recipe, match, n))
+    return sorted(rows, key=lambda r: (*r[1].rank, r[0].title))
+
+
 def plan(circle: Circle, start: date, end: date) -> list[tuple[MealPlanEntry, Costed]]:
     entries = (
         MealPlanEntry.objects.filter(circle=circle, day__range=(start, end))
@@ -96,26 +141,40 @@ def shopping_list(circle: Circle, start: date, end: date) -> dict[str, Any]:
     """Everything the planned meals need, summed per ingredient *before* costing so rounding
     happens once per item, as it would at the shop."""
     prices = _prices()
+    today = timezone.localdate()
+    have, _ = _stock(
+        i
+        for i in PantryItem.objects.filter(circle=circle, shared=True)
+        if i.expires_on is None or i.expires_on >= today
+    )
     need: dict[str, list[Any]] = defaultdict(list)  # id -> [name, unit, qty, pack, price]
     for entry, _ in plan(circle, start, end):
         for ln in _lines(entry.recipe, prices):
             row = need.setdefault(ln.ingredient_id, [ln.name, ln.unit, 0, ln.pack_qty, ln.price])
             row[2] += scale_qty(ln.qty, entry.recipe.base_servings, entry.servings)
-    rows = [
-        {
-            "ingredient": i,
-            "name": n,
-            "unit": u,
-            "qty": qty,
-            "price": p,
-            "cost": line_cost(qty, p, pack),
-        }
-        for i, (n, u, qty, pack, p) in sorted(need.items(), key=lambda kv: kv[1][0])
-    ]
+    rows, covered = [], []
+    for i, (n, u, qty, pack, p) in sorted(need.items(), key=lambda kv: kv[1][0]):
+        buy = max(qty - have.get(i, 0), 0)  # the circle's shared pantry covers what it can
+        if buy:
+            rows.append(
+                {
+                    "ingredient": i,
+                    "name": n,
+                    "unit": u,
+                    "need": qty,
+                    "have": min(have.get(i, 0), qty),
+                    "qty": buy,
+                    "price": p,
+                    "cost": line_cost(buy, p, pack),
+                }
+            )
+        else:
+            covered.append(n)
     return {
         "start": start,
         "end": end,
         "rows": rows,
+        "covered": covered,
         "total": sum(r["cost"] for r in rows),
         "missing": [r["name"] for r in rows if r["price"] is None],
         "purchase": Purchase.objects.filter(circle=circle, start=start, end=end).first(),

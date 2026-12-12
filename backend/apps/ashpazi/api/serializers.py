@@ -70,7 +70,9 @@ class ShoppingRowSerializer(serializers.Serializer[None]):
     ingredient = serializers.UUIDField()
     name = serializers.CharField()
     unit = serializers.ChoiceField(choices=Ingredient.Unit.choices)
-    qty = serializers.IntegerField()
+    need = serializers.IntegerField()
+    have = serializers.IntegerField()
+    qty = serializers.IntegerField(help_text="still to buy")
     price = serializers.IntegerField(allow_null=True)
     cost = serializers.IntegerField()
 
@@ -85,6 +87,7 @@ class ShoppingSerializer(serializers.Serializer[None]):
     start = serializers.DateField()
     end = serializers.DateField()
     rows = ShoppingRowSerializer(many=True)
+    covered = serializers.ListField(child=serializers.CharField())
     total = serializers.IntegerField()
     missing = serializers.ListField(child=serializers.CharField())
     purchase = PurchaseSerializer(allow_null=True)
@@ -96,3 +99,42 @@ class BuyInSerializer(serializers.Serializer[None]):
     amount = serializers.IntegerField(
         min_value=1, max_value=MAX_RIALS, required=False, allow_null=True
     )
+
+
+class PantryItemInSerializer(serializers.Serializer[None]):
+    ingredient = serializers.UUIDField()
+    qty = serializers.IntegerField(min_value=1, max_value=1_000_000)
+    expires_on = serializers.DateField(required=False, allow_null=True)
+    shared = serializers.BooleanField(default=True)
+
+
+class PantryItemSerializer(serializers.Serializer[None]):
+    id = serializers.UUIDField()
+    ingredient = serializers.UUIDField(source="ingredient_id")
+    name = serializers.CharField(source="ingredient.name")
+    unit = serializers.ChoiceField(choices=Ingredient.Unit.choices, source="ingredient.unit")
+    qty = serializers.IntegerField()
+    expires_on = serializers.DateField(allow_null=True)
+    shared = serializers.BooleanField()
+    owner = serializers.UUIDField(source="owner_id")
+
+
+class MissingSerializer(serializers.Serializer[None]):
+    ingredient_id = serializers.UUIDField()
+    name = serializers.CharField()
+    unit = serializers.ChoiceField(choices=Ingredient.Unit.choices)
+    qty = serializers.IntegerField()
+    cost = serializers.IntegerField()
+
+
+class MatchSerializer(serializers.Serializer[None]):
+    recipe = serializers.UUIDField()
+    title = serializers.CharField()
+    minutes = serializers.IntegerField()
+    servings = serializers.IntegerField()
+    status = serializers.ChoiceField(choices=["ready", "almost", "far"])
+    covered = serializers.IntegerField()
+    total = serializers.IntegerField()
+    missing = MissingSerializer(many=True)
+    missing_cost = serializers.IntegerField()
+    uses_expiring = serializers.ListField(child=serializers.CharField())

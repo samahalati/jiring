@@ -612,6 +612,92 @@ paths:
               schema:
                 $ref: '#/components/schemas/Membership'
           description: ''
+  /api/v1/circles/{circle_id}/pantry/:
+    get:
+      operationId: v1_circles_pantry_list
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: scope
+        schema:
+          type: string
+          enum:
+          - circle
+          - mine
+        description: mine (default) or the circle's shared pantry
+      tags:
+      - ashpazi
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PantryItem'
+          description: ''
+    put:
+      operationId: v1_circles_pantry_update
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - ashpazi
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PantryItemInRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PantryItemInRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PantryItemInRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PantryItem'
+          description: ''
+  /api/v1/circles/{circle_id}/pantry/{id}/:
+    delete:
+      operationId: v1_circles_pantry_destroy
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - ashpazi
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/circles/{circle_id}/recipes/:
     get:
       operationId: v1_circles_recipes_list
@@ -1805,6 +1891,46 @@ paths:
               schema:
                 $ref: '#/components/schemas/Reservation'
           description: ''
+  /api/v1/circles/{circle_id}/what-can-i-make/:
+    get:
+      operationId: v1_circles_what_can_i_make_list
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: max_missing
+        schema:
+          type: integer
+        description: e.g. 2 = at most two items short
+      - in: query
+        name: scope
+        schema:
+          type: string
+          enum:
+          - circle
+          - mine
+        description: mine (default) or the circle's shared pantry
+      - in: query
+        name: servings
+        schema:
+          type: integer
+      tags:
+      - ashpazi
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Match'
+          description: ''
   /api/v1/invites/{token}/join/:
     post:
       operationId: v1_invites_join_create
@@ -2428,6 +2554,55 @@ components:
           items:
             type: string
             format: uuid
+    Match:
+      type: object
+      properties:
+        recipe:
+          type: string
+          format: uuid
+        title:
+          type: string
+        minutes:
+          type: integer
+        servings:
+          type: integer
+        status:
+          $ref: '#/components/schemas/MatchStatusEnum'
+        covered:
+          type: integer
+        total:
+          type: integer
+        missing:
+          type: array
+          items:
+            $ref: '#/components/schemas/Missing'
+        missing_cost:
+          type: integer
+        uses_expiring:
+          type: array
+          items:
+            type: string
+      required:
+      - covered
+      - minutes
+      - missing
+      - missing_cost
+      - recipe
+      - servings
+      - status
+      - title
+      - total
+      - uses_expiring
+    MatchStatusEnum:
+      enum:
+      - ready
+      - almost
+      - far
+      type: string
+      description: |-
+        * `ready` - ready
+        * `almost` - almost
+        * `far` - far
     MealEnum:
       enum:
       - lunch
@@ -2480,6 +2655,26 @@ components:
         * `cash` - Cash
         * `card` - Card to card
         * `gateway` - Payment gateway
+    Missing:
+      type: object
+      properties:
+        ingredient_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        unit:
+          $ref: '#/components/schemas/IngredientUnitEnum'
+        qty:
+          type: integer
+        cost:
+          type: integer
+      required:
+      - cost
+      - ingredient_id
+      - name
+      - qty
+      - unit
     Notification:
       type: object
       properties:
@@ -2677,6 +2872,59 @@ components:
       - next
       - previous
       - results
+    PantryItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        ingredient:
+          type: string
+          format: uuid
+        name:
+          type: string
+        unit:
+          $ref: '#/components/schemas/IngredientUnitEnum'
+        qty:
+          type: integer
+        expires_on:
+          type: string
+          format: date
+          nullable: true
+        shared:
+          type: boolean
+        owner:
+          type: string
+          format: uuid
+      required:
+      - expires_on
+      - id
+      - ingredient
+      - name
+      - owner
+      - qty
+      - shared
+      - unit
+    PantryItemInRequest:
+      type: object
+      properties:
+        ingredient:
+          type: string
+          format: uuid
+        qty:
+          type: integer
+          maximum: 1000000
+          minimum: 1
+        expires_on:
+          type: string
+          format: date
+          nullable: true
+        shared:
+          type: boolean
+          default: true
+      required:
+      - ingredient
+      - qty
     PatchedExpenseInRequest:
       type: object
       properties:
@@ -3261,6 +3509,10 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ShoppingRow'
+        covered:
+          type: array
+          items:
+            type: string
         total:
           type: integer
         missing:
@@ -3272,6 +3524,7 @@ components:
           - $ref: '#/components/schemas/Purchase'
           nullable: true
       required:
+      - covered
       - end
       - missing
       - purchase
@@ -3288,8 +3541,13 @@ components:
           type: string
         unit:
           $ref: '#/components/schemas/IngredientUnitEnum'
+        need:
+          type: integer
+        have:
+          type: integer
         qty:
           type: integer
+          description: still to buy
         price:
           type: integer
           nullable: true
@@ -3297,8 +3555,10 @@ components:
           type: integer
       required:
       - cost
+      - have
       - ingredient
       - name
+      - need
       - price
       - qty
       - unit

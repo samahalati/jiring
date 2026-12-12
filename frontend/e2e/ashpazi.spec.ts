@@ -3,10 +3,11 @@ import { stateFile } from "./users";
 
 const toEn = (s: string) => s.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
 
-async function openCook(page: import("@playwright/test").Page) {
+async function openCook(page: import("@playwright/test").Page, view = "غذاها") {
   await page.goto("/");
   await page.getByRole("link", { name: /خانه‌ی مشترک/ }).first().click();
   await page.getByRole("tab", { name: "آشپزی" }).click();
+  await page.getByRole("group", { name: "بخش آشپزی" }).getByRole("button", { name: view, exact: true }).click();
 }
 
 test.describe("owner cooks by today's prices", () => {
@@ -63,11 +64,50 @@ test.describe("owner cooks by today's prices", () => {
   });
 });
 
+test.describe("pantry: share what you have, see what you can cook", () => {
+  test.use({ storageState: stateFile("owner") });
+
+  test("matches follow the pantry: ready, almost, expiring first; circle view adds others' items", async ({ page }) => {
+    await openCook(page, "آشپزخانه");
+    // seeded owner pantry: 6 eggs (expire in 2 days), tomatoes, a little rice; Reza shares oil, salt, onion
+    await expect(page.getByRole("region", { name: "موجودی" })).toContainText("تخم‌مرغ");
+    await expect(page.getByRole("region", { name: "موجودی" }).getByText("روز مانده").first()).toBeVisible();
+    const matches = page.getByRole("region", { name: "چی می‌شود پخت" });
+    await expect(matches.getByRole("listitem")).toHaveCount(0); // alone: oil/salt are Reza's, nothing is complete
+    await matches.getByRole("button", { name: /کم‌وکسری/ }).click();
+    await expect(matches.getByRole("listitem").first()).toContainText("املت گوجه");
+    await expect(matches.getByRole("listitem").first()).toContainText("کم داری");
+
+    await page.getByRole("button", { name: "همه‌ی اعضا" }).click();
+    const together = page.getByRole("region", { name: "چی می‌شود پخت" });
+    await together.getByRole("button", { name: /الان می‌پزم/ }).click();
+    await expect(together.getByRole("listitem").first()).toContainText("املت گوجه");
+    await expect(together.getByRole("listitem").first()).toContainText("آماده‌ی پخت");
+    await expect(together.getByRole("listitem").first()).toContainText("تخم‌مرغ زودتر از بقیه");
+    await expect(page.getByRole("region", { name: "موجودی" })).toContainText("رضا");
+  });
+
+  test("tap an ingredient in, set the amount, it appears and counts", async ({ page }) => {
+    await openCook(page, "آشپزخانه");
+    await page.getByRole("searchbox", { name: "جستجوی ماده برای افزودن" }).fill("سبزی کوکو");
+    await page.getByRole("button", { name: /سبزی کوکو/ }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("button", { name: /۱ کیلو/ }).click();
+    expect(await dialog.innerText()).not.toMatch(/[0-9]/);
+    await dialog.getByRole("button", { name: "اضافه به آشپزخانه" }).click();
+    await expect(page.getByRole("region", { name: "موجودی" })).toContainText("سبزی کوکو");
+    await page.getByRole("group", { name: "فیلتر نتیجه" }).getByRole("button", { name: /کم‌وکسری/ }).click();
+    await expect(page.getByRole("region", { name: "چی می‌شود پخت" })).toContainText("کوکو سبزی");
+  });
+});
+
 test.describe("viewer can read but not change the menu", () => {
   test.use({ storageState: stateFile("viewer") });
   test("no add/plan/buy controls", async ({ page }) => {
     await openCook(page);
     await expect(page.getByRole("button", { name: "دستور جدید" })).toHaveCount(0);
+    await page.getByRole("group", { name: "بخش آشپزی" }).getByRole("button", { name: "آشپزخانه", exact: true }).click();
+    await expect(page.getByRole("region", { name: "افزودن ماده" })).toHaveCount(0);
     await page.getByRole("button", { name: "برنامه و خرید" }).click();
     await expect(page.getByRole("button", { name: /افزودن ناهار/ })).toHaveCount(0);
     await expect(page.getByRole("button", { name: /خرید انجام شد/ })).toHaveCount(0);
