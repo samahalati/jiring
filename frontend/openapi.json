@@ -2179,6 +2179,51 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedNotificationList'
           description: ''
+  /api/v1/notifications/push/:
+    post:
+      operationId: v1_notifications_push_create
+      tags:
+      - notifications
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PushSubscribeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PushSubscribeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PushSubscribeRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+    delete:
+      operationId: v1_notifications_push_destroy
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/notifications/push/config/:
+    get:
+      operationId: v1_notifications_push_config_retrieve
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PushConfig'
+          description: ''
   /api/v1/notifications/read/:
     post:
       operationId: v1_notifications_read_create
@@ -3479,6 +3524,44 @@ components:
       - amount
       - expense
       - id
+    PushConfig:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        public_key:
+          type: string
+          description: VAPID application server key (base64url)
+      required:
+      - enabled
+      - public_key
+    PushKeysRequest:
+      type: object
+      properties:
+        p256dh:
+          type: string
+          minLength: 1
+          maxLength: 200
+        auth:
+          type: string
+          minLength: 1
+          maxLength: 100
+      required:
+      - auth
+      - p256dh
+    PushSubscribeRequest:
+      type: object
+      properties:
+        endpoint:
+          type: string
+          format: uri
+          minLength: 1
+          maxLength: 500
+        keys:
+          $ref: '#/components/schemas/PushKeysRequest'
+      required:
+      - endpoint
+      - keys
     Recipe:
       type: object
       properties:

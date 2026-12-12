@@ -17,6 +17,7 @@ dependencies = [
   "gunicorn>=23",
   "django-stubs-ext>=5.1",
   "jdatetime>=5.0",
+  "pywebpush>=2.0",
 ]
 
 [dependency-groups]
@@ -48,7 +49,7 @@ exclude = ["\\.venv/", "migrations/"]
 django_settings_module = "config.settings.test"
 
 [[tool.mypy.overrides]]
-module = ["factory.*", "fakeredis.*", "freezegun.*", "celery.*", "environ.*", "jdatetime.*"]
+module = ["factory.*", "fakeredis.*", "freezegun.*", "celery.*", "environ.*", "jdatetime.*", "pywebpush.*", "py_vapid.*", "http_ece.*"]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]

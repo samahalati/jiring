@@ -6,4 +6,4 @@ class NotificationsConfig(AppConfig):
     label = "notifications"
 
     def ready(self) -> None:
-        from . import handlers  # noqa: F401  (registers the outbox subscribers)
+        from . import handlers, tasks  # noqa: F401  (outbox subscribers + Celery task)

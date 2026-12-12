@@ -142,6 +142,8 @@ CELERY_TIMEZONE = TIME_ZONE
 CELERY_BEAT_SCHEDULE = {
     "dispatch-outbox": {"task": "apps.core.tasks.dispatch_outbox", "schedule": 5.0},
     "book-recurring": {"task": "apps.ledger.tasks.book_recurring_expenses", "schedule": 3600.0},
+    "push-pending": {"task": "apps.notifications.tasks.push_pending", "schedule": 30.0},
+    "purge-idempotency": {"task": "apps.core.tasks.purge_idempotency", "schedule": 24 * 3600.0},
     "refresh-prices": {"task": "apps.ashpazi.tasks.refresh_prices", "schedule": 6 * 3600.0},
 }
 
@@ -159,6 +161,10 @@ NESHAN_API_KEY = env("NESHAN_API_KEY", default="")
 WEATHER_BACKEND = env("WEATHER_BACKEND", default="none")  # none | openmeteo | fake
 EMROOZ_LAT = env.float("EMROOZ_LAT", default=35.6892)  # Tehran
 EMROOZ_LNG = env.float("EMROOZ_LNG", default=51.3890)
+PUSH_BACKEND = env("PUSH_BACKEND", default="none")  # none | webpush | fake
+VAPID_PUBLIC_KEY = env("VAPID_PUBLIC_KEY", default="")
+VAPID_PRIVATE_KEY = env("VAPID_PRIVATE_KEY", default="")
+VAPID_SUBJECT = env("VAPID_SUBJECT", default="mailto:admin@example.com")
 PAYMENT_GATEWAY = env("PAYMENT_GATEWAY", default="fake")  # fake | zarinpal
 ZARINPAL_MERCHANT_ID = env("ZARINPAL_MERCHANT_ID", default="")
 ZARINPAL_SANDBOX = env.bool("ZARINPAL_SANDBOX", default=True)
