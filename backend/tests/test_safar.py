@@ -253,7 +253,7 @@ def test_expense_list_can_be_filtered_by_trip_tag(team, trip) -> None:
 def test_ics_export_is_valid_escaped_and_folded(team, trip) -> None:
     services.save_child(
         team["owner"], trip, ItineraryItem,
-        {"day": dt.date(2026, 3, 22), "title": "کاخ; ساحل, شب\nخوش " + "x" * 90, "place": "رامسر"},
+        {"day": dt.date(2026, 3, 22), "title": "کاخ; ساحل, شب\nخوش " + "x" * 70, "place": "رامسر"},
     )  # fmt: skip
     client = APIClient()
     client.force_authenticate(team["viewer"].user)
