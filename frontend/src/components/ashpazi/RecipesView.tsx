@@ -34,7 +34,7 @@ export function RecipesView({ circleId, canEdit, days }: { circleId: string; can
           </button>
         ))}
       </div>
-      {isLoading ? <div className="grid place-items-center py-12"><Dots /></div> : error ? <ErrorState message={error.message} onRetry={() => refetch()} /> : !data?.length ? (
+      {isLoading ? <div className="grid place-items-center py-12"><Dots /></div> : error && !data ? <ErrorState message={error.message} onRetry={() => refetch()} /> : !data?.length ? (
         <Empty title="غذایی پیدا نشد" hint={budget ? "بودجه را بالاتر ببر یا فیلتر را بردار." : undefined} />
       ) : (
         <ul className="grid gap-2.5">

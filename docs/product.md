@@ -65,14 +65,14 @@ circle ledger, so money never has to be re-entered.
   lunar holidays (need an official table), gold/currency rates (no trustworthy free feed).
 - **Later:** prayer times, odd-even status if a source appears, a one-tap "plan tonight's dinner".
 
-### 5. Hamrah (همراه) — installable, works offline, nudges you ⏳ in progress
+### 5. Hamrah (همراه) — installable, works offline, nudges you ✅ built
 - **Who:** the same people on the road and in the metro, where the signal drops exactly when the bill arrives.
 - **Core scenario:** *"We're at a villa in the north with no signal. I add the dinner. It says
   'waiting to sync'. An hour later, on the road, it syncs by itself: once, not twice. And when Sara
   records a payment to me, my phone buzzes."*
 - **Must-have (v1):**
   1. **Installable** PWA: valid manifest with 192/512 + maskable icons, service worker, offline page.
-  2. **Offline reads:** the last data you saw (per user) opens instantly offline, labelled as "last updated…".
+  2. **Offline reads:** pages and data you already opened (query cache persisted per device, 7 days, wiped on logout) open offline under a banner that says you are seeing the last saved version.
   3. **Offline add-expense queue:** each queued expense gets its `Idempotency-Key` *when it is created*, is shown in
      the list as "waiting to sync", syncs when the connection returns, and never duplicates. A 4xx on sync
      (e.g. you were removed from the circle) keeps the item visible with the reason and a discard button.
@@ -84,6 +84,7 @@ circle ledger, so money never has to be re-entered.
   silently queued.
 - **Later:** Background Sync API (not on iOS), offline edit with conflict UI, per-circle mute, quiet hours.
 - **Not planned:** offline settle-up/payments (money movement needs the server).
+- **Verified vs not:** queue/sync/reload/logout are exercised in a real browser (Playwright `setOffline`). A real push subscription needs FCM/Mozilla/Apple, which headless CI cannot reach: the backend relay is tested with a fake sender and the browser side only for its UI contract, so **real device delivery has never been observed**.
 - **Known risk (honest):** Chrome on Android delivers Web Push through Google's FCM, which is unreliable from
   inside Iran; the in-app bell stays the source of truth and push is best-effort.
 
@@ -92,13 +93,13 @@ circle ledger, so money never has to be re-entered.
 |---|---|---|
 | Duplicate expenses after offline→online | **0** in 3 queued items + a retried sync | Playwright: `setOffline`, add ×3, reconnect, count rows; backend: same key twice |
 | Cold open while offline | app shell + last data render, no blank screen | Playwright: load online, go offline, reload |
-| Installable | manifest valid, SW controls the page, maskable icon present | Playwright + vitest manifest check |
-| Push fan-out | event → one push per device, dead endpoints (404/410) pruned | pytest with a fake sender |
+| Installable | manifest + every icon served, maskable icon present, SW controls the page, `sw.js` is `no-cache` | Playwright |
+| Push fan-out | event → one push per device, relay claims each notification once, dead endpoints (404/410) pruned, non-push-service endpoints refused (SSRF) | pytest (31 tests) with a fake sender |
 | Logout hygiene | no cached data / queue after logout | Playwright |
 
 **3-minute demo script:** (1) install to home screen, open the Today tab (20 s) → (2) airplane mode, add
 "شام" 250٬۰۰۰ and "بنزین": both show *waiting to sync*, the balance is untouched (40 s) → (3) reload offline:
-still opens, data labelled "آخرین به‌روزرسانی" (20 s) → (4) airplane mode off: badges clear by themselves, each
+still opens under the offline banner (20 s) → (4) airplane mode off: badges clear by themselves, each
 expense appears exactly once, the other phone's bell and push light up (40 s) → (5) log out: cache is gone (15 s).
 
 ## Landing & onboarding ✅ built (one promise not kept: sample data)

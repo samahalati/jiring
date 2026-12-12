@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useMarkNotificationsRead, useNotifications } from "@/lib/api/hooks";
 import { jalaliShort } from "@/lib/jalali";
 import { faNum } from "@/lib/money";
+import { PushToggle } from "./pwa/PushToggle";
 import { Icon } from "./ui/Icon";
 
 /** Notifications carry ids, not URLs; the client decides where they lead. */
@@ -51,6 +52,7 @@ export function NotificationBell() {
               })}
             </ul>
           )}
+          <PushToggle />
         </div>
       )}
     </div>

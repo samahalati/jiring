@@ -2,6 +2,7 @@
 import { Dots } from "@/components/ui/Dots";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Icon, type IconName } from "@/components/ui/Icon";
+import { InstallCard } from "@/components/pwa/InstallCard";
 import { type Member, useToday, useWeather } from "@/lib/api/hooks";
 import { jalali } from "@/lib/jalali";
 import { faNum, formatToman } from "@/lib/money";
@@ -41,12 +42,13 @@ export function TodayPanel({ circleId, members, onGo }: { circleId: string; memb
   const { data: t, isLoading, error, refetch } = useToday(circleId);
   void members;
   if (isLoading) return <div className="grid place-items-center py-12"><Dots /></div>;
-  if (error || !t) return <ErrorState message={error?.message ?? "خطا"} onRetry={() => refetch()} />;
+  if (!t) return <ErrorState message={error?.message ?? "خطا"} onRetry={() => refetch()} />;
 
   const { money, cook, trip } = t;
   const nothingMoney = money.balance === 0 && !money.to_confirm && !money.recurring_due.length;
   return (
     <div className="grid gap-3">
+      <InstallCard />
       <section className="glass grid gap-2 rounded-3xl p-5" aria-label="امروز">
         <p className="text-sm text-ink-soft">{t.weekday}</p>
         <h2 className="display text-3xl font-extrabold">{faNum(t.jalali.day)} {t.jalali.month_name} {faNum(t.jalali.year).replace(/٬/g, "")}</h2>

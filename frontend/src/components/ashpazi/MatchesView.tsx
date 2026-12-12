@@ -21,7 +21,7 @@ export function MatchesView({ circleId, scope, canEdit, onPlan }: { circleId: st
   const { data, isLoading, error, refetch } = useMatches(circleId, scope);
   const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("ready");
   if (isLoading) return <div className="grid place-items-center py-10"><Dots /></div>;
-  if (error || !data) return <ErrorState message={error?.message ?? "خطا"} onRetry={() => refetch()} />;
+  if (!data) return <ErrorState message={error?.message ?? "خطا"} onRetry={() => refetch()} />;
   const shown = data.filter((m) => tab === "all" || m.status === tab);
   const counts = { ready: data.filter((m) => m.status === "ready").length, almost: data.filter((m) => m.status === "almost").length };
   return (

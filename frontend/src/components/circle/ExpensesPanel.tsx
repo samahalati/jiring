@@ -8,6 +8,7 @@ import { CATEGORIES, categoryOf, Icon } from "@/components/ui/Icon";
 import { type Member, useExpenses, useVoidExpense } from "@/lib/api/hooks";
 import { jalali } from "@/lib/jalali";
 import { formatToman } from "@/lib/money";
+import { PendingExpenses } from "./PendingExpenses";
 import { RecurringView } from "./RecurringView";
 
 export function ExpensesPanel({ circleId, members, tag }: { circleId: string; members: Member[]; tag?: string }) {
@@ -42,9 +43,10 @@ export function ExpensesPanel({ circleId, members, tag }: { circleId: string; me
         ))}
       </div>
 
+      {!tag && <PendingExpenses circleId={circleId} />}
       {isLoading ? (
         <div className="grid place-items-center py-12"><Dots /></div>
-      ) : error ? (
+      ) : error && !data ? (
         <ErrorState message={error.message} onRetry={() => refetch()} />
       ) : !data?.expenses.length ? (
         <Empty title="هزینه‌ای ثبت نشده" hint="با دکمه‌ی + اولین هزینه را اضافه کن." />

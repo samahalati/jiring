@@ -49,7 +49,7 @@ export default function Home() {
 
       {isLoading ? (
         <div className="grid place-items-center py-16"><Dots /></div>
-      ) : error ? (
+      ) : error && !data ? (
         <ErrorState message={error.message} onRetry={() => refetch()} />
       ) : data?.length ? (
         <ul className="grid gap-3 sm:grid-cols-2">

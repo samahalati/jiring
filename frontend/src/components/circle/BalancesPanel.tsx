@@ -30,7 +30,7 @@ export function BalancesPanel({ circleId, members }: { circleId: string; members
   }
 
   if (balances.isLoading) return <div className="grid place-items-center py-12"><Dots /></div>;
-  if (balances.error) return <ErrorState message={balances.error.message} onRetry={() => balances.refetch()} />;
+  if (balances.error && !balances.data) return <ErrorState message={balances.error.message} onRetry={() => balances.refetch()} />;
   return (
     <section className="grid gap-6">
       <div className="glass animate-pop grid gap-1 rounded-[2rem] p-6 text-center">

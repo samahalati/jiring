@@ -63,7 +63,7 @@ export function ItineraryPanel({ circleId, trip, canEdit }: { circleId: string; 
   const [editing, setEditing] = useState<Itinerary | null>(null);
   const holidays = new Set(useNowruz(Number(trip.start_date.slice(0, 4)) - 621).data?.holidays); // Gregorian spring year → the Jalali year that begins in it
   if (list.isLoading) return <div className="grid place-items-center py-12"><Dots /></div>;
-  if (list.error) return <ErrorState message={list.error.message} onRetry={() => list.refetch()} />;
+  if (list.error && !list.data) return <ErrorState message={list.error.message} onRetry={() => list.refetch()} />;
   const byDay = new Map<string, Itinerary[]>();
   for (const i of list.data ?? []) byDay.set(i.day, [...(byDay.get(i.day) ?? []), i]);
   const days = eachDay(trip.start_date, trip.end_date);

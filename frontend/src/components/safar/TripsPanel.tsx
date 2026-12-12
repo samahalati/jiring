@@ -44,7 +44,7 @@ export function TripsPanel({ circleId, members }: { circleId: string; members: M
 
       {isLoading ? (
         <div className="grid place-items-center py-12"><Dots /></div>
-      ) : error ? (
+      ) : error && !data ? (
         <ErrorState message={error.message} onRetry={() => refetch()} />
       ) : !data?.length ? (
         <Empty title="هنوز سفری ثبت نشده" hint={canEdit ? "اولین سفر را بساز؛ وسایل و بودجه خودکار آماده می‌شود." : "مدیر حلقه هنوز سفری نساخته."} />

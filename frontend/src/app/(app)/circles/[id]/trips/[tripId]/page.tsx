@@ -61,7 +61,7 @@ function TripView() {
   const tab = TABS.some((t) => t.id === search.get("tab")) ? (search.get("tab") as string) : "plan";
 
   if (trip.isLoading || members.isLoading) return <div className="grid place-items-center py-24"><Dots /></div>;
-  if (trip.error || !trip.data || !members.data) return <ErrorState message="این سفر پیدا نشد." onRetry={() => trip.refetch()} />;
+  if (!trip.data || !members.data) return <ErrorState message="این سفر پیدا نشد." onRetry={() => trip.refetch()} />;
   const t = trip.data;
   const list = members.data;
   const role = list.find((m) => m.is_me)?.role;

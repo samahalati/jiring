@@ -1,5 +1,6 @@
 "use client";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { submitExpense } from "../offline";
 import { api, unwrap } from "./client";
 import type { components } from "./schema";
 
@@ -156,18 +157,15 @@ export function useCreateCircle() {
   });
 }
 
+/** Adds now, or queues on this device when offline (same Idempotency-Key either way, so a retry is a no-op). */
 export function useAddExpense(id: string) {
   const done = useInvalidateCircle(id);
+  const userId = useMe().data?.id ?? "";
   return useMutation({
-    mutationFn: async (body: ExpenseIn) =>
-      unwrap(
-        await api.POST("/api/v1/circles/{circle_id}/expenses/", {
-          ...p(id),
-          body,
-          headers: { "Idempotency-Key": crypto.randomUUID() }, // a retried tap on a flaky network is a no-op
-        }),
-      ),
-    onSuccess: done,
+    mutationFn: (body: ExpenseIn) => submitExpense(id, body, userId),
+    onSuccess: (r) => {
+      if (!r.queued) done();
+    },
   });
 }
 

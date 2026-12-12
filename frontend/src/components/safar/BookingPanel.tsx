@@ -48,7 +48,7 @@ export function BookingPanel({ circleId, trip, canEdit }: { circleId: string; tr
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<Reservation | null>(null);
   if (list.isLoading) return <div className="grid place-items-center py-12"><Dots /></div>;
-  if (list.error) return <ErrorState message={list.error.message} onRetry={() => list.refetch()} />;
+  if (list.error && !list.data) return <ErrorState message={list.error.message} onRetry={() => list.refetch()} />;
   return (
     <section className="grid gap-4">
       {canEdit && <Button variant="glass" className="justify-self-start" onClick={() => setAdding(true)}><Icon name="plus" size={18} /> رزرو جدید</Button>}
