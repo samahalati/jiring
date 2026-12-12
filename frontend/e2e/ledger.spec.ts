@@ -25,5 +25,5 @@ test("submitting an empty expense explains what is missing", async ({ page }) =>
   await page.getByRole("link", { name: /خانه‌ی مشترک/ }).first().click();
   await page.getByRole("button", { name: "افزودن هزینه" }).click();
   await page.getByRole("button", { name: /ثبت هزینه/ }).click();
-  await expect(page.getByRole("alert")).toContainText("مبلغ");
+  await expect(page.locator("p[role=alert]")).toContainText("مبلغ");
 });

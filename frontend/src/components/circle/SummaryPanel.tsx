@@ -16,7 +16,7 @@ export function SummaryPanel({ circleId, members }: { circleId: string; members:
   return (
     <section className="grid gap-6">
       <div className="glass animate-pop rounded-[2rem] p-6 text-center">
-        <p className="text-sm text-ink-soft">مجموع هزینه‌ها · {data.count} مورد</p>
+        <p className="text-sm text-ink-soft">مجموع هزینه‌ها · {faNum(data.count)} مورد</p>
         <p className="display text-4xl font-extrabold">{formatToman(data.total)}</p>
       </div>
       <div className="glass grid gap-3 rounded-3xl p-5">

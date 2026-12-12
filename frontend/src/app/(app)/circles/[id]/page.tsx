@@ -49,7 +49,7 @@ function CircleView() {
 
       <nav role="tablist" className="glass sticky top-2 z-30 grid grid-cols-5 gap-1 rounded-full p-1">
         {TABS.map((t) => (
-          <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
+          <button key={t.id} role="tab" aria-label={t.label} aria-selected={tab === t.id} onClick={() => setTab(t.id)}
             className="flex h-11 items-center justify-center gap-1.5 rounded-full text-sm font-semibold transition aria-selected:bg-ink aria-selected:text-white">
             <Icon name={t.icon} size={17} /> <span className="hidden sm:inline">{t.label}</span>
           </button>
