@@ -1,0 +1,231 @@
+"""Ledger use-cases. All atomic; every invariant is checked here *and* backed by DB constraints."""
+
+from __future__ import annotations
+
+import uuid
+from collections.abc import Callable, Mapping
+from datetime import date
+from typing import Any
+
+from django.db import transaction
+from django.utils import timezone
+
+from apps.circles.models import Membership
+from apps.core.events import publish
+from apps.core.exceptions import NotFound, PermissionDenied, ValidationFailed
+from apps.core.money import Money
+from apps.core.validation import clean_name
+
+from . import selectors
+from .events import ExpenseAdded, ExpenseVoided, SettlementConfirmed, SettlementRecorded
+from .models import Category, Expense, ExpensePayer, ExpenseShare, Settlement
+from .splits import SplitStrategy, build_split
+
+
+def _ensure_members(actor: Membership, ids: set[uuid.UUID]) -> None:
+    known = set(actor.circle.memberships.filter(pk__in=ids).values_list("pk", flat=True))
+    if missing := ids - known:
+        raise ValidationFailed(f"{len(missing)} عضو در این حلقه نیستند", code="unknown_member")
+
+
+def _can_modify(actor: Membership, owner_id: uuid.UUID) -> bool:
+    return actor.pk == owner_id or actor.role == Membership.Role.OWNER
+
+
+@transaction.atomic
+def add_expense(
+    actor: Membership,
+    *,
+    description: str,
+    amount: Money,
+    paid_by: Mapping[uuid.UUID, Money] | None = None,
+    split_kind: str = "equal",
+    split_input: dict[str, Any] | None = None,
+    category: str = Category.OTHER,
+    spent_on: date | None = None,
+    note: str = "",
+    replaces: Expense | None = None,
+) -> Expense:
+    if amount.rials <= 0:
+        raise ValidationFailed("مبلغ باید بزرگ‌تر از صفر باشد", code="invalid_amount")
+    paid_by = paid_by or {actor.pk: amount}
+    if sum(p.rials for p in paid_by.values()) != amount.rials or any(
+        p.rials <= 0 for p in paid_by.values()
+    ):
+        raise ValidationFailed("مجموع پرداخت‌ها با مبلغ کل برابر نیست", code="payers_mismatch")
+    split_input = split_input or {}
+    strategy: SplitStrategy = build_split(split_kind, split_input)
+    shares = strategy.compute(amount)
+    _ensure_members(actor, set(paid_by) | set(shares))
+
+    expense = Expense.objects.create(
+        circle=actor.circle,
+        description=clean_name(description, field="توضیح"),
+        amount=amount.rials,
+        category=category if category in Category.values else Category.OTHER,
+        spent_on=spent_on or timezone.localdate(),
+        note=note.strip(),
+        created_by=actor,
+        split_kind=split_kind,
+        split_input=split_input,
+        replaces=replaces,
+    )
+    ExpensePayer.objects.bulk_create(
+        ExpensePayer(expense=expense, member_id=m, amount=a.rials) for m, a in paid_by.items()
+    )
+    ExpenseShare.objects.bulk_create(
+        ExpenseShare(expense=expense, member_id=m, amount=a.rials) for m, a in shares.items()
+    )
+    publish(
+        ExpenseAdded(
+            circle_id=str(actor.circle_id),
+            expense_id=str(expense.pk),
+            description=expense.description,
+            amount=expense.amount,
+            actor_id=str(actor.pk),
+            participant_ids=[str(m) for m in {*paid_by, *shares}],
+        )
+    )
+    return expense
+
+
+@transaction.atomic
+def void_expense(actor: Membership, expense: Expense) -> Expense:
+    if not _can_modify(actor, expense.created_by_id):
+        raise PermissionDenied("فقط ثبت‌کننده یا مدیر می‌تواند هزینه را باطل کند")
+    locked = Expense.objects.select_for_update().get(pk=expense.pk)
+    if locked.voided_at:
+        return locked  # idempotent
+    locked.voided_at = timezone.now()
+    locked.save(update_fields=["voided_at", "updated_at"])
+    people = {
+        *locked.payers.values_list("member_id", flat=True),
+        *locked.shares.values_list("member_id", flat=True),
+    }
+    publish(
+        ExpenseVoided(
+            circle_id=str(actor.circle_id),
+            expense_id=str(locked.pk),
+            description=locked.description,
+            actor_id=str(actor.pk),
+            participant_ids=[str(m) for m in people],
+        )
+    )
+    return locked
+
+
+@transaction.atomic
+def edit_expense(actor: Membership, expense: Expense, **fields: object) -> Expense:
+    """Edit = void the old row + create a replacement linked to it (append-only history)."""
+    old = void_expense(actor, expense)
+    base = {
+        "description": old.description,
+        "amount": Money(old.amount),
+        "paid_by": {p.member_id: Money(p.amount) for p in old.payers.all()},
+        "split_kind": old.split_kind,
+        "split_input": old.split_input,
+        "category": old.category,
+        "spent_on": old.spent_on,
+        "note": old.note,
+    }
+    merged = {**base, **fields}
+    if "paid_by" not in fields and merged["amount"] != base["amount"]:
+        if len(base["paid_by"]) != 1:  # who pays what is ambiguous: make the client say it
+            raise ValidationFailed(
+                "با تغییر مبلغ، سهم هر پرداخت‌کننده را مشخص کنید", code="payers_required"
+            )
+        merged["paid_by"] = {next(iter(base["paid_by"])): merged["amount"]}
+    return add_expense(actor, replaces=old, **merged)
+
+
+@transaction.atomic
+def record_settlement(
+    actor: Membership,
+    *,
+    sender_id: uuid.UUID,
+    receiver_id: uuid.UUID,
+    amount: Money,
+    method: str = Settlement.Method.CASH,
+) -> Settlement:
+    if amount.rials <= 0 or sender_id == receiver_id:
+        raise ValidationFailed("تسویه نامعتبر است", code="invalid_settlement")
+    if actor.pk not in (sender_id, receiver_id) and actor.role != Membership.Role.OWNER:
+        raise PermissionDenied("فقط طرفین تسویه یا مدیر می‌توانند آن را ثبت کنند")
+    _ensure_members(actor, {sender_id, receiver_id})
+    settlement = Settlement.objects.create(
+        circle=actor.circle,
+        sender_id=sender_id,
+        receiver_id=receiver_id,
+        amount=amount.rials,
+        method=method if method in Settlement.Method.values else Settlement.Method.CASH,
+    )
+    publish(
+        SettlementRecorded(
+            circle_id=str(actor.circle_id),
+            settlement_id=str(settlement.pk),
+            sender_id=str(sender_id),
+            receiver_id=str(receiver_id),
+            amount=amount.rials,
+        )
+    )
+    if actor.pk == receiver_id:  # the receiver saying "yes, I got it" needs no second step
+        return confirm_settlement(actor, settlement)
+    return settlement
+
+
+def _confirm(settlement: Settlement, allowed: Callable[[Settlement], bool]) -> Settlement:
+    locked = Settlement.objects.select_for_update().get(pk=settlement.pk)
+    if locked.status == Settlement.Status.CONFIRMED:
+        return locked  # idempotent
+    if locked.status != Settlement.Status.PENDING:
+        raise NotFound("این تسویه دیگر قابل تأیید نیست", code="settlement_closed")
+    if not allowed(locked):
+        raise PermissionDenied("فقط دریافت‌کننده می‌تواند تأیید کند")
+    locked.status, locked.confirmed_at = Settlement.Status.CONFIRMED, timezone.now()
+    locked.save(update_fields=["status", "confirmed_at", "updated_at"])
+    publish(
+        SettlementConfirmed(
+            circle_id=str(locked.circle_id),
+            settlement_id=str(locked.pk),
+            sender_id=str(locked.sender_id),
+            receiver_id=str(locked.receiver_id),
+            amount=locked.amount,
+        )
+    )
+    return locked
+
+
+@transaction.atomic
+def confirm_settlement(actor: Membership, settlement: Settlement) -> Settlement:
+    """Only the receiver (or an owner) can say "yes, I got the money"."""
+    return _confirm(
+        settlement, lambda s: actor.pk == s.receiver_id or actor.role == Membership.Role.OWNER
+    )
+
+
+@transaction.atomic
+def confirm_verified_payment(settlement: Settlement) -> Settlement:
+    """For a gateway payment the bank already verified: no human confirmation needed."""
+    return _confirm(settlement, lambda _s: True)
+
+
+@transaction.atomic
+def reject_settlement(actor: Membership, settlement: Settlement) -> Settlement:
+    locked = Settlement.objects.select_for_update().get(pk=settlement.pk)
+    if locked.status != Settlement.Status.PENDING:
+        raise NotFound("این تسویه دیگر قابل رد نیست", code="settlement_closed")
+    if (
+        actor.pk not in (locked.receiver_id, locked.sender_id)
+        and actor.role != Membership.Role.OWNER
+    ):
+        raise PermissionDenied("فقط طرفین تسویه می‌توانند آن را رد کنند")
+    locked.status = Settlement.Status.REJECTED
+    locked.save(update_fields=["status", "updated_at"])
+    return locked
+
+
+def suggested_plan(actor: Membership) -> list[dict[str, Any]]:
+    return [
+        {"sender": t.sender, "receiver": t.receiver, "amount": t.amount.rials}
+        for t in selectors.settlement_plan(actor.circle)
+    ]

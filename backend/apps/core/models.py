@@ -34,3 +34,16 @@ class OutboxMessage(models.Model):  # noqa: DJ008 - technical record, never show
     class Meta:
         indexes: ClassVar = [models.Index(fields=["processed_at", "created_at"])]
         ordering: ClassVar = ["created_at"]
+
+
+class IdempotencyRecord(models.Model):  # noqa: DJ008 - technical record
+    """Remembers the response of a write so a retried request (flaky mobile network) is a no-op."""
+
+    key = models.CharField(max_length=100)
+    scope = models.CharField(max_length=200)  # user + method + path
+    status = models.PositiveSmallIntegerField(null=True)
+    body = models.JSONField(null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints: ClassVar = [models.UniqueConstraint(fields=["key", "scope"], name="uniq_idem")]

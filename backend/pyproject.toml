@@ -34,7 +34,7 @@ select = ["E", "F", "I", "B", "UP", "DJ", "S", "SIM", "RUF", "C4", "PT", "T20"]
 ignore = ["RUF001", "RUF002", "RUF003", "S311"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101", "S105", "S106"]
+"tests/**" = ["S101", "S105", "S106", "E501", "PT018", "RUF059"]
 
 [tool.mypy]
 python_version = "3.12"
@@ -71,16 +71,16 @@ root_packages = ["apps", "config"]
 name = "Shared kernel depends on no feature app"
 type = "forbidden"
 source_modules = ["apps.core"]
-forbidden_modules = ["apps.accounts", "apps.circles"]
+forbidden_modules = ["apps.accounts", "apps.circles", "apps.ledger", "apps.notifications", "apps.payments"]
 
 [[tool.importlinter.contracts]]
 name = "Feature apps form a one-way layering"
 type = "layers"
-layers = ["apps.circles", "apps.accounts", "apps.core"]
+layers = ["apps.payments | apps.notifications", "apps.ledger", "apps.circles", "apps.accounts", "apps.core"]
 
 [[tool.importlinter.contracts]]
 name = "Inside an app: api -> services -> selectors -> models"
 type = "layers"
-containers = ["apps.accounts", "apps.circles"]
+containers = ["apps.accounts", "apps.circles", "apps.ledger", "apps.payments", "apps.notifications"]
 layers = ["api", "services", "(selectors)", "models"]
 exhaustive = false

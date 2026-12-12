@@ -1,0 +1,107 @@
+"""Read side of the ledger. Balances are *derived* on read (never stored), so they cannot drift."""
+
+from __future__ import annotations
+
+import uuid
+from dataclasses import dataclass
+from datetime import date
+from typing import Any
+
+from django.db.models import Count, Q, QuerySet, Sum
+
+from apps.circles.models import Circle
+from apps.core.exceptions import NotFound
+from apps.core.money import Money
+
+from .models import Expense, ExpensePayer, ExpenseShare, Settlement
+from .settlement import Transfer, plan
+
+
+@dataclass(frozen=True)
+class ExpenseFilter:
+    category: str | None = None
+    member: uuid.UUID | None = None
+    date_from: date | None = None
+    date_to: date | None = None
+    q: str | None = None
+    include_voided: bool = False
+
+
+def expenses(circle: Circle, f: ExpenseFilter = ExpenseFilter()) -> QuerySet[Expense]:
+    qs = Expense.objects.filter(circle=circle).prefetch_related("payers", "shares")
+    if not f.include_voided:
+        qs = qs.filter(voided_at__isnull=True)
+    if f.category:
+        qs = qs.filter(category=f.category)
+    if f.member:
+        qs = qs.filter(Q(payers__member_id=f.member) | Q(shares__member_id=f.member)).distinct()
+    if f.date_from:
+        qs = qs.filter(spent_on__gte=f.date_from)
+    if f.date_to:
+        qs = qs.filter(spent_on__lte=f.date_to)
+    if f.q:
+        qs = qs.filter(description__icontains=f.q)
+    return qs
+
+
+def get_expense(circle: Circle, expense_id: uuid.UUID) -> Expense:
+    try:
+        return expenses(circle, ExpenseFilter(include_voided=True)).get(pk=expense_id)
+    except Expense.DoesNotExist as exc:
+        raise NotFound("هزینه پیدا نشد", code="expense_not_found") from exc
+
+
+def get_settlement(circle: Circle, settlement_id: uuid.UUID) -> Settlement:
+    try:
+        return Settlement.objects.select_related("circle").get(circle=circle, pk=settlement_id)
+    except Settlement.DoesNotExist as exc:
+        raise NotFound("تسویه پیدا نشد", code="settlement_not_found") from exc
+
+
+def _sum_by_member(
+    qs: QuerySet[Any], field: str = "member_id", amount: str = "amount"
+) -> dict[uuid.UUID, int]:
+    return {r[field]: r["t"] for r in qs.values(field).annotate(t=Sum(amount))}
+
+
+def _rows(totals: dict[uuid.UUID, int]) -> list[dict[str, Any]]:
+    return [{"member": m, "total": t} for m, t in sorted(totals.items(), key=lambda kv: -kv[1])]
+
+
+def balances(circle: Circle) -> dict[uuid.UUID, Money]:
+    """net = paid - owed + settlements sent - received (positive: the group owes you)."""
+    live = Q(expense__circle=circle, expense__voided_at__isnull=True)
+    paid = _sum_by_member(ExpensePayer.objects.filter(live))
+    owed = _sum_by_member(ExpenseShare.objects.filter(live))
+    ok = Settlement.objects.filter(circle=circle, status=Settlement.Status.CONFIRMED)
+    sent = _sum_by_member(ok, "sender_id")
+    received = _sum_by_member(ok, "receiver_id")
+    members = circle.memberships.values_list("id", flat=True)
+    return {
+        m: Money(paid.get(m, 0) - owed.get(m, 0) + sent.get(m, 0) - received.get(m, 0))
+        for m in members
+    }
+
+
+def settlement_plan(circle: Circle) -> list[Transfer[uuid.UUID]]:
+    return plan(balances(circle))
+
+
+def spending_summary(circle: Circle) -> dict[str, Any]:
+    live = expenses(circle).order_by()
+    by_category = live.values("category").annotate(total=Sum("amount"), n=Count("id"))
+    return {
+        "total": live.aggregate(t=Sum("amount"))["t"] or 0,
+        "count": live.count(),
+        "by_category": sorted(by_category, key=lambda r: -r["total"]),
+        "by_member_paid": _rows(
+            _sum_by_member(
+                ExpensePayer.objects.filter(expense__circle=circle, expense__voided_at__isnull=True)
+            )
+        ),
+        "by_member_owed": _rows(
+            _sum_by_member(
+                ExpenseShare.objects.filter(expense__circle=circle, expense__voided_at__isnull=True)
+            )
+        ),
+    }

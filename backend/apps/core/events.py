@@ -60,7 +60,7 @@ def dispatch_pending(batch_size: int = 100) -> int:
         for msg in pending:
             try:
                 for handler in _handlers.get(msg.event_type, []):
-                    handler(msg.payload)
+                    handler({**msg.payload, "event_id": str(msg.id)})
             except Exception as exc:
                 log.exception("outbox handler failed for %s", msg.id)
                 msg.attempts += 1
