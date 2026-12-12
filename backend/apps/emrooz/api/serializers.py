@@ -33,7 +33,21 @@ class TodayExpiringSerializer(serializers.Serializer[None]):
     mine = serializers.BooleanField()
 
 
+class TodaySuggestionSerializer(serializers.Serializer[None]):
+    recipe = serializers.UUIDField()
+    title = serializers.CharField()
+    servings = serializers.IntegerField()
+    missing = serializers.ListField(child=serializers.CharField())
+    missing_cost = serializers.IntegerField(
+        help_text="Rials to buy what is missing, at today's prices"
+    )
+    uses_expiring = serializers.ListField(child=serializers.CharField())
+
+
 class TodayCookSerializer(serializers.Serializer[None]):
+    suggestion = TodaySuggestionSerializer(
+        allow_null=True, help_text="Tonight's dinner idea; null once dinner is planned"
+    )
     meals = TodayMealSerializer(many=True)
     expiring = TodayExpiringSerializer(many=True)
 

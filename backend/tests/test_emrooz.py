@@ -137,13 +137,41 @@ def test_digest_gathers_every_module(home) -> None:
     assert d["trip"]["items"][0]["title"] == "صبحانه"
 
 
+def test_dinner_suggestion_is_the_best_pantry_match_and_vanishes_once_planned(home) -> None:
+    ali, sara = home
+    today = dt.date(2025, 5, 7)
+    egg, rice, saffron = (Ingredient.objects.create(name=n) for n in ("تخم‌مرغ", "برنج", "زعفران"))
+    omelet = ashpazi.save_recipe(
+        ali, title="املت", base_servings=4, lines=[{"ingredient": egg.pk, "qty": 4}]
+    )
+    ashpazi.save_recipe(
+        ali,
+        title="پلو",
+        base_servings=4,
+        lines=[{"ingredient": rice.pk, "qty": 500}, {"ingredient": saffron.pk, "qty": 2}],
+    )
+    ashpazi.set_pantry_item(ali, ingredient=egg, qty=6)
+    ashpazi.set_pantry_item(sara, ingredient=rice, qty=900, shared=False)  # private: not counted
+
+    s = selectors.today_digest(ali, today)["cook"]["suggestion"]
+    assert s["title"] == "املت" and s["missing"] == [] and s["recipe"] == omelet.pk
+
+    ashpazi.plan_meal(ali, day=today, meal="dinner", recipe=omelet, servings=4)
+    assert selectors.today_digest(ali, today)["cook"]["suggestion"] is None
+
+
+def test_no_suggestion_for_an_empty_kitchen(home) -> None:
+    ali, _ = home
+    assert selectors.today_digest(ali, dt.date(2025, 5, 7))["cook"]["suggestion"] is None
+
+
 def test_upcoming_trip_and_empty_circle(home) -> None:
     ali, _ = home
     today = dt.date(2025, 5, 7)
     d = selectors.today_digest(ali, today)
     assert (
         d["trip"] is None
-        and d["cook"] == {"meals": [], "expiring": []}
+        and d["cook"] == {"suggestion": None, "meals": [], "expiring": []}
         and d["money"]["balance"] == 0
     )
     Trip.objects.create(

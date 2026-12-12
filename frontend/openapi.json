@@ -4115,6 +4115,11 @@ components:
     TodayCook:
       type: object
       properties:
+        suggestion:
+          allOf:
+          - $ref: '#/components/schemas/TodaySuggestion'
+          nullable: true
+          description: Tonight's dinner idea; null once dinner is planned
         meals:
           type: array
           items:
@@ -4126,6 +4131,7 @@ components:
       required:
       - expiring
       - meals
+      - suggestion
     TodayExpiring:
       type: object
       properties:
@@ -4169,6 +4175,34 @@ components:
       - balance
       - recurring_due
       - to_confirm
+    TodaySuggestion:
+      type: object
+      properties:
+        recipe:
+          type: string
+          format: uuid
+        title:
+          type: string
+        servings:
+          type: integer
+        missing:
+          type: array
+          items:
+            type: string
+        missing_cost:
+          type: integer
+          description: Rials to buy what is missing, at today's prices
+        uses_expiring:
+          type: array
+          items:
+            type: string
+      required:
+      - missing
+      - missing_cost
+      - recipe
+      - servings
+      - title
+      - uses_expiring
     TodayTrip:
       type: object
       properties:

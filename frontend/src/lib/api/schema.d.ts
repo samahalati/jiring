@@ -1699,6 +1699,8 @@ export interface components {
             trip: components["schemas"]["TodayTrip"] | null;
         };
         TodayCook: {
+            /** @description Tonight's dinner idea; null once dinner is planned */
+            suggestion: components["schemas"]["TodaySuggestion"] | null;
             meals: components["schemas"]["TodayMeal"][];
             expiring: components["schemas"]["TodayExpiring"][];
         };
@@ -1718,6 +1720,16 @@ export interface components {
             /** @description Settlements waiting for my confirmation */
             to_confirm: number;
             recurring_due: components["schemas"]["RecurringDue"][];
+        };
+        TodaySuggestion: {
+            /** Format: uuid */
+            recipe: string;
+            title: string;
+            servings: number;
+            missing: string[];
+            /** @description Rials to buy what is missing, at today's prices */
+            missing_cost: number;
+            uses_expiring: string[];
         };
         TodayTrip: {
             kind: components["schemas"]["TodayTripKindEnum"];

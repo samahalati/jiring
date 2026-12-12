@@ -7,6 +7,7 @@ from typing import Any
 
 from django.db.models import Q
 
+from apps.ashpazi import selectors as ashpazi
 from apps.ashpazi.models import MealPlanEntry, PantryItem
 from apps.circles.models import Membership
 from apps.ledger import selectors as ledger
@@ -38,6 +39,24 @@ def _money(me: Membership, today: date) -> dict[str, Any]:
     }
 
 
+def _dinner_suggestion(me: Membership) -> dict[str, Any] | None:
+    """The best thing to cook tonight from what the circle has shared: nothing missing first, then
+    the one that rescues expiring ingredients, then the cheapest top-up. At most 2 missing items,
+    otherwise it is a shopping trip, not a suggestion."""
+    rows = ashpazi.what_can_i_make(me.circle, me, scope="circle", max_missing=2)
+    if not rows:
+        return None
+    recipe, match, servings = rows[0]
+    return {
+        "recipe": recipe.pk,
+        "title": recipe.title,
+        "servings": servings,
+        "missing": [m.name for m in match.missing],
+        "missing_cost": match.missing_cost,
+        "uses_expiring": match.uses_expiring,
+    }
+
+
 def _cook(me: Membership, today: date) -> dict[str, Any]:
     meals = MealPlanEntry.objects.filter(circle=me.circle, day=today).select_related("recipe")
     items = (
@@ -47,7 +66,9 @@ def _cook(me: Membership, today: date) -> dict[str, Any]:
         .select_related("ingredient")
         .order_by("expires_on")
     )
+    planned = {m.meal for m in meals}
     return {
+        "suggestion": None if "dinner" in planned else _dinner_suggestion(me),
         "meals": [
             {"meal": m.meal, "title": m.recipe.title, "servings": m.servings}
             for m in meals.order_by("meal")

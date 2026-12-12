@@ -1,11 +1,13 @@
 "use client";
+import { Button } from "@/components/ui/Button";
 import { Dots } from "@/components/ui/Dots";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { InstallCard } from "@/components/pwa/InstallCard";
-import { type Member, useToday, useWeather } from "@/lib/api/hooks";
+import { type Member, usePlanActions, useToday, useWeather } from "@/lib/api/hooks";
 import { jalali } from "@/lib/jalali";
 import { faNum, formatToman } from "@/lib/money";
+import { can } from "@/lib/rbac";
 import { aqiBand, balanceLine, dayWord, MEAL_LABEL, weatherLabel } from "@/lib/today";
 
 const TONE = { good: "bg-mint/15 text-mint", warn: "bg-amber-200/70 text-amber-900", bad: "bg-coral/20 text-coral-deep" } as const;
@@ -40,7 +42,8 @@ function Weather() {
 /** "Open the app in the morning": the date, and only what needs the circle's attention today. */
 export function TodayPanel({ circleId, members, onGo }: { circleId: string; members: Member[]; onGo: (tab: string) => void }) {
   const { data: t, isLoading, error, refetch } = useToday(circleId);
-  void members;
+  const { put: plan } = usePlanActions(circleId);
+  const canPlan = can(members.find((m) => m.is_me)?.role, "member");
   if (isLoading) return <div className="grid place-items-center py-12"><Dots /></div>;
   if (!t) return <ErrorState message={error?.message ?? "خطا"} onRetry={() => refetch()} />;
 
@@ -70,7 +73,22 @@ export function TodayPanel({ circleId, members, onGo }: { circleId: string; memb
 
       <Card icon="pot" title="امروز چی بپزیم؟" action={{ label: "آشپزی", onClick: () => onGo("cook") }}>
         {cook.meals.length ? cook.meals.map((m) => <p key={m.meal} className="text-sm"><b>{MEAL_LABEL[m.meal] ?? m.meal}:</b> {m.title} <span className="text-ink-soft">({faNum(m.servings)} نفر)</span></p>)
-          : <button onClick={() => onGo("cook")} className="text-start text-sm text-ink-soft underline-offset-4 hover:underline">چیزی برنامه‌ریزی نشده؛ ببین با مواد خانه چه می‌شود پخت</button>}
+          : cook.suggestion ? (
+            <div className="grid gap-2 rounded-2xl bg-white/50 p-3" data-testid="dinner-suggestion">
+              <p className="text-sm text-ink-soft">پیشنهاد امشب از روی مواد خانه</p>
+              <p className="font-semibold">{cook.suggestion.title} <span className="text-sm font-normal text-ink-soft">({faNum(cook.suggestion.servings)} نفر)</span></p>
+              <p className="text-xs text-ink-soft">
+                {cook.suggestion.missing.length ? `کم داری: ${cook.suggestion.missing.join("، ")} (حدود ${formatToman(cook.suggestion.missing_cost)})` : "همه‌ی موادش را داری"}
+                {cook.suggestion.uses_expiring.length > 0 && ` · از ${cook.suggestion.uses_expiring.join("، ")} که زود تاریخ‌مصرفش تمام می‌شود استفاده می‌کند`}
+              </p>
+              {canPlan && (
+                <Button size="sm" loading={plan.isPending} onClick={() => plan.mutate({ day: t.date, meal: "dinner", recipe: cook.suggestion!.recipe, servings: cook.suggestion!.servings })}>
+                  امشب همین را می‌پزیم
+                </Button>
+              )}
+              {plan.error && <p role="alert" className="text-xs text-coral-deep">{plan.error.message}</p>}
+            </div>
+          ) : <button onClick={() => onGo("cook")} className="text-start text-sm text-ink-soft underline-offset-4 hover:underline">چیزی برنامه‌ریزی نشده؛ ببین با مواد خانه چه می‌شود پخت</button>}
         {cook.expiring.map((e) => (
           <p key={e.name} className="text-sm text-coral-deep">{e.name} {e.days_left === 0 ? "امروز" : `${dayWord(e.days_left)}`} تاریخ‌مصرفش تمام می‌شود{e.mine ? "" : " (مال دیگری)"}</p>
         ))}
