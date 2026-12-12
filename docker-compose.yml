@@ -5,6 +5,7 @@ x-backend: &backend
   environment:
     DJANGO_SETTINGS_MODULE: config.settings.dev
     FRONTEND_URL: http://localhost:3000
+    OTP_FIXED_CODE: ${OTP_FIXED_CODE:-}   # demo only; prod settings refuse to start with it
   depends_on:
     db: { condition: service_healthy }
     redis: { condition: service_healthy }

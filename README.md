@@ -2,47 +2,72 @@
 
 # جیرینگ · Jiring
 
-**دنگ و دفتر دوستانه.** هزینه‌ها، تسویه‌ی حساب و (به‌زودی) سفر و آشپزی، همه در یک «حلقه» از آدم‌ها.
+**دنگ و دفتر دوستانه.** هزینه‌ها، تسویه‌ی حساب و سفرهای نوروزی، همه در یک «حلقه» از آدم‌ها.
 ساخته‌شده برای ایران: ورود با پیامک، نمایش تومان، تاریخ شمسی، راست‌به‌چپ، درگاه زرین‌پال.
 
 </div>
 
-Shared expenses, settle-up and (soon) trips, cooking and the city, all inside one **Circle** of people.
+Shared expenses, settle-up and trip planning inside one **Circle** of people.
 Built for Iran: phone-OTP login, Toman/Rial display, Jalali dates, full RTL, Zarinpal + Kavenegar adapters.
 
-**Stack:** Django 5 · DRF · Celery · Redis · PostgreSQL · Next.js 15 (App Router) · TypeScript strict · TanStack Query · Tailwind 4
+**Stack:** Django 5 · DRF · Celery · Redis · PostgreSQL · Next.js 15 (App Router) · TypeScript strict · TanStack Query · Tailwind 4 · Playwright
 
-## Run
+## Demo in two minutes
 ```bash
-cp .env.example .env && make up        # web :3000 · api :8000 (docs at /api/docs/)
-make check                             # ruff, mypy --strict, import-linter, pytest, tsc, vitest, next build
+cp .env.example .env
+make demo            # docker compose + seeded data, demo OTP code 123456
 ```
-Dev login: the OTP is printed in the `api` container log (`SMS_BACKEND=console`).
+Open http://localhost:3000 and log in with any of these (code `123456`):
+
+| Phone | Role | What to try |
+|---|---|---|
+| `09120000001` | owner | everything: roles, invites, trips, budget |
+| `09120000002` | admin | void others' expenses, invite |
+| `09120000003` | member | add expenses, edit trip plan |
+| `09120000004` | viewer | read-only: no add buttons anywhere |
+
+Without Docker: `make demo-local` (needs Redis on :6379, the backend venv and `npm ci`). The fixed OTP is a demo/e2e switch; `prod` settings **refuse to boot** if it is set.
 
 ## What is in it
 | Area | Highlights |
 |---|---|
-| **Ledger** | Append-only expenses (edit = void + replace), multi-payer, 5 split strategies (equal · shares · percent · exact · itemized receipt with proportional tax/tip), min-cash-flow settlement, balances *derived* on read, CSV export |
+| **Ledger** | Append-only expenses (edit = void + replace), multi-payer, 5 split strategies (equal · shares · percent · exact · itemized receipt with proportional tax/tip), min-cash-flow settlement, balances *derived* on read, streamed CSV export |
+| **Safar (trips)** | Nowruz-aware planner: holiday windows (1–4, 10–13, 1–13 Farvardin), Jalali date picker, day-by-day itinerary with map links, packing lists seeded per trip type, group polls, bookings whose cost becomes a **tagged ledger expense** so the trip budget reads real spending |
+| **RBAC** | owner · admin · member · viewer from one permission table (`circles/permissions.py`); services ask “may X?”, never “is owner?”; matrix + last-owner protection tested; UI hides what the server would refuse |
+| **Auth / JWT** | OTP login, 15-min access + rotating refresh with **blacklist-after-rotation** (replay of a stolen token fails), server-side logout, per-IP OTP throttle on top of per-phone limits, separate `JWT_SIGNING_KEY`, tokens only in httpOnly cookies behind a same-origin BFF |
+| **Scale** | Keyset pagination via row-value seek, revision-keyed read cache, streaming export, index-backed filters; 200k-expense benchmark on Postgres 16 in [docs/scalability.md](docs/scalability.md) |
 | **Money** | `Money` value object, integer Rials only, largest-remainder `allocate` proven by property tests |
-| **Circles** | Guests by name, invite links, a guest can later *claim* their entry and keep history |
+| **Reliability** | `Idempotency-Key` on writes, transactional outbox (at-least-once, `skip_locked` relay), DB constraints as the arbiter of races |
 | **Payments** | `PaymentGateway` protocol, Zarinpal + fake adapters, server-side verify, replay-safe callbacks |
-| **Notifications** | Consumers of the transactional outbox, idempotent by `event_id:user` |
-| **Reliability** | `Idempotency-Key` on writes (retry-safe on flaky networks), DB constraints as the arbiter of races |
-| **Frontend** | httpOnly-cookie session via a same-origin proxy, typed client generated from OpenAPI, live split preview, Persian digits, motion (morphing buttons, bouncing-dot loaders, spring sheets), blurred wallpaper |
+| **Frontend** | Typed client generated from OpenAPI, live split preview, Persian digits everywhere (input normalised both ways), RTL-first with logical properties, motion (morphing buttons, spring sheets) |
+
+## Quality gates (CI)
+`ruff` · `mypy --strict` · `import-linter` (architecture) · migrations-in-sync · `pytest` on **SQLite and Postgres** · OpenAPI-in-sync with the TS client · `tsc` · `vitest` · `next build` · **Playwright e2e** (mobile + desktop, seeded stack, RTL/overflow/Latin-digit guards, role checks). Tagging `vX.Y.Z` builds and pushes both Docker images to GHCR (`release.yml`).
+
+```bash
+make check           # everything except e2e
+make e2e             # boots the seeded stack and runs Playwright
+make bench           # 200k-expense benchmark (DATABASE_URL → Postgres)
+```
 
 ## Architecture
 Modular monolith with an enforced dependency graph ([ADR 0001](docs/adr/0001-architecture.md)):
 
 ```
-payments | notifications        ← react to events, call ledger services
-        ledger                  ← expenses, splits, settlement
-        circles                 ← circles, members, invites
-        accounts                ← phone-OTP login, JWT, SMS adapters
-        core                    ← Money, events/outbox, idempotency, error envelope
+payments | notifications | safar   ← react to events / compose lower layers
+        ledger                     ← expenses, splits, settlement, read cache
+        circles                    ← circles, members, roles, invites
+        accounts                   ← phone-OTP login, JWT, SMS adapters
+        core                       ← Money, events/outbox, idempotency, pagination, error envelope
 ```
-`import-linter` fails CI if a lower layer imports a higher one, or if an app's `api → services → selectors → models` layering is broken.
+`import-linter` fails CI if a lower layer imports a higher one, or if an app's `api → services → selectors → models` layering is broken. Notifications learn about Safar only through event-type strings on the outbox, never imports.
+
+## Honest limits
+- Zarinpal, Kavenegar and Docker Compose/GHCR release were written against their documentation/mocks and are **not exercised against live services** here.
+- Benchmarks are single-node, untuned Postgres; see [docs/scalability.md](docs/scalability.md) for what was and was not done (no partitioning, no incremental balance table).
+- Map links use OpenStreetMap; Neshan/Balad deep links are a drop-in later.
 
 ## Roadmap
-1. ✅ Core, accounts, circles, ledger, notifications, payments, web app
-2. Safar (Nowruz trip planner) · Ashpazi (cooking by today's prices) · Emrooz (Tehran today)
-3. PWA offline queue, Playwright e2e, Jalali date picker
+1. ✅ Core, accounts, circles, ledger, notifications, payments, web app, RBAC, JWT hardening, scale work, Safar, demo + e2e
+2. Ashpazi (cooking by today's prices) · Emrooz (Tehran today)
+3. PWA offline queue, push notifications

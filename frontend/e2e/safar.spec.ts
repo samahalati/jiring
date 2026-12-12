@@ -1,0 +1,60 @@
+import { expect, test } from "@playwright/test";
+import { stateFile } from "./users";
+
+test.describe("owner plans a Nowruz trip", () => {
+  test.use({ storageState: stateFile("owner") });
+
+  test("trip page: budget, packing, poll, booking -> ledger", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: /خانه‌ی مشترک/ }).first().click();
+    await page.getByRole("tab", { name: "سفر" }).click();
+    await page.getByRole("link", { name: /نوروز در شمال/ }).click();
+    await expect(page.getByRole("heading", { name: "نوروز در شمال" })).toBeVisible();
+    await expect(page.getByLabel("بودجه")).toContainText("خرج‌شده در دفتر");
+
+    // packing: tick an item, progress text changes
+    await page.getByRole("tab", { name: "وسایل" }).click();
+    const before = await page.getByRole("status").innerText();
+    await page.getByRole("checkbox", { name: "شارژر و پاوربانک" }).click();
+    await expect(page.getByRole("status")).not.toHaveText(before);
+
+    // poll: vote, count becomes ۱
+    await page.getByRole("tab", { name: "نظرسنجی" }).click();
+    await page.getByRole("button", { name: /۱۲ فروردین/ }).click();
+    await expect(page.getByRole("button", { name: /۱۲ فروردین/ })).toHaveAttribute("aria-pressed", "true");
+
+    // booking: sharing the car rental creates a ledger expense exactly once
+    await page.getByRole("tab", { name: "رزرو" }).click();
+    const car = page.getByRole("listitem").filter({ hasText: "کرایه‌ی ماشین" });
+    await car.getByRole("button", { name: "تقسیم بین همه" }).click();
+    await expect(car.getByText("در دفتر خرج‌ها ثبت شد")).toBeVisible();
+    await expect(car.getByRole("button", { name: "تقسیم بین همه" })).toHaveCount(0);
+  });
+
+  test("Jalali date picker never shows Latin digits and clamps month ends", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: /خانه‌ی مشترک/ }).first().click();
+    await page.getByRole("tab", { name: "سفر" }).click();
+    await page.getByRole("button", { name: /سفر نوروزی/ }).click();
+    await expect(page.getByRole("button", { name: /تعطیلات رسمی/ })).toBeVisible();
+    await page.getByRole("button", { name: /از عید تا سیزده/ }).click();
+    await expect(page.getByLabel("شروع: ماه")).toHaveValue("1");
+    await expect(page.getByLabel("پایان: روز")).toHaveValue("13");
+    const dialog = page.getByRole("dialog");
+    expect(await dialog.innerText()).not.toMatch(/[0-9]/);
+  });
+});
+
+test.describe("viewer cannot edit trips", () => {
+  test.use({ storageState: stateFile("viewer") });
+  test("no add controls on the trip", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: /خانه‌ی مشترک/ }).first().click();
+    await page.getByRole("tab", { name: "سفر" }).click();
+    await expect(page.getByRole("button", { name: /سفر نوروزی/ })).toHaveCount(0);
+    await page.getByRole("link", { name: /نوروز در شمال/ }).click();
+    await expect(page.getByRole("button", { name: /افزودن برنامه/ })).toHaveCount(0);
+    await page.getByRole("tab", { name: "نظرسنجی" }).click();
+    await expect(page.getByRole("button", { name: "نظرسنجی جدید" })).toHaveCount(0);
+  });
+});

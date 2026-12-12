@@ -1,5 +1,9 @@
 name: ci
-on: [push, pull_request]
+on:
+  push: { branches: [main] }
+  pull_request:
+concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
+
 jobs:
   backend:
     runs-on: ubuntu-latest
@@ -11,12 +15,32 @@ jobs:
       - run: pip install -e . --group dev
       - run: ruff check . && ruff format --check .
       - run: mypy apps config
-      - run: lint-imports
+      - run: lint-imports   # architecture rules: api -> services -> selectors -> models, feature layering
+      - run: python manage.py makemigrations --check --dry-run --settings=config.settings.test
       - run: python -m pytest
       - name: OpenAPI schema is in sync with the frontend client
         run: |
           python manage.py spectacular --file /tmp/openapi.json --settings=config.settings.test
           diff -q /tmp/openapi.json ../frontend/openapi.json
+
+  backend-postgres:   # same suite on the production database engine
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_USER: jiring, POSTGRES_PASSWORD: jiring, POSTGRES_DB: jiring }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U jiring" --health-interval 3s --health-retries 15
+    env: { TEST_DATABASE_URL: "postgres://jiring:jiring@localhost:5432/jiring" }
+    defaults: { run: { working-directory: backend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip }
+      - run: pip install -e . --group dev
+      - run: python -m pytest
+
   frontend:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: frontend } }
@@ -28,3 +52,29 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  e2e:   # real browser, real Django + Redis + Next.js, seeded demo data
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    services:
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: python -m venv backend/.venv && backend/.venv/bin/pip install -q -e backend
+      - run: npm ci && npm run build && npx playwright install --with-deps chromium
+        working-directory: frontend
+      - run: scripts/e2e-stack.sh start
+      - run: npx playwright test
+        working-directory: frontend
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: playwright-report, path: "frontend/playwright-report\nfrontend/test-results", retention-days: 7 }
+      - if: always()
+        run: scripts/e2e-stack.sh stop
