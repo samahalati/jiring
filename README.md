@@ -105,4 +105,8 @@ Keep the private key secret; the public key is served to browsers by `GET /api/v
 |---|---|---|---|
 | ![](docs/demo/02-expenses.png) | ![](docs/demo/04-roles.png) | ![](docs/demo/07-trip-plan.png) | ![](docs/demo/11-share-to-ledger.png) |
 
-Full tour: [docs/demo/tour.webm](docs/demo/tour.webm) (recorded by Playwright against the seeded stack).
+| Today | Recurring | Cook by prices | Offline queue | Sync conflict |
+|---|---|---|---|---|
+| ![](docs/demo/12-today.png) | ![](docs/demo/13-recurring.png) | ![](docs/demo/14-cook.png) | ![](docs/demo/15-offline-queue.png) | ![](docs/demo/16-conflict.png) |
+
+Core tour (expenses, roles, trips): [docs/demo/tour.webm](docs/demo/tour.webm), recorded by Playwright against the seeded stack. The second row above was captured the same way and shows the newer Today, Ashpazi and offline flows.
