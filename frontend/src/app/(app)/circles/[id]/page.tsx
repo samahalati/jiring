@@ -8,14 +8,17 @@ import { ExpenseSheet } from "@/components/circle/ExpenseSheet";
 import { ExpensesPanel } from "@/components/circle/ExpensesPanel";
 import { MembersPanel } from "@/components/circle/MembersPanel";
 import { SummaryPanel } from "@/components/circle/SummaryPanel";
+import { TripsPanel } from "@/components/safar/TripsPanel";
 import { Dots } from "@/components/ui/Dots";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { useCircle, useMembers } from "@/lib/api/hooks";
+import { can } from "@/lib/rbac";
 
 const TABS: { id: string; label: string; icon: IconName }[] = [
   { id: "expenses", label: "هزینه‌ها", icon: "bills" },
   { id: "balances", label: "تسویه", icon: "wallet" },
   { id: "members", label: "اعضا", icon: "users" },
+  { id: "trips", label: "سفر", icon: "trip" },
   { id: "summary", label: "آمار", icon: "chart" },
 ];
 
@@ -44,7 +47,7 @@ function CircleView() {
       </div>
       {payment && <p role="status" className={`animate-pop rounded-2xl px-4 py-3 text-sm font-semibold ${payment === "success" ? "bg-mint/15 text-mint" : "bg-coral/20 text-coral-deep"}`}>{payment === "success" ? "پرداخت با موفقیت انجام و تسویه ثبت شد." : "پرداخت انجام نشد."}</p>}
 
-      <nav role="tablist" className="glass sticky top-2 z-30 grid grid-cols-4 gap-1 rounded-full p-1">
+      <nav role="tablist" className="glass sticky top-2 z-30 grid grid-cols-5 gap-1 rounded-full p-1">
         {TABS.map((t) => (
           <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
             className="flex h-11 items-center justify-center gap-1.5 rounded-full text-sm font-semibold transition aria-selected:bg-ink aria-selected:text-white">
@@ -57,15 +60,18 @@ function CircleView() {
         {tab === "expenses" && <ExpensesPanel circleId={id} members={list} />}
         {tab === "balances" && <BalancesPanel circleId={id} members={list} />}
         {tab === "members" && <MembersPanel circleId={id} members={list} />}
+        {tab === "trips" && <TripsPanel circleId={id} members={list} />}
         {tab === "summary" && <SummaryPanel circleId={id} members={list} />}
       </div>
 
+      {tab !== "trips" && can(list.find((m) => m.is_me)?.role, "member") && (
       <div className="pointer-events-none fixed inset-x-0 bottom-6 z-40 mx-auto flex max-w-3xl px-4 sm:px-6">
         <button onClick={() => setAdding(true)} aria-label="افزودن هزینه"
           className="pointer-events-auto ms-auto grid size-16 place-items-center rounded-full bg-coral text-ink shadow-[0_14px_34px_-8px_rgb(255_79_112/0.8)] transition duration-300 ease-[var(--ease-spring)] hover:rounded-3xl hover:rotate-90 active:scale-90">
           <Icon name="plus" size={28} />
         </button>
       </div>
+      )}
       {adding && <ExpenseSheet circleId={id} members={list} open onClose={() => setAdding(false)} />}
     </main>
   );

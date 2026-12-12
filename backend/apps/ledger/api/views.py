@@ -78,7 +78,7 @@ class ExpenseListView(APIView):
 
 
 class ExpenseDetailView(APIView):
-    @extend_schema(tags=TAG, responses=ExpenseSerializer)
+    @extend_schema(tags=TAG, operation_id="expense_detail", responses=ExpenseSerializer)
     def get(self, request: Request, circle_id: uuid.UUID, expense_id: uuid.UUID) -> Response:
         me = _member(request, circle_id)
         return Response(ExpenseSerializer(selectors.get_expense(me.circle, expense_id)).data)

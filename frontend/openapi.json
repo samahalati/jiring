@@ -277,7 +277,7 @@ paths:
           description: ''
   /api/v1/circles/{circle_id}/expenses/{expense_id}/:
     get:
-      operationId: v1_circles_expenses_retrieve_2
+      operationId: expense_detail
       parameters:
       - in: path
         name: circle_id

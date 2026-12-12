@@ -146,4 +146,4 @@ class NowruzView(APIView):
             raise ValidationFailed("سال نامعتبر", code="bad_year") from exc
         if not 1300 <= year <= 1500:
             raise ValidationFailed("سال نامعتبر", code="bad_year")
-        return Response(NowruzSerializer().to_representation(nowruz.overview(year)))
+        return Response(NowruzSerializer().to_representation(nowruz.overview(year)))  # type: ignore[arg-type]
