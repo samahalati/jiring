@@ -9,6 +9,16 @@ test("one tap plans tonight's dinner from what the circle has", async ({ page })
   await expect(page).toHaveURL(/\/circles\/([0-9a-f-]{36})/);
   const circle = /circles\/([0-9a-f-]{36})/.exec(page.url())![1];
 
+  // Self-contained: earlier specs change the pantry, so make sure one recipe is fully cookable.
+  const send = (method: string, url: string, body?: unknown) =>
+    page.evaluate(async ([m, u, b]) => {
+      const r = await fetch(u as string, { method: m as string, headers: { "content-type": "application/json" }, body: b ? JSON.stringify(b) : undefined });
+      return { status: r.status, json: r.status === 204 ? null : await r.json() };
+    }, [method, url, body] as const);
+  const ingredient = ((await send("GET", "/api/v1/ashpazi/ingredients/")).json as { id: string }[])[0]!.id;
+  expect((await send("POST", `/api/v1/circles/${circle}/recipes/`, { title: "املت یک‌دقیقه‌ای", base_servings: 4, minutes: 10, steps: "", lines: [{ ingredient, qty: 1 }] })).status).toBe(201);
+  expect((await send("PUT", `/api/v1/circles/${circle}/pantry/`, { ingredient, qty: 100_000, shared: true })).status).toBe(200);
+
   // Clear tonight's seeded dinner through the API so there is something to suggest.
   const day = await page.evaluate(async (id) => (await (await fetch(`/api/v1/circles/${id}/today/`)).json()).date as string, circle);
   const plan = await page.evaluate(async ([id, d]) => (await (await fetch(`/api/v1/circles/${id}/meal-plan/?start=${d}&end=${d}`)).json()) as { id: string; meal: string }[], [circle, day]);
