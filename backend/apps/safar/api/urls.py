@@ -7,6 +7,7 @@ D = T + "<uuid:trip_id>/"
 urlpatterns = [
     path("safar/nowruz/", v.NowruzView.as_view(), name="nowruz"),
     path("safar/packing-suggestions/", v.PackingSuggestView.as_view(), name="packing-suggest"),
+    path("safar/places/", v.PlaceSearchView.as_view(), name="place-search"),
     path(T, v.TripListView.as_view(), name="trip-list"),
     path(D, v.TripDetailView.as_view(), name="trip-detail"),
     path(D + "itinerary/", v.ItineraryList.as_view(), name="itinerary-list"),

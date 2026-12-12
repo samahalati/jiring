@@ -160,3 +160,15 @@ class NowruzSerializer(serializers.Serializer[None]):
 class PackingSuggestionSerializer(serializers.Serializer[None]):
     title = serializers.CharField()
     qty = serializers.IntegerField()
+
+
+class PlaceSerializer(serializers.Serializer[None]):
+    title = serializers.CharField()
+    address = serializers.CharField()
+    lat = serializers.FloatField()
+    lng = serializers.FloatField()
+
+
+class PlaceSearchSerializer(serializers.Serializer[None]):
+    enabled = serializers.BooleanField()
+    results = PlaceSerializer(many=True)

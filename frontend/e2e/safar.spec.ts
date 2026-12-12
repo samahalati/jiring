@@ -50,6 +50,23 @@ test.describe("owner plans a Nowruz trip", () => {
     await expect(page.getByRole("dialog")).toHaveCount(0);
   });
 
+  test("place suggestions pin the spot on the map and unlock navigation", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: /خانه‌ی مشترک/ }).first().click();
+    await page.getByRole("tab", { name: "سفر" }).click();
+    await page.getByRole("link", { name: /نوروز در شمال/ }).click();
+    await page.getByRole("button", { name: /^افزودن برنامه برای روز ۱$/ }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("چه کار می‌کنیم؟").fill("بازدید تاریخی");
+    await dialog.getByLabel("مکان (برای نقشه)").fill("تخت جمشید");
+    await dialog.getByRole("option", { name: /تخت جمشید/ }).click();
+    await expect(dialog.getByText("روی نقشه ثبت شد")).toBeVisible();
+    await dialog.getByRole("button", { name: "افزودن", exact: true }).click();
+    const card = page.locator("article").filter({ hasText: "بازدید تاریخی" });
+    await expect(card.getByRole("link", { name: "مسیریابی" })).toHaveAttribute("href", /^geo:29\.9355,52\.8916/);
+    await expect(card.getByRole("link", { name: "نقشه" })).toHaveAttribute("href", /mlat=29\.9355/);
+  });
+
   test("Jalali date picker never shows Latin digits and clamps month ends", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("link", { name: /خانه‌ی مشترک/ }).first().click();

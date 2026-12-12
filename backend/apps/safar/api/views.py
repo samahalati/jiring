@@ -12,6 +12,7 @@ from rest_framework.views import APIView
 
 from apps.accounts.models import User
 from apps.circles import selectors as circles
+from apps.core import places
 from apps.core.api import validated
 from apps.core.exceptions import ValidationFailed
 from apps.safar import ics, nowruz, selectors, services, templates
@@ -23,6 +24,7 @@ from .serializers import (
     NowruzSerializer,
     PackingSerializer,
     PackingSuggestionSerializer,
+    PlaceSearchSerializer,
     PollCreateSerializer,
     PollSerializer,
     ReservationSerializer,
@@ -170,3 +172,21 @@ class NowruzView(APIView):
         if not 1300 <= year <= 1500:
             raise ValidationFailed("سال نامعتبر", code="bad_year")
         return Response(NowruzSerializer().to_representation(nowruz.overview(year)))  # type: ignore[arg-type]
+
+
+class PlaceSearchView(APIView):
+    """Place suggestions for the itinerary form. `enabled: false` tells the UI to stay free-text."""
+
+    @extend_schema(
+        tags=TAG,
+        parameters=[OpenApiParameter(n, str, required=False) for n in ("q", "lat", "lng")],
+        responses=PlaceSearchSerializer,
+    )
+    def get(self, request: Request) -> Response:
+        p = request.query_params
+        try:
+            near = (float(p["lat"]), float(p["lng"])) if "lat" in p and "lng" in p else None
+        except ValueError:
+            near = None
+        found = places.search(p.get("q", ""), near) if places.enabled() else []
+        return Response({"enabled": places.enabled(), "results": found})

@@ -305,6 +305,14 @@ function useChild<T>(id: string, trip: string, what: "itinerary" | "packing" | "
   return { list, add, patch, remove };
 }
 export const useItinerary = (id: string, trip: string) => useChild<Itinerary>(id, trip, "itinerary");
+/** Place suggestions (Neshan when the server has a key). `enabled:false` means stay free-text. */
+export const usePlaces = (q: string) =>
+  useQuery({
+    queryKey: ["places", q],
+    enabled: q.trim().length >= 2,
+    staleTime: 3600_000,
+    queryFn: async () => unwrap(await api.GET("/api/v1/safar/places/", { params: { query: { q } } })),
+  });
 export const usePacking = (id: string, trip: string) => useChild<Packing>(id, trip, "packing");
 export const useReservations = (id: string, trip: string) => useChild<Reservation>(id, trip, "reservations");
 
