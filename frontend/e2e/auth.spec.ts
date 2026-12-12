@@ -4,12 +4,12 @@ import { CODE, toFa, USERS } from "./users";
 test.describe("login", () => {
   test("rejects a wrong code with a readable message and keeps the phone", async ({ page }) => {
     await page.goto("/login");
-    await page.getByLabel("شماره موبایل").fill("09120000003");
+    await page.getByLabel("شماره موبایل").fill("09129998877");
     await expect(page.getByLabel("شماره موبایل")).toHaveValue(/[۰-۹]/); // shown in Persian digits
     await page.getByRole("button", { name: "دریافت کد" }).click();
     await page.getByLabel("کد تأیید").fill("999999");
     await page.getByRole("button", { name: "ورود" }).click();
-    await expect(page.getByRole("alert").or(page.locator("#" + "error, [id$='-d']"))).toBeVisible();
+    await expect(page.locator("p[id$='-d']")).toBeVisible(); // field-level error text
     await expect(page).toHaveURL(/login/);
   });
 

@@ -68,7 +68,7 @@ function TripView() {
 
       <nav role="tablist" className="glass sticky top-2 z-30 grid grid-cols-4 gap-1 rounded-full p-1">
         {TABS.map((x) => (
-          <button key={x.id} role="tab" aria-selected={tab === x.id} onClick={() => router.replace(`${pathname}?tab=${x.id}`, { scroll: false })}
+          <button key={x.id} role="tab" aria-label={x.label} aria-selected={tab === x.id} onClick={() => router.replace(`${pathname}?tab=${x.id}`, { scroll: false })}
             className="flex h-11 items-center justify-center gap-1.5 rounded-full text-sm font-semibold transition aria-selected:bg-ink aria-selected:text-white">
             <Icon name={x.icon} size={17} /> <span className="hidden sm:inline">{x.label}</span>
           </button>

@@ -15,6 +15,6 @@ export default defineConfig({
   projects: [
     { name: "setup", testMatch: /auth\.setup\.ts/ },
     { name: "mobile", use: { ...devices["Pixel 7"], launchOptions: { executablePath } }, dependencies: ["setup"], testIgnore: /auth\.setup\.ts/ },
-    { name: "desktop", use: { viewport: { width: 1280, height: 800 } }, dependencies: ["setup"], testIgnore: /auth\.setup\.ts/, testMatch: /(rbac|safar)\.spec\.ts/ },
+    { name: "desktop", use: { viewport: { width: 1280, height: 800 } }, dependencies: ["setup"], testIgnore: /auth\.setup\.ts/, testMatch: /rbac\.spec\.ts/ },
   ],
 });
