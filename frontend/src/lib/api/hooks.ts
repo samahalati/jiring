@@ -28,6 +28,8 @@ export type PlanEntry = S["PlanEntry"];
 export type Shopping = S["Shopping"];
 export type PantryItem = S["PantryItem"];
 export type Match = S["Match"];
+export type Recurring = S["Recurring"];
+export type RecurringIn = S["RecurringInRequest"];
 
 export const keys = {
   circles: ["circles"] as const,
@@ -75,6 +77,38 @@ export const useExpenses = (id: string, filters: { category?: string; q?: string
     getNextPageParam: (last) => last.next ?? undefined,
     select: (d) => ({ expenses: d.pages.flatMap((pg) => pg.results) }),
   });
+
+export const useRecurring = (id: string) =>
+  useQuery({
+    queryKey: keys.of(id, "recurring"),
+    queryFn: async () => unwrap(await api.GET("/api/v1/circles/{circle_id}/recurring/", p(id))),
+  });
+
+export function useAddRecurring(id: string) {
+  const done = useInvalidateCircle(id);
+  return useMutation({
+    mutationFn: async (body: RecurringIn) => unwrap(await api.POST("/api/v1/circles/{circle_id}/recurring/", { ...p(id), body })),
+    onSuccess: done,
+  });
+}
+
+export function useSetRecurringActive(id: string) {
+  const done = useInvalidateCircle(id);
+  return useMutation({
+    mutationFn: async (v: { recurring_id: string; active: boolean }) =>
+      unwrap(await api.PATCH("/api/v1/circles/{circle_id}/recurring/{recurring_id}/", { params: { path: { circle_id: id, recurring_id: v.recurring_id } }, body: { active: v.active } })),
+    onSuccess: done,
+  });
+}
+
+export function useRemoveRecurring(id: string) {
+  const done = useInvalidateCircle(id);
+  return useMutation({
+    mutationFn: async (recurring_id: string) =>
+      unwrap(await api.DELETE("/api/v1/circles/{circle_id}/recurring/{recurring_id}/", { params: { path: { circle_id: id, recurring_id } } })),
+    onSuccess: done,
+  });
+}
 
 export const useBalances = (id: string) =>
   useQuery({

@@ -17,7 +17,7 @@ from apps.core.exceptions import NotFound
 from apps.core.money import Money
 
 from .cache import revisioned
-from .models import Expense, ExpensePayer, ExpenseShare, Settlement
+from .models import Expense, ExpensePayer, ExpenseShare, RecurringExpense, Settlement
 from .settlement import Transfer, plan
 
 
@@ -152,3 +152,7 @@ def spending_summary(circle: Circle) -> dict[str, Any]:
             )
         ),
     }
+
+
+def recurring_of(circle: Circle) -> QuerySet[RecurringExpense]:
+    return RecurringExpense.objects.filter(circle=circle)

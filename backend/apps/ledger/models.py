@@ -122,3 +122,61 @@ class Settlement(UUIDModel, TimeStampedModel):
 
     def __str__(self) -> str:
         return f"{self.sender_id} -> {self.receiver_id}: {self.amount}"
+
+
+class RecurringExpense(UUIDModel, TimeStampedModel):
+    """A bill that repeats (rent, internet, a weekly grocery run). A daily Celery task turns each
+    due date into an ordinary expense, exactly once (see `RecurringRun`)."""
+
+    class Unit(models.TextChoices):
+        DAY = "day", "Day"
+        WEEK = "week", "Week"
+        MONTH = "month", "Month"
+
+    class Calendar(models.TextChoices):
+        JALALI = "jalali", "Jalali"
+        GREGORIAN = "gregorian", "Gregorian"
+
+    circle = models.ForeignKey(Circle, on_delete=models.CASCADE, related_name="recurring")
+    description = models.CharField(max_length=120)
+    amount = models.BigIntegerField(help_text="Rials")
+    category = models.CharField(max_length=12, choices=Category.choices, default=Category.BILLS)
+    paid_by = models.ForeignKey(Membership, on_delete=models.CASCADE, related_name="+")
+    split_kind = models.CharField(max_length=16, default="equal")
+    split_input = models.JSONField(default=dict)
+    unit = models.CharField(max_length=5, choices=Unit.choices, default=Unit.MONTH)
+    every = models.PositiveSmallIntegerField(default=1)
+    calendar = models.CharField(max_length=9, choices=Calendar.choices, default=Calendar.JALALI)
+    anchor_day = models.PositiveSmallIntegerField(
+        default=1, help_text="Day of month for monthly schedules"
+    )
+    next_due = models.DateField()
+    active = models.BooleanField(default=True)
+    paused_reason = models.CharField(max_length=60, blank=True)
+    created_by = models.ForeignKey(Membership, on_delete=models.PROTECT, related_name="+")
+
+    class Meta:
+        ordering: ClassVar = ["next_due", "description"]
+        indexes: ClassVar = [models.Index(fields=["active", "next_due"])]
+        constraints: ClassVar = [
+            models.CheckConstraint(condition=Q(amount__gt=0), name="recurring_amount_ok"),
+            models.CheckConstraint(condition=Q(every__gte=1), name="recurring_every_ok"),
+        ]
+
+    @property
+    def tag(self) -> str:
+        return f"recurring:{self.pk}"
+
+
+class RecurringRun(UUIDModel):
+    """One generated occurrence. The unique key is the arbiter: two workers (or a retried task)
+    can never create the same due date twice."""
+
+    recurring = models.ForeignKey(RecurringExpense, on_delete=models.CASCADE, related_name="runs")
+    due_on = models.DateField()
+    expense = models.OneToOneField(Expense, on_delete=models.PROTECT, related_name="+")
+
+    class Meta:
+        constraints: ClassVar = [
+            models.UniqueConstraint(fields=["recurring", "due_on"], name="one_run_per_due_date")
+        ]

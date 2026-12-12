@@ -1,9 +1,11 @@
+from datetime import date
 from typing import Any
 
 from rest_framework import serializers
 
 from apps.core.money import MAX_RIALS, Money
-from apps.ledger.models import Category, Expense, Settlement
+from apps.ledger import schedule
+from apps.ledger.models import Category, Expense, RecurringExpense, Settlement
 from apps.ledger.splits import split_kinds
 
 
@@ -117,3 +119,48 @@ class TransferSerializer(serializers.Serializer[None]):
     sender = serializers.UUIDField()
     receiver = serializers.UUIDField()
     amount = serializers.IntegerField()
+
+
+class RecurringSerializer(serializers.ModelSerializer[RecurringExpense]):
+    paid_by = serializers.UUIDField(source="paid_by_id")
+    created_by = serializers.UUIDField(source="created_by_id")
+    upcoming = serializers.SerializerMethodField()
+
+    class Meta:
+        model = RecurringExpense
+        fields = (
+            "id", "description", "amount", "category", "paid_by", "split_kind", "split_input",
+            "unit", "every", "calendar", "anchor_day", "next_due", "active", "paused_reason",
+            "created_by", "upcoming",
+        )  # fmt: skip
+
+    def get_upcoming(self, obj: RecurringExpense) -> list[date]:
+        """The next few dates, so the user sees what their rhythm actually means."""
+        return schedule.upcoming(
+            obj.next_due, 4, unit=obj.unit, every=obj.every,
+            calendar=obj.calendar, anchor=obj.anchor_day,
+        )  # fmt: skip
+
+
+class RecurringInSerializer(serializers.Serializer[None]):
+    description = serializers.CharField(max_length=120)
+    amount = serializers.IntegerField(min_value=1, max_value=MAX_RIALS, help_text="Rials")
+    first_due = serializers.DateField()
+    unit = serializers.ChoiceField(RecurringExpense.Unit.choices)
+    every = serializers.IntegerField(min_value=1, max_value=365, default=1)
+    calendar = serializers.ChoiceField(RecurringExpense.Calendar.choices, default="jalali")
+    category = serializers.ChoiceField(Category.choices, default=Category.BILLS)
+    paid_by = serializers.UUIDField(required=False)
+    split_kind = serializers.ChoiceField(split_kinds(), default="equal")
+    split = serializers.DictField(required=False)
+
+    def service_kwargs(self) -> dict[str, Any]:
+        d = dict(self.validated_data)
+        d["amount"] = Money(d["amount"])
+        if "split" in d:
+            d["split_input"] = d.pop("split")
+        return d
+
+
+class RecurringPatchSerializer(serializers.Serializer[None]):
+    active = serializers.BooleanField()

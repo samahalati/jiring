@@ -853,6 +853,121 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/circles/{circle_id}/recurring/:
+    get:
+      operationId: v1_circles_recurring_list
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - ledger
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Recurring'
+          description: ''
+    post:
+      operationId: v1_circles_recurring_create
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - ledger
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecurringInRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RecurringInRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RecurringInRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recurring'
+          description: ''
+  /api/v1/circles/{circle_id}/recurring/{recurring_id}/:
+    patch:
+      operationId: v1_circles_recurring_partial_update
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: recurring_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - ledger
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedRecurringPatchRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedRecurringPatchRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedRecurringPatchRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recurring'
+          description: ''
+    delete:
+      operationId: v1_circles_recurring_destroy
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: recurring_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - ledger
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/circles/{circle_id}/settle-up/:
     get:
       operationId: v1_circles_settle_up_list
@@ -3017,6 +3132,11 @@ components:
           nullable: true
         done:
           type: boolean
+    PatchedRecurringPatchRequest:
+      type: object
+      properties:
+        active:
+          type: boolean
     PatchedReservationRequest:
       type: object
       properties:
@@ -3320,6 +3440,137 @@ components:
       required:
       - lines
       - title
+    Recurring:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        description:
+          type: string
+          maxLength: 120
+        amount:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+          description: Rials
+        category:
+          $ref: '#/components/schemas/CategoryEnum'
+        paid_by:
+          type: string
+          format: uuid
+        split_kind:
+          type: string
+          maxLength: 16
+        split_input: {}
+        unit:
+          $ref: '#/components/schemas/RecurringUnitEnum'
+        every:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        calendar:
+          $ref: '#/components/schemas/RecurringCalendarEnum'
+        anchor_day:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          description: Day of month for monthly schedules
+        next_due:
+          type: string
+          format: date
+        active:
+          type: boolean
+        paused_reason:
+          type: string
+          maxLength: 60
+        created_by:
+          type: string
+          format: uuid
+        upcoming:
+          type: array
+          items:
+            type: string
+            format: date
+          description: The next few dates, so the user sees what their rhythm actually
+            means.
+          readOnly: true
+      required:
+      - amount
+      - created_by
+      - description
+      - id
+      - next_due
+      - paid_by
+      - upcoming
+    RecurringCalendarEnum:
+      enum:
+      - jalali
+      - gregorian
+      type: string
+      description: |-
+        * `jalali` - Jalali
+        * `gregorian` - Gregorian
+    RecurringInRequest:
+      type: object
+      properties:
+        description:
+          type: string
+          minLength: 1
+          maxLength: 120
+        amount:
+          type: integer
+          maximum: 10000000000000
+          minimum: 1
+          format: int64
+          description: Rials
+        first_due:
+          type: string
+          format: date
+        unit:
+          $ref: '#/components/schemas/RecurringUnitEnum'
+        every:
+          type: integer
+          maximum: 365
+          minimum: 1
+          default: 1
+        calendar:
+          allOf:
+          - $ref: '#/components/schemas/RecurringCalendarEnum'
+          default: jalali
+        category:
+          allOf:
+          - $ref: '#/components/schemas/CategoryEnum'
+          default: bills
+        paid_by:
+          type: string
+          format: uuid
+        split_kind:
+          allOf:
+          - $ref: '#/components/schemas/SplitKindEnum'
+          default: equal
+        split:
+          type: object
+          additionalProperties: {}
+      required:
+      - amount
+      - description
+      - first_due
+      - unit
+    RecurringUnitEnum:
+      enum:
+      - day
+      - week
+      - month
+      type: string
+      description: |-
+        * `day` - Day
+        * `week` - Week
+        * `month` - Month
     Reservation:
       type: object
       properties:

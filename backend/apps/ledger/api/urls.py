@@ -8,6 +8,12 @@ urlpatterns = [
     path(C + "expenses/", v.ExpenseListView.as_view(), name="expense-list"),
     path(C + "expenses/export.csv", v.ExpenseExportView.as_view(), name="expense-export"),
     path(C + "expenses/<uuid:expense_id>/", v.ExpenseDetailView.as_view(), name="expense-detail"),
+    path(C + "recurring/", v.RecurringListView.as_view(), name="recurring-list"),
+    path(
+        C + "recurring/<uuid:recurring_id>/",
+        v.RecurringDetailView.as_view(),
+        name="recurring-detail",
+    ),
     path(C + "balances/", v.BalanceView.as_view(), name="balances"),
     path(C + "settle-up/", v.SettleUpPlanView.as_view(), name="settle-up"),
     path(C + "summary/", v.SummaryView.as_view(), name="summary"),

@@ -8,10 +8,12 @@ import { CATEGORIES, categoryOf, Icon } from "@/components/ui/Icon";
 import { type Member, useExpenses, useVoidExpense } from "@/lib/api/hooks";
 import { jalali } from "@/lib/jalali";
 import { formatToman } from "@/lib/money";
+import { RecurringView } from "./RecurringView";
 
 export function ExpensesPanel({ circleId, members, tag }: { circleId: string; members: Member[]; tag?: string }) {
   const [category, setCategory] = useState<string>();
   const [q, setQ] = useState("");
+  const [view, setView] = useState<"list" | "recurring">("list");
   const { data, isLoading, error, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useExpenses(circleId, { category, q: q || undefined, tag });
   const voidExpense = useVoidExpense(circleId);
   const [open, setOpen] = useState<string | null>(null);
@@ -19,6 +21,14 @@ export function ExpensesPanel({ circleId, members, tag }: { circleId: string; me
 
   return (
     <section className="grid gap-4">
+      {!tag && (
+        <div role="tablist" aria-label="نمای هزینه‌ها" className="grid grid-cols-2 gap-1 rounded-full bg-white/50 p-1">
+          {([["list", "هزینه‌ها"], ["recurring", "تکرارشونده"]] as const).map(([id, label]) => (
+            <button key={id} role="tab" aria-selected={view === id} onClick={() => setView(id)} className="h-9 rounded-full text-sm font-semibold transition aria-selected:bg-ink aria-selected:text-white">{label}</button>
+          ))}
+        </div>
+      )}
+      {view === "recurring" && !tag ? <RecurringView circleId={circleId} members={members} /> : (<>
       <div className="flex flex-wrap items-center gap-2">
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجو در هزینه‌ها" aria-label="جستجو" className="glass h-11 min-w-0 flex-1 rounded-full px-5 outline-none focus:ring-4 focus:ring-coral/25" />
         <a href={`/api/v1/circles/${circleId}/expenses/export.csv`} className="glass grid h-11 place-items-center rounded-full px-4 text-sm font-semibold" aria-label="دریافت فایل CSV"><Icon name="download" size={18} /></a>
@@ -72,6 +82,7 @@ export function ExpensesPanel({ circleId, members, tag }: { circleId: string; me
           {isFetchingNextPage ? <Dots /> : "نمایش بیشتر"}
         </button>
       )}
+      </>)}
     </section>
   );
 }

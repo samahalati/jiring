@@ -42,3 +42,12 @@ class SettlementConfirmed(DomainEvent):
     sender_id: str
     receiver_id: str
     amount: int
+
+
+@dataclass(frozen=True)
+class RecurringPaused(DomainEvent):
+    type = "ledger.recurring_paused"
+    circle_id: str
+    recurring_id: str
+    description: str
+    owner_id: str
