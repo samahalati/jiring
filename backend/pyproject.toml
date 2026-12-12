@@ -47,7 +47,7 @@ exclude = ["\\.venv/", "migrations/"]
 django_settings_module = "config.settings.test"
 
 [[tool.mypy.overrides]]
-module = ["factory.*", "fakeredis.*", "freezegun.*", "celery.*", "environ.*"]
+module = ["factory.*", "fakeredis.*", "freezegun.*", "celery.*", "environ.*", "jdatetime.*"]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
@@ -72,16 +72,16 @@ root_packages = ["apps", "config"]
 name = "Shared kernel depends on no feature app"
 type = "forbidden"
 source_modules = ["apps.core"]
-forbidden_modules = ["apps.accounts", "apps.circles", "apps.ledger", "apps.notifications", "apps.payments"]
+forbidden_modules = ["apps.accounts", "apps.circles", "apps.ledger", "apps.notifications", "apps.payments", "apps.safar"]
 
 [[tool.importlinter.contracts]]
 name = "Feature apps form a one-way layering"
 type = "layers"
-layers = ["apps.payments | apps.notifications", "apps.ledger", "apps.circles", "apps.accounts", "apps.core"]
+layers = ["apps.payments | apps.notifications | apps.safar", "apps.ledger", "apps.circles", "apps.accounts", "apps.core"]
 
 [[tool.importlinter.contracts]]
 name = "Inside an app: api -> services -> selectors -> models"
 type = "layers"
-containers = ["apps.accounts", "apps.circles", "apps.ledger", "apps.payments", "apps.notifications"]
+containers = ["apps.accounts", "apps.circles", "apps.ledger", "apps.payments", "apps.notifications", "apps.safar"]
 layers = ["api", "services", "(selectors)", "models"]
 exhaustive = false

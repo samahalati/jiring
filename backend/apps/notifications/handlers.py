@@ -59,3 +59,23 @@ def member_joined(p: dict[str, Any]) -> None:
         [str(o.pk) for o in owners], event_id=p["event_id"], kind="member_joined",
         title="عضو جدید به حلقه پیوست", data={"circle_id": p["circle_id"]},
     )  # fmt: skip
+
+
+# Safar events are matched by their type string: notifications sits beside safar in the layering,
+# so it must not import it (the event bus is the only coupling).
+@subscribe("safar.trip_created")
+def trip_created(p: dict[str, Any]) -> None:
+    notify_members(
+        p["participant_ids"], event_id=p["event_id"], kind="trip_created", exclude=p["actor_id"],
+        title=f"سفر جدید: {p['title']}",
+        data={"circle_id": p["circle_id"], "trip_id": p["trip_id"]},
+    )  # fmt: skip
+
+
+@subscribe("safar.poll_created")
+def poll_created(p: dict[str, Any]) -> None:
+    notify_members(
+        p["participant_ids"], event_id=p["event_id"], kind="poll_created", exclude=p["actor_id"],
+        title="نظرسنجی جدید برای سفر", body=p["question"],
+        data={"circle_id": p["circle_id"], "trip_id": p["trip_id"]},
+    )  # fmt: skip

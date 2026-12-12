@@ -32,6 +32,7 @@ INSTALLED_APPS = [
     "apps.ledger",
     "apps.notifications",
     "apps.payments",
+    "apps.safar",
 ]
 
 MIDDLEWARE = [
@@ -112,6 +113,14 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "0.1.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
+    "ENUM_NAME_OVERRIDES": {
+        "TripKindEnum": "apps.safar.models.Trip.Kind",
+        "TripStatusEnum": "apps.safar.models.Trip.Status",
+        "ItineraryKindEnum": "apps.safar.models.ItineraryItem.Kind",
+        "ReservationKindEnum": "apps.safar.models.Reservation.Kind",
+        "SettlementStatusEnum": "apps.ledger.models.Settlement.Status",
+        "PaymentStatusEnum": "apps.payments.models.Payment.Status",
+    },
 }
 CORS_ALLOWED_ORIGINS = env.list("CORS_ALLOWED_ORIGINS", default=["http://localhost:3000"])
 

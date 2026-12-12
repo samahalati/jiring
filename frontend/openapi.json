@@ -681,6 +681,742 @@ paths:
               schema:
                 $ref: '#/components/schemas/Summary'
           description: ''
+  /api/v1/circles/{circle_id}/trips/:
+    get:
+      operationId: v1_circles_trips_list
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - safar
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Trip'
+          description: ''
+    post:
+      operationId: v1_circles_trips_create
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - safar
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TripCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TripCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TripCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Trip'
+          description: ''
+  /api/v1/circles/{circle_id}/trips/{trip_id}/:
+    get:
+      operationId: v1_circles_trips_retrieve
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: trip_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - safar
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TripDetail'
+          description: ''
+    patch:
+      operationId: v1_circles_trips_partial_update
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: trip_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - safar
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTripRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTripRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTripRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TripDetail'
+          description: ''
+    delete:
+      operationId: v1_circles_trips_destroy
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: trip_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - safar
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/circles/{circle_id}/trips/{trip_id}/itinerary/:
+    get:
+      operationId: list_itinerary
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: trip_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - safar
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ItineraryItem'
+          description: ''
+    post:
+      operationId: create_itineraryitem
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: trip_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - safar
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ItineraryItemRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ItineraryItemRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ItineraryItemRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItineraryItem'
+          description: ''
+  /api/v1/circles/{circle_id}/trips/{trip_id}/itinerary/{id}/:
+    patch:
+      operationId: update_itineraryitem
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: trip_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - safar
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedItineraryItemRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedItineraryItemRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedItineraryItemRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItineraryItem'
+          description: ''
+    delete:
+      operationId: delete_itineraryitem
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: trip_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - safar
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/circles/{circle_id}/trips/{trip_id}/packing/:
+    get:
+      operationId: list_packing
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: trip_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - safar
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PackingItem'
+          description: ''
+    post:
+      operationId: create_packingitem
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: trip_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - safar
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PackingItemRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PackingItemRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PackingItemRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PackingItem'
+          description: ''
+  /api/v1/circles/{circle_id}/trips/{trip_id}/packing/{id}/:
+    patch:
+      operationId: update_packingitem
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: trip_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - safar
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPackingItemRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPackingItemRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPackingItemRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PackingItem'
+          description: ''
+    delete:
+      operationId: delete_packingitem
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: trip_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - safar
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/circles/{circle_id}/trips/{trip_id}/polls/:
+    get:
+      operationId: v1_circles_trips_polls_list
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: trip_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - safar
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Poll'
+          description: ''
+    post:
+      operationId: v1_circles_trips_polls_create
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: trip_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - safar
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PollCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PollCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PollCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Poll'
+          description: ''
+  /api/v1/circles/{circle_id}/trips/{trip_id}/polls/{id}/close/:
+    post:
+      operationId: v1_circles_trips_polls_close_create
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: trip_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - safar
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Poll'
+          description: ''
+  /api/v1/circles/{circle_id}/trips/{trip_id}/polls/{id}/vote/:
+    post:
+      operationId: v1_circles_trips_polls_vote_create
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: trip_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - safar
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VoteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VoteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VoteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Poll'
+          description: ''
+  /api/v1/circles/{circle_id}/trips/{trip_id}/reservations/:
+    get:
+      operationId: list_reservations
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: trip_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - safar
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Reservation'
+          description: ''
+    post:
+      operationId: create_reservation
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: trip_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - safar
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReservationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReservationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReservationRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reservation'
+          description: ''
+  /api/v1/circles/{circle_id}/trips/{trip_id}/reservations/{id}/:
+    patch:
+      operationId: update_reservation
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: trip_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - safar
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedReservationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedReservationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedReservationRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reservation'
+          description: ''
+    delete:
+      operationId: delete_reservation
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: trip_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - safar
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/circles/{circle_id}/trips/{trip_id}/reservations/{id}/share-cost/:
+    post:
+      operationId: v1_circles_trips_reservations_share_cost_create
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: trip_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - safar
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reservation'
+          description: ''
   /api/v1/invites/{token}/join/:
     post:
       operationId: v1_invites_join_create
@@ -816,6 +1552,47 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Count'
+          description: ''
+  /api/v1/safar/nowruz/:
+    get:
+      operationId: v1_safar_nowruz_retrieve
+      parameters:
+      - in: query
+        name: year
+        schema:
+          type: integer
+        description: Jalali year
+      tags:
+      - safar
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Nowruz'
+          description: ''
+  /api/v1/safar/packing-suggestions/:
+    get:
+      operationId: v1_safar_packing_suggestions_list
+      parameters:
+      - in: query
+        name: kind
+        schema:
+          type: string
+      tags:
+      - safar
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PackingSuggestion'
           description: ''
 components:
   schemas:
@@ -1029,6 +1806,102 @@ components:
           format: date-time
       required:
       - expires_at
+    ItineraryItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        day:
+          type: string
+          format: date
+        time:
+          type: string
+          format: time
+          nullable: true
+        kind:
+          $ref: '#/components/schemas/ItineraryKindEnum'
+        title:
+          type: string
+          maxLength: 100
+        place:
+          type: string
+          maxLength: 120
+        lat:
+          type: number
+          format: double
+          nullable: true
+        lng:
+          type: number
+          format: double
+          nullable: true
+        est_cost:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+          description: Rials, whole group
+        note:
+          type: string
+          maxLength: 300
+      required:
+      - day
+      - id
+      - title
+    ItineraryItemRequest:
+      type: object
+      properties:
+        day:
+          type: string
+          format: date
+        time:
+          type: string
+          format: time
+          nullable: true
+        kind:
+          $ref: '#/components/schemas/ItineraryKindEnum'
+        title:
+          type: string
+          minLength: 1
+          maxLength: 100
+        place:
+          type: string
+          maxLength: 120
+        lat:
+          type: number
+          format: double
+          nullable: true
+        lng:
+          type: number
+          format: double
+          nullable: true
+        est_cost:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+          description: Rials, whole group
+        note:
+          type: string
+          maxLength: 300
+      required:
+      - day
+      - title
+    ItineraryKindEnum:
+      enum:
+      - sight
+      - food
+      - stay
+      - move
+      - fun
+      type: string
+      description: |-
+        * `sight` - Sight
+        * `food` - Food
+        * `stay` - Stay
+        * `move` - Transport
+        * `fun` - Activity
     JoinRequest:
       type: object
       properties:
@@ -1137,6 +2010,52 @@ components:
       - id
       - kind
       - title
+    Nowruz:
+      type: object
+      properties:
+        year:
+          type: integer
+        new_year:
+          type: string
+          format: date
+        weekday:
+          type: string
+        holidays:
+          type: array
+          items:
+            type: string
+            format: date
+        windows:
+          type: array
+          items:
+            $ref: '#/components/schemas/NowruzWindow'
+      required:
+      - holidays
+      - new_year
+      - weekday
+      - windows
+      - year
+    NowruzWindow:
+      type: object
+      properties:
+        key:
+          type: string
+        title:
+          type: string
+        start:
+          type: string
+          format: date
+        end:
+          type: string
+          format: date
+        days:
+          type: integer
+      required:
+      - days
+      - end
+      - key
+      - start
+      - title
     OtpRequestRequest:
       type: object
       properties:
@@ -1160,6 +2079,60 @@ components:
       required:
       - code
       - phone
+    PackingItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          maxLength: 80
+        qty:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        assignee:
+          type: string
+          format: uuid
+          nullable: true
+        done:
+          type: boolean
+      required:
+      - id
+      - title
+    PackingItemRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 80
+        qty:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        assignee:
+          type: string
+          format: uuid
+          nullable: true
+        done:
+          type: boolean
+      required:
+      - title
+    PackingSuggestion:
+      type: object
+      properties:
+        title:
+          type: string
+        qty:
+          type: integer
+      required:
+      - qty
+      - title
     PaginatedNotificationList:
       type: object
       properties:
@@ -1236,11 +2209,122 @@ components:
         split:
           type: object
           additionalProperties: {}
+    PatchedItineraryItemRequest:
+      type: object
+      properties:
+        day:
+          type: string
+          format: date
+        time:
+          type: string
+          format: time
+          nullable: true
+        kind:
+          $ref: '#/components/schemas/ItineraryKindEnum'
+        title:
+          type: string
+          minLength: 1
+          maxLength: 100
+        place:
+          type: string
+          maxLength: 120
+        lat:
+          type: number
+          format: double
+          nullable: true
+        lng:
+          type: number
+          format: double
+          nullable: true
+        est_cost:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+          description: Rials, whole group
+        note:
+          type: string
+          maxLength: 300
+    PatchedPackingItemRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 80
+        qty:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        assignee:
+          type: string
+          format: uuid
+          nullable: true
+        done:
+          type: boolean
+    PatchedReservationRequest:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/ReservationKindEnum'
+        title:
+          type: string
+          minLength: 1
+          maxLength: 100
+        code:
+          type: string
+          description: Booking / ticket number
+          maxLength: 40
+        amount:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+          description: Rials, whole group
+        date:
+          type: string
+          format: date
+          nullable: true
+        url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
     PatchedRoleRequest:
       type: object
       properties:
         role:
           $ref: '#/components/schemas/RoleEnum'
+    PatchedTripRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 80
+        destination:
+          type: string
+          maxLength: 80
+        kind:
+          $ref: '#/components/schemas/TripKindEnum'
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        budget:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+          nullable: true
+          description: Rials
+        status:
+          $ref: '#/components/schemas/TripStatusEnum'
     PatchedUserRequest:
       type: object
       properties:
@@ -1267,6 +2351,173 @@ components:
           format: uri
       required:
       - payment_url
+    Poll:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        question:
+          type: string
+          maxLength: 140
+        multiple:
+          type: boolean
+        closed:
+          type: boolean
+          readOnly: true
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/PollOption'
+          readOnly: true
+        my_votes:
+          type: array
+          items:
+            type: string
+            format: uuid
+          readOnly: true
+        created_by:
+          type: string
+          format: uuid
+      required:
+      - closed
+      - created_by
+      - id
+      - my_votes
+      - options
+      - question
+    PollCreateRequest:
+      type: object
+      properties:
+        question:
+          type: string
+          minLength: 1
+          maxLength: 140
+        options:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 80
+          maxItems: 10
+          minItems: 2
+        multiple:
+          type: boolean
+          default: false
+      required:
+      - options
+      - question
+    PollOption:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        label:
+          type: string
+        votes:
+          type: integer
+        voters:
+          type: array
+          items:
+            type: string
+            format: uuid
+      required:
+      - id
+      - label
+      - voters
+      - votes
+    Reservation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/ReservationKindEnum'
+        title:
+          type: string
+          maxLength: 100
+        code:
+          type: string
+          description: Booking / ticket number
+          maxLength: 40
+        amount:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+          description: Rials, whole group
+        date:
+          type: string
+          format: date
+          nullable: true
+        url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        expense:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+      required:
+      - expense
+      - id
+      - title
+    ReservationKindEnum:
+      enum:
+      - hotel
+      - flight
+      - train
+      - bus
+      - car
+      - other
+      type: string
+      description: |-
+        * `hotel` - Hotel / villa
+        * `flight` - Flight
+        * `train` - Train
+        * `bus` - Bus
+        * `car` - Car rental
+        * `other` - Other
+    ReservationRequest:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/ReservationKindEnum'
+        title:
+          type: string
+          minLength: 1
+          maxLength: 100
+        code:
+          type: string
+          description: Booking / ticket number
+          maxLength: 40
+        amount:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+          description: Rials, whole group
+        date:
+          type: string
+          format: date
+          nullable: true
+        url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+      required:
+      - title
     RoleEnum:
       enum:
       - owner
@@ -1302,7 +2553,7 @@ components:
           $ref: '#/components/schemas/MethodEnum'
         status:
           allOf:
-          - $ref: '#/components/schemas/StatusEnum'
+          - $ref: '#/components/schemas/SettlementStatusEnum'
           readOnly: true
         confirmed_at:
           type: string
@@ -1341,6 +2592,16 @@ components:
       - amount
       - receiver
       - sender
+    SettlementStatusEnum:
+      enum:
+      - pending
+      - confirmed
+      - rejected
+      type: string
+      description: |-
+        * `pending` - Pending
+        * `confirmed` - Confirmed
+        * `rejected` - Rejected
     SplitKindEnum:
       enum:
       - equal
@@ -1364,16 +2625,6 @@ components:
             type: string
       required:
       - kinds
-    StatusEnum:
-      enum:
-      - pending
-      - confirmed
-      - rejected
-      type: string
-      description: |-
-        * `pending` - Pending
-        * `confirmed` - Confirmed
-        * `rejected` - Rejected
     Summary:
       type: object
       properties:
@@ -1446,6 +2697,192 @@ components:
       - amount
       - receiver
       - sender
+    Trip:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          maxLength: 80
+        destination:
+          type: string
+          maxLength: 80
+        kind:
+          $ref: '#/components/schemas/TripKindEnum'
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        budget:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+          nullable: true
+          description: Rials
+        status:
+          $ref: '#/components/schemas/TripStatusEnum'
+        created_by:
+          type: string
+          format: uuid
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - created_by
+      - end_date
+      - id
+      - start_date
+      - title
+    TripCreateRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 80
+        destination:
+          type: string
+          maxLength: 80
+        kind:
+          $ref: '#/components/schemas/TripKindEnum'
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        budget:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+          nullable: true
+          description: Rials
+        status:
+          $ref: '#/components/schemas/TripStatusEnum'
+        with_packing:
+          type: boolean
+          writeOnly: true
+          default: true
+      required:
+      - end_date
+      - start_date
+      - title
+    TripDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          maxLength: 80
+        destination:
+          type: string
+          maxLength: 80
+        kind:
+          $ref: '#/components/schemas/TripKindEnum'
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        budget:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+          nullable: true
+          description: Rials
+        status:
+          $ref: '#/components/schemas/TripStatusEnum'
+        created_by:
+          type: string
+          format: uuid
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        summary:
+          allOf:
+          - $ref: '#/components/schemas/TripSummary'
+          readOnly: true
+      required:
+      - created_at
+      - created_by
+      - end_date
+      - id
+      - start_date
+      - summary
+      - title
+    TripKindEnum:
+      enum:
+      - shomal
+      - kavir
+      - kuh
+      - shahr
+      - other
+      type: string
+      description: |-
+        * `shomal` - North (sea & forest)
+        * `kavir` - Desert
+        * `kuh` - Mountain
+        * `shahr` - City
+        * `other` - Other
+    TripStatusEnum:
+      enum:
+      - planning
+      - booked
+      - done
+      - cancelled
+      type: string
+      description: |-
+        * `planning` - Planning
+        * `booked` - Booked
+        * `done` - Done
+        * `cancelled` - Cancelled
+    TripSummary:
+      type: object
+      properties:
+        budget:
+          type: integer
+          nullable: true
+        planned:
+          type: integer
+        actual:
+          type: integer
+        remaining:
+          type: integer
+          nullable: true
+        over_budget:
+          type: boolean
+        planned_days:
+          type: integer
+        packing_total:
+          type: integer
+        packing_done:
+          type: integer
+      required:
+      - actual
+      - budget
+      - over_budget
+      - packing_done
+      - packing_total
+      - planned
+      - planned_days
+      - remaining
     Updated:
       type: object
       properties:
@@ -1470,6 +2907,17 @@ components:
       required:
       - id
       - phone
+    VoteRequest:
+      type: object
+      properties:
+        option_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 10
+      required:
+      - option_ids
   securitySchemes:
     jwtAuth:
       type: http

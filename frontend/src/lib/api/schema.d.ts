@@ -318,6 +318,198 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/circles/{circle_id}/trips/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1_circles_trips_list"];
+        put?: never;
+        post: operations["v1_circles_trips_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/circles/{circle_id}/trips/{trip_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1_circles_trips_retrieve"];
+        put?: never;
+        post?: never;
+        delete: operations["v1_circles_trips_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["v1_circles_trips_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/circles/{circle_id}/trips/{trip_id}/itinerary/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_itinerary"];
+        put?: never;
+        post: operations["create_itineraryitem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/circles/{circle_id}/trips/{trip_id}/itinerary/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["delete_itineraryitem"];
+        options?: never;
+        head?: never;
+        patch: operations["update_itineraryitem"];
+        trace?: never;
+    };
+    "/api/v1/circles/{circle_id}/trips/{trip_id}/packing/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_packing"];
+        put?: never;
+        post: operations["create_packingitem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/circles/{circle_id}/trips/{trip_id}/packing/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["delete_packingitem"];
+        options?: never;
+        head?: never;
+        patch: operations["update_packingitem"];
+        trace?: never;
+    };
+    "/api/v1/circles/{circle_id}/trips/{trip_id}/polls/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1_circles_trips_polls_list"];
+        put?: never;
+        post: operations["v1_circles_trips_polls_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/circles/{circle_id}/trips/{trip_id}/polls/{id}/close/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1_circles_trips_polls_close_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/circles/{circle_id}/trips/{trip_id}/polls/{id}/vote/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1_circles_trips_polls_vote_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/circles/{circle_id}/trips/{trip_id}/reservations/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_reservations"];
+        put?: never;
+        post: operations["create_reservation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/circles/{circle_id}/trips/{trip_id}/reservations/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["delete_reservation"];
+        options?: never;
+        head?: never;
+        patch: operations["update_reservation"];
+        trace?: never;
+    };
+    "/api/v1/circles/{circle_id}/trips/{trip_id}/reservations/{id}/share-cost/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1_circles_trips_reservations_share_cost_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/invites/{token}/join/": {
         parameters: {
             query?: never;
@@ -406,6 +598,38 @@ export interface paths {
             cookie?: never;
         };
         get: operations["v1_notifications_unread_count_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/safar/nowruz/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1_safar_nowruz_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/safar/packing-suggestions/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1_safar_packing_suggestions_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -506,6 +730,55 @@ export interface components {
             /** Format: date-time */
             expires_at: string;
         };
+        ItineraryItem: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: date */
+            day: string;
+            /** Format: time */
+            time?: string | null;
+            kind?: components["schemas"]["ItineraryKindEnum"];
+            title: string;
+            place?: string;
+            /** Format: double */
+            lat?: number | null;
+            /** Format: double */
+            lng?: number | null;
+            /**
+             * Format: int64
+             * @description Rials, whole group
+             */
+            est_cost?: number;
+            note?: string;
+        };
+        ItineraryItemRequest: {
+            /** Format: date */
+            day: string;
+            /** Format: time */
+            time?: string | null;
+            kind?: components["schemas"]["ItineraryKindEnum"];
+            title: string;
+            place?: string;
+            /** Format: double */
+            lat?: number | null;
+            /** Format: double */
+            lng?: number | null;
+            /**
+             * Format: int64
+             * @description Rials, whole group
+             */
+            est_cost?: number;
+            note?: string;
+        };
+        /**
+         * @description * `sight` - Sight
+         *     * `food` - Food
+         *     * `stay` - Stay
+         *     * `move` - Transport
+         *     * `fun` - Activity
+         * @enum {string}
+         */
+        ItineraryKindEnum: "sight" | "food" | "stay" | "move" | "fun";
         JoinRequest: {
             /** Format: uuid */
             claim_membership_id?: string;
@@ -553,12 +826,51 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
+        Nowruz: {
+            year: number;
+            /** Format: date */
+            new_year: string;
+            weekday: string;
+            holidays: string[];
+            windows: components["schemas"]["NowruzWindow"][];
+        };
+        NowruzWindow: {
+            key: string;
+            title: string;
+            /** Format: date */
+            start: string;
+            /** Format: date */
+            end: string;
+            days: number;
+        };
         OtpRequestRequest: {
             phone: string;
         };
         OtpVerifyRequest: {
             phone: string;
             code: string;
+        };
+        PackingItem: {
+            /** Format: uuid */
+            readonly id: string;
+            title: string;
+            /** Format: int64 */
+            qty?: number;
+            /** Format: uuid */
+            assignee?: string | null;
+            done?: boolean;
+        };
+        PackingItemRequest: {
+            title: string;
+            /** Format: int64 */
+            qty?: number;
+            /** Format: uuid */
+            assignee?: string | null;
+            done?: boolean;
+        };
+        PackingSuggestion: {
+            title: string;
+            qty: number;
         };
         PaginatedNotificationList: {
             count: number;
@@ -592,8 +904,64 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        PatchedItineraryItemRequest: {
+            /** Format: date */
+            day?: string;
+            /** Format: time */
+            time?: string | null;
+            kind?: components["schemas"]["ItineraryKindEnum"];
+            title?: string;
+            place?: string;
+            /** Format: double */
+            lat?: number | null;
+            /** Format: double */
+            lng?: number | null;
+            /**
+             * Format: int64
+             * @description Rials, whole group
+             */
+            est_cost?: number;
+            note?: string;
+        };
+        PatchedPackingItemRequest: {
+            title?: string;
+            /** Format: int64 */
+            qty?: number;
+            /** Format: uuid */
+            assignee?: string | null;
+            done?: boolean;
+        };
+        PatchedReservationRequest: {
+            kind?: components["schemas"]["ReservationKindEnum"];
+            title?: string;
+            /** @description Booking / ticket number */
+            code?: string;
+            /**
+             * Format: int64
+             * @description Rials, whole group
+             */
+            amount?: number;
+            /** Format: date */
+            date?: string | null;
+            url?: string;
+        };
         PatchedRoleRequest: {
             role?: components["schemas"]["RoleEnum"];
+        };
+        PatchedTripRequest: {
+            title?: string;
+            destination?: string;
+            kind?: components["schemas"]["TripKindEnum"];
+            /** Format: date */
+            start_date?: string;
+            /** Format: date */
+            end_date?: string;
+            /**
+             * Format: int64
+             * @description Rials
+             */
+            budget?: number | null;
+            status?: components["schemas"]["TripStatusEnum"];
         };
         PatchedUserRequest: {
             display_name?: string;
@@ -606,6 +974,72 @@ export interface components {
         PaymentUrl: {
             /** Format: uri */
             payment_url: string;
+        };
+        Poll: {
+            /** Format: uuid */
+            readonly id: string;
+            question: string;
+            multiple?: boolean;
+            readonly closed: boolean;
+            readonly options: components["schemas"]["PollOption"][];
+            readonly my_votes: string[];
+            /** Format: uuid */
+            created_by: string;
+        };
+        PollCreateRequest: {
+            question: string;
+            options: string[];
+            /** @default false */
+            multiple: boolean;
+        };
+        PollOption: {
+            /** Format: uuid */
+            id: string;
+            label: string;
+            votes: number;
+            voters: string[];
+        };
+        Reservation: {
+            /** Format: uuid */
+            readonly id: string;
+            kind?: components["schemas"]["ReservationKindEnum"];
+            title: string;
+            /** @description Booking / ticket number */
+            code?: string;
+            /**
+             * Format: int64
+             * @description Rials, whole group
+             */
+            amount?: number;
+            /** Format: date */
+            date?: string | null;
+            url?: string;
+            /** Format: uuid */
+            readonly expense: string | null;
+        };
+        /**
+         * @description * `hotel` - Hotel / villa
+         *     * `flight` - Flight
+         *     * `train` - Train
+         *     * `bus` - Bus
+         *     * `car` - Car rental
+         *     * `other` - Other
+         * @enum {string}
+         */
+        ReservationKindEnum: "hotel" | "flight" | "train" | "bus" | "car" | "other";
+        ReservationRequest: {
+            kind?: components["schemas"]["ReservationKindEnum"];
+            title: string;
+            /** @description Booking / ticket number */
+            code?: string;
+            /**
+             * Format: int64
+             * @description Rials, whole group
+             */
+            amount?: number;
+            /** Format: date */
+            date?: string | null;
+            url?: string;
         };
         /**
          * @description * `owner` - Owner
@@ -628,7 +1062,7 @@ export interface components {
              */
             amount: number;
             method?: components["schemas"]["MethodEnum"];
-            readonly status: components["schemas"]["StatusEnum"];
+            readonly status: components["schemas"]["SettlementStatusEnum"];
             /** Format: date-time */
             readonly confirmed_at: string | null;
             /** Format: date-time */
@@ -644,6 +1078,13 @@ export interface components {
             method: components["schemas"]["MethodEnum"];
         };
         /**
+         * @description * `pending` - Pending
+         *     * `confirmed` - Confirmed
+         *     * `rejected` - Rejected
+         * @enum {string}
+         */
+        SettlementStatusEnum: "pending" | "confirmed" | "rejected";
+        /**
          * @description * `equal` - equal
          *     * `exact` - exact
          *     * `itemized` - itemized
@@ -655,13 +1096,6 @@ export interface components {
         SplitKinds: {
             kinds: string[];
         };
-        /**
-         * @description * `pending` - Pending
-         *     * `confirmed` - Confirmed
-         *     * `rejected` - Rejected
-         * @enum {string}
-         */
-        StatusEnum: "pending" | "confirmed" | "rejected";
         Summary: {
             total: number;
             count: number;
@@ -688,6 +1122,93 @@ export interface components {
             receiver: string;
             amount: number;
         };
+        Trip: {
+            /** Format: uuid */
+            readonly id: string;
+            title: string;
+            destination?: string;
+            kind?: components["schemas"]["TripKindEnum"];
+            /** Format: date */
+            start_date: string;
+            /** Format: date */
+            end_date: string;
+            /**
+             * Format: int64
+             * @description Rials
+             */
+            budget?: number | null;
+            status?: components["schemas"]["TripStatusEnum"];
+            /** Format: uuid */
+            readonly created_by: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        TripCreateRequest: {
+            title: string;
+            destination?: string;
+            kind?: components["schemas"]["TripKindEnum"];
+            /** Format: date */
+            start_date: string;
+            /** Format: date */
+            end_date: string;
+            /**
+             * Format: int64
+             * @description Rials
+             */
+            budget?: number | null;
+            status?: components["schemas"]["TripStatusEnum"];
+            /** @default true */
+            with_packing: boolean;
+        };
+        TripDetail: {
+            /** Format: uuid */
+            readonly id: string;
+            title: string;
+            destination?: string;
+            kind?: components["schemas"]["TripKindEnum"];
+            /** Format: date */
+            start_date: string;
+            /** Format: date */
+            end_date: string;
+            /**
+             * Format: int64
+             * @description Rials
+             */
+            budget?: number | null;
+            status?: components["schemas"]["TripStatusEnum"];
+            /** Format: uuid */
+            readonly created_by: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            readonly summary: components["schemas"]["TripSummary"];
+        };
+        /**
+         * @description * `shomal` - North (sea & forest)
+         *     * `kavir` - Desert
+         *     * `kuh` - Mountain
+         *     * `shahr` - City
+         *     * `other` - Other
+         * @enum {string}
+         */
+        TripKindEnum: "shomal" | "kavir" | "kuh" | "shahr" | "other";
+        /**
+         * @description * `planning` - Planning
+         *     * `booked` - Booked
+         *     * `done` - Done
+         *     * `cancelled` - Cancelled
+         * @enum {string}
+         */
+        TripStatusEnum: "planning" | "booked" | "done" | "cancelled";
+        TripSummary: {
+            budget: number | null;
+            planned: number;
+            actual: number;
+            remaining: number | null;
+            over_budget: boolean;
+            planned_days: number;
+            packing_total: number;
+            packing_done: number;
+        };
         Updated: {
             updated: number;
         };
@@ -697,6 +1218,9 @@ export interface components {
             /** @description E.164, e.g. +989121234567 */
             readonly phone: string;
             display_name?: string;
+        };
+        VoteRequest: {
+            option_ids: string[];
         };
     };
     responses: never;
@@ -1293,6 +1817,553 @@ export interface operations {
             };
         };
     };
+    v1_circles_trips_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Trip"][];
+                };
+            };
+        };
+    };
+    v1_circles_trips_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TripCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TripCreateRequest"];
+                "multipart/form-data": components["schemas"]["TripCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Trip"];
+                };
+            };
+        };
+    };
+    v1_circles_trips_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circle_id: string;
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripDetail"];
+                };
+            };
+        };
+    };
+    v1_circles_trips_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circle_id: string;
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_circles_trips_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circle_id: string;
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedTripRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedTripRequest"];
+                "multipart/form-data": components["schemas"]["PatchedTripRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripDetail"];
+                };
+            };
+        };
+    };
+    list_itinerary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circle_id: string;
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItineraryItem"][];
+                };
+            };
+        };
+    };
+    create_itineraryitem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circle_id: string;
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItineraryItemRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ItineraryItemRequest"];
+                "multipart/form-data": components["schemas"]["ItineraryItemRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItineraryItem"];
+                };
+            };
+        };
+    };
+    delete_itineraryitem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circle_id: string;
+                id: string;
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_itineraryitem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circle_id: string;
+                id: string;
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedItineraryItemRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedItineraryItemRequest"];
+                "multipart/form-data": components["schemas"]["PatchedItineraryItemRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItineraryItem"];
+                };
+            };
+        };
+    };
+    list_packing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circle_id: string;
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackingItem"][];
+                };
+            };
+        };
+    };
+    create_packingitem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circle_id: string;
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PackingItemRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PackingItemRequest"];
+                "multipart/form-data": components["schemas"]["PackingItemRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackingItem"];
+                };
+            };
+        };
+    };
+    delete_packingitem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circle_id: string;
+                id: string;
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_packingitem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circle_id: string;
+                id: string;
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedPackingItemRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedPackingItemRequest"];
+                "multipart/form-data": components["schemas"]["PatchedPackingItemRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackingItem"];
+                };
+            };
+        };
+    };
+    v1_circles_trips_polls_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circle_id: string;
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Poll"][];
+                };
+            };
+        };
+    };
+    v1_circles_trips_polls_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circle_id: string;
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PollCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PollCreateRequest"];
+                "multipart/form-data": components["schemas"]["PollCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Poll"];
+                };
+            };
+        };
+    };
+    v1_circles_trips_polls_close_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circle_id: string;
+                id: string;
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Poll"];
+                };
+            };
+        };
+    };
+    v1_circles_trips_polls_vote_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circle_id: string;
+                id: string;
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["VoteRequest"];
+                "multipart/form-data": components["schemas"]["VoteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Poll"];
+                };
+            };
+        };
+    };
+    list_reservations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circle_id: string;
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reservation"][];
+                };
+            };
+        };
+    };
+    create_reservation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circle_id: string;
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReservationRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReservationRequest"];
+                "multipart/form-data": components["schemas"]["ReservationRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reservation"];
+                };
+            };
+        };
+    };
+    delete_reservation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circle_id: string;
+                id: string;
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_reservation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circle_id: string;
+                id: string;
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedReservationRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedReservationRequest"];
+                "multipart/form-data": components["schemas"]["PatchedReservationRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reservation"];
+                };
+            };
+        };
+    };
+    v1_circles_trips_reservations_share_cost_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circle_id: string;
+                id: string;
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reservation"];
+                };
+            };
+        };
+    };
     v1_invites_join_create: {
         parameters: {
             query?: never;
@@ -1442,6 +2513,49 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Count"];
+                };
+            };
+        };
+    };
+    v1_safar_nowruz_retrieve: {
+        parameters: {
+            query?: {
+                /** @description Jalali year */
+                year?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Nowruz"];
+                };
+            };
+        };
+    };
+    v1_safar_packing_suggestions_list: {
+        parameters: {
+            query?: {
+                kind?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackingSuggestion"][];
                 };
             };
         };
