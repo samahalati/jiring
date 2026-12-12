@@ -21,7 +21,7 @@ export function NotificationBell() {
         {unread > 0 && <span className="animate-pop absolute -end-0.5 -top-0.5 grid min-w-5 place-items-center rounded-full bg-coral px-1 text-[11px] font-bold">{unread}</span>}
       </button>
       {open && (
-        <div className="glass animate-pop absolute end-0 top-14 z-40 w-80 max-w-[85vw] origin-top-right rounded-3xl p-2">
+        <div className="glass animate-pop absolute end-0 top-14 z-40 w-80 max-w-[85vw] origin-top-left rounded-3xl p-2">
           {items.length === 0 ? (
             <p className="p-6 text-center text-sm text-ink-soft">اعلانی نیست</p>
           ) : (

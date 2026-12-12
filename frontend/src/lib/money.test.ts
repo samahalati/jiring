@@ -9,7 +9,7 @@ describe("money", () => {
   });
   it("converts toman to rial exactly", () => expect(toRial(125_000)).toBe(1_250_000));
   it("formats rials as Persian toman", () => {
-    expect(formatToman(1_250_000)).toBe("\u2067۱۲۵٬۰۰۰ تومان\u2069");
-    expect(formatToman(-50)).toBe("\u2067−۵ تومان\u2069");
+    expect(formatToman(1_250_000)).toBe("\u2067\u2066۱۲۵٬۰۰۰\u2069 تومان\u2069");
+    expect(formatToman(-50)).toBe("\u2067\u2066−۵\u2069 تومان\u2069");
   });
 });

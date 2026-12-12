@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Dots } from "@/components/ui/Dots";
 import { Empty } from "@/components/ui/Empty";
+import { ErrorState } from "@/components/ui/ErrorState";
 import { Field } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
@@ -24,7 +25,7 @@ function NamePrompt() {
 }
 
 export default function Home() {
-  const { data, isLoading } = useCircles();
+  const { data, isLoading, error, refetch } = useCircles();
   const create = useCreateCircle();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
@@ -42,6 +43,8 @@ export default function Home() {
 
       {isLoading ? (
         <div className="grid place-items-center py-16"><Dots /></div>
+      ) : error ? (
+        <ErrorState message={error.message} onRetry={() => refetch()} />
       ) : data?.length ? (
         <ul className="grid gap-3 sm:grid-cols-2">
           {data.map((c, i) => (

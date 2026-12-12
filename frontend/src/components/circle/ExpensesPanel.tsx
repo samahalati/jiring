@@ -2,6 +2,8 @@
 import { useState } from "react";
 import { Dots } from "@/components/ui/Dots";
 import { Empty } from "@/components/ui/Empty";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { InlineConfirm } from "@/components/ui/InlineConfirm";
 import { CATEGORIES, categoryOf, Icon } from "@/components/ui/Icon";
 import { type Member, useExpenses, useVoidExpense } from "@/lib/api/hooks";
 import { jalali } from "@/lib/jalali";
@@ -10,7 +12,7 @@ import { formatToman } from "@/lib/money";
 export function ExpensesPanel({ circleId, members }: { circleId: string; members: Member[] }) {
   const [category, setCategory] = useState<string>();
   const [q, setQ] = useState("");
-  const { data, isLoading } = useExpenses(circleId, { category, q: q || undefined });
+  const { data, isLoading, error, refetch } = useExpenses(circleId, { category, q: q || undefined });
   const voidExpense = useVoidExpense(circleId);
   const [open, setOpen] = useState<string | null>(null);
   const name = (id: string) => members.find((m) => m.id === id)?.display_name ?? "؟";
@@ -32,6 +34,8 @@ export function ExpensesPanel({ circleId, members }: { circleId: string; members
 
       {isLoading ? (
         <div className="grid place-items-center py-12"><Dots /></div>
+      ) : error ? (
+        <ErrorState message={error.message} onRetry={() => refetch()} />
       ) : !data?.results.length ? (
         <Empty title="هزینه‌ای ثبت نشده" hint="با دکمه‌ی + اولین هزینه را اضافه کن." />
       ) : (
@@ -55,9 +59,7 @@ export function ExpensesPanel({ circleId, members }: { circleId: string; members
                       <p key={s.member} className="flex justify-between"><span>{name(s.member)}</span><span className="tabular-nums">{formatToman(s.amount)}</span></p>
                     ))}
                     {e.note && <p className="mt-1 text-xs text-ink-soft">{e.note}</p>}
-                    <button onClick={() => confirm("این هزینه باطل شود؟") && voidExpense.mutate(e.id)} className="mt-2 flex items-center gap-1.5 self-start text-xs font-semibold text-coral-deep">
-                      <Icon name="trash" size={14} /> باطل کردن
-                    </button>
+                    <InlineConfirm icon={<Icon name="trash" size={14} />} label="باطل کردن" confirmLabel="بله، باطل شود" onConfirm={() => voidExpense.mutate(e.id)} />
                   </div>
                 )}
               </li>
