@@ -13,6 +13,14 @@ export type Transfer = S["Transfer"];
 export type Notification = S["Notification"];
 export type Summary = S["Summary"];
 export type ExpenseIn = S["ExpenseInRequest"];
+export type Trip = S["Trip"];
+export type TripDetail = S["TripDetail"];
+export type TripIn = S["TripCreateRequest"];
+export type Itinerary = S["ItineraryItem"];
+export type Packing = S["PackingItem"];
+export type Reservation = S["Reservation"];
+export type Poll = S["Poll"];
+export type Nowruz = S["Nowruz"];
 
 export const keys = {
   circles: ["circles"] as const,
@@ -194,5 +202,107 @@ export function useMarkNotificationsRead() {
   return useMutation({
     mutationFn: async () => unwrap(await api.POST("/api/v1/notifications/read/", { body: {} })),
     onSuccess: () => qc.invalidateQueries({ queryKey: keys.notifications }),
+  });
+}
+
+// ---- Safar ---------------------------------------------------------------------------------
+const tp = (circle_id: string, trip_id: string) => ({ params: { path: { circle_id, trip_id } } });
+const itemPath = (circle_id: string, trip_id: string, id: string) => ({ params: { path: { circle_id, trip_id, id } } });
+
+export const useTrips = (id: string) =>
+  useQuery({ queryKey: keys.of(id, "trips"), queryFn: async () => unwrap(await api.GET("/api/v1/circles/{circle_id}/trips/", p(id))) });
+
+export const useTrip = (id: string, trip: string) =>
+  useQuery({ queryKey: keys.of(id, "trip", [trip]), queryFn: async () => unwrap(await api.GET("/api/v1/circles/{circle_id}/trips/{trip_id}/", tp(id, trip))) });
+
+export const useNowruz = (year?: number) =>
+  useQuery({
+    queryKey: ["nowruz", year],
+    staleTime: Infinity,
+    queryFn: async () => unwrap(await api.GET("/api/v1/safar/nowruz/", { params: { query: { year } } })),
+  });
+
+export function useCreateTrip(id: string) {
+  const done = useInvalidateCircle(id);
+  return useMutation({
+    mutationFn: async (body: TripIn) => unwrap(await api.POST("/api/v1/circles/{circle_id}/trips/", { ...p(id), body })),
+    onSuccess: done,
+  });
+}
+
+export function useUpdateTrip(id: string, trip: string) {
+  const done = useInvalidateCircle(id);
+  return useMutation({
+    mutationFn: async (body: Partial<S["Trip"]>) =>
+      unwrap(await api.PATCH("/api/v1/circles/{circle_id}/trips/{trip_id}/", { ...tp(id, trip), body })),
+    onSuccess: done,
+  });
+}
+
+export function useDeleteTrip(id: string, trip: string) {
+  const done = useInvalidateCircle(id);
+  return useMutation({
+    mutationFn: async () => unwrap(await api.DELETE("/api/v1/circles/{circle_id}/trips/{trip_id}/", tp(id, trip))),
+    onSuccess: done,
+  });
+}
+
+/** List + add/patch/remove for a trip's child resource; one place keeps the cache keys consistent. */
+function useChild<T>(id: string, trip: string, what: "itinerary" | "packing" | "reservations") {
+  const qc = useQueryClient();
+  const base = `/api/v1/circles/{circle_id}/trips/{trip_id}/${what}/` as const;
+  const done = () => qc.invalidateQueries({ queryKey: keys.circle(id) }); // summary + budget depend on every child
+  // openapi-fetch paths are literal types; the three children share one shape, hence the narrow casts.
+  const client = api as unknown as Record<"GET" | "POST" | "PATCH" | "DELETE", (path: string, init: unknown) => Promise<{ data?: unknown; error?: unknown; response: Response }>>;
+  const list = useQuery({ queryKey: keys.of(id, "trip", [trip, what]), queryFn: async () => unwrap(await client.GET(base, tp(id, trip))) as T[] });
+  const add = useMutation({ mutationFn: async (body: object) => unwrap(await client.POST(base, { ...tp(id, trip), body })), onSuccess: done });
+  const patch = useMutation({
+    mutationFn: async ({ item, body }: { item: string; body: object }) => unwrap(await client.PATCH(`${base}{id}/`, { ...itemPath(id, trip, item), body })),
+    onSuccess: done,
+  });
+  const remove = useMutation({ mutationFn: async (item: string) => unwrap(await client.DELETE(`${base}{id}/`, itemPath(id, trip, item))), onSuccess: done });
+  return { list, add, patch, remove };
+}
+export const useItinerary = (id: string, trip: string) => useChild<Itinerary>(id, trip, "itinerary");
+export const usePacking = (id: string, trip: string) => useChild<Packing>(id, trip, "packing");
+export const useReservations = (id: string, trip: string) => useChild<Reservation>(id, trip, "reservations");
+
+export function useShareReservation(id: string, trip: string) {
+  const done = useInvalidateCircle(id); // creates a ledger expense: balances, summary, expenses all change
+  return useMutation({
+    mutationFn: async (item: string) =>
+      unwrap(await api.POST("/api/v1/circles/{circle_id}/trips/{trip_id}/reservations/{id}/share-cost/", itemPath(id, trip, item))),
+    onSuccess: done,
+  });
+}
+
+export const usePolls = (id: string, trip: string) =>
+  useQuery({ queryKey: keys.of(id, "trip", [trip, "polls"]), queryFn: async () => unwrap(await api.GET("/api/v1/circles/{circle_id}/trips/{trip_id}/polls/", tp(id, trip))) });
+
+export function usePollActions(id: string, trip: string) {
+  const done = useInvalidateCircle(id);
+  const create = useMutation({
+    mutationFn: async (body: { question: string; options: string[]; multiple: boolean }) =>
+      unwrap(await api.POST("/api/v1/circles/{circle_id}/trips/{trip_id}/polls/", { ...tp(id, trip), body })),
+    onSuccess: done,
+  });
+  const vote = useMutation({
+    mutationFn: async ({ poll, option_ids }: { poll: string; option_ids: string[] }) =>
+      unwrap(await api.POST("/api/v1/circles/{circle_id}/trips/{trip_id}/polls/{id}/vote/", { ...itemPath(id, trip, poll), body: { option_ids } })),
+    onSuccess: done,
+  });
+  const close = useMutation({
+    mutationFn: async (poll: string) => unwrap(await api.POST("/api/v1/circles/{circle_id}/trips/{trip_id}/polls/{id}/close/", itemPath(id, trip, poll))),
+    onSuccess: done,
+  });
+  return { create, vote, close };
+}
+
+export function useChangeRole(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ member_id, role }: { member_id: string; role: NonNullable<Member["role"]> }) =>
+      unwrap(await api.PATCH("/api/v1/circles/{circle_id}/members/{member_id}/", { params: { path: { circle_id: id, member_id } }, body: { role } })),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.circle(id) }),
   });
 }

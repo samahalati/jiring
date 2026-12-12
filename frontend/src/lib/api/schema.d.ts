@@ -146,7 +146,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["v1_circles_expenses_retrieve_2"];
+        get: operations["expense_detail"];
         put?: never;
         post?: never;
         delete: operations["v1_circles_expenses_destroy"];
@@ -1472,7 +1472,7 @@ export interface operations {
             };
         };
     };
-    v1_circles_expenses_retrieve_2: {
+    expense_detail: {
         parameters: {
             query?: never;
             header?: never;
