@@ -14,6 +14,7 @@ PY="${PYTHON:-$ROOT/backend/.venv/bin/python}"
 
 case "${1:-start}" in
   start)
+    "$0" stop; sleep 1   # never leave a stale server bound to the ports
     mkdir -p "$RUN"; rm -f "$RUN/db.sqlite3"
     redis-cli -u "$REDIS_URL" flushdb >/dev/null 2>&1 || true   # old OTP cooldowns would 429 the first logins
     (cd "$ROOT/backend" && "$PY" manage.py migrate -v0 && "$PY" manage.py seed_demo)
@@ -26,5 +27,6 @@ case "${1:-start}" in
     echo "ready: http://localhost:3000  (demo phones 09120000001..04, code $OTP_FIXED_CODE)";;
   stop)
     for f in api web; do [ -f "$RUN/$f.pid" ] && kill "$(cat "$RUN/$f.pid")" 2>/dev/null || true; done
+    pkill -f "manage.py runserver 8000" 2>/dev/null || true
     pkill -f "next-server" 2>/dev/null || true;;
 esac
