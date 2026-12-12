@@ -12,6 +12,7 @@ from apps.accounts.models import User
 from apps.core.api import validated
 
 from .serializers import (
+    LogoutSerializer,
     OtpRequestSerializer,
     OtpVerifySerializer,
     TokenPairSerializer,
@@ -27,6 +28,8 @@ class PublicView(APIView):
 
 
 class OtpRequestView(PublicView):
+    throttle_scope = "otp"
+
     @extend_schema(request=OtpRequestSerializer, responses={204: None}, tags=["auth"])
     def post(self, request: Request) -> Response:
         services.request_otp(**validated(OtpRequestSerializer, request))
@@ -34,10 +37,21 @@ class OtpRequestView(PublicView):
 
 
 class OtpVerifyView(PublicView):
+    throttle_scope = "otp"
+
     @extend_schema(request=OtpVerifySerializer, responses=TokenPairSerializer, tags=["auth"])
     def post(self, request: Request) -> Response:
         user, tokens = services.verify_otp(**validated(OtpVerifySerializer, request))
         return Response({**tokens, "user": UserSerializer(user).data})
+
+
+class LogoutView(PublicView):
+    """Revoke the refresh token server-side (JWTs are stateless; this is the kill switch)."""
+
+    @extend_schema(request=LogoutSerializer, responses={204: None}, tags=["auth"])
+    def post(self, request: Request) -> Response:
+        services.logout(**validated(LogoutSerializer, request))
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class MeView(APIView):

@@ -4,6 +4,30 @@ info:
   version: 0.1.0
   description: 'جیرینگ: shared expenses, trips, cooking and the city, in one circle.'
 paths:
+  /api/v1/auth/logout/:
+    post:
+      operationId: v1_auth_logout_create
+      description: Revoke the refresh token server-side (JWTs are stateless; this
+        is the kill switch).
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LogoutRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LogoutRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LogoutRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '204':
+          description: No response body
   /api/v1/auth/otp/request/:
     post:
       operationId: v1_auth_otp_request_create
@@ -422,6 +446,44 @@ paths:
       - jwtAuth: []
       responses:
         '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Membership'
+          description: ''
+  /api/v1/circles/{circle_id}/members/{member_id}/:
+    patch:
+      operationId: v1_circles_members_partial_update
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: member_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - circles
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedRoleRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedRoleRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedRoleRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
           content:
             application/json:
               schema:
@@ -962,6 +1024,14 @@ components:
       required:
       - amount
       - member
+    LogoutRequest:
+      type: object
+      properties:
+        refresh:
+          type: string
+          minLength: 1
+      required:
+      - refresh
     MarkReadRequest:
       type: object
       properties:
@@ -1165,6 +1235,11 @@ components:
         split:
           type: object
           additionalProperties: {}
+    PatchedRoleRequest:
+      type: object
+      properties:
+        role:
+          $ref: '#/components/schemas/RoleEnum'
     PatchedUserRequest:
       type: object
       properties:
@@ -1194,11 +1269,15 @@ components:
     RoleEnum:
       enum:
       - owner
+      - admin
       - member
+      - viewer
       type: string
       description: |-
         * `owner` - Owner
+        * `admin` - Admin
         * `member` - Member
+        * `viewer` - Viewer
     Settlement:
       type: object
       properties:

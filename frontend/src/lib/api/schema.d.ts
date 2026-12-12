@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/api/v1/auth/logout/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Revoke the refresh token server-side (JWTs are stateless; this is the kill switch). */
+        post: operations["v1_auth_logout_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/otp/request/": {
         parameters: {
             query?: never;
@@ -184,6 +201,22 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/circles/{circle_id}/members/{member_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["v1_circles_members_partial_update"];
         trace?: never;
     };
     "/api/v1/circles/{circle_id}/settle-up/": {
@@ -477,6 +510,9 @@ export interface components {
             member: string;
             amount: number;
         };
+        LogoutRequest: {
+            refresh: string;
+        };
         MarkReadRequest: {
             ids?: string[];
         };
@@ -559,6 +595,9 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        PatchedRoleRequest: {
+            role?: components["schemas"]["RoleEnum"];
+        };
         PatchedUserRequest: {
             display_name?: string;
         };
@@ -573,10 +612,12 @@ export interface components {
         };
         /**
          * @description * `owner` - Owner
+         *     * `admin` - Admin
          *     * `member` - Member
+         *     * `viewer` - Viewer
          * @enum {string}
          */
-        RoleEnum: "owner" | "member";
+        RoleEnum: "owner" | "admin" | "member" | "viewer";
         Settlement: {
             /** Format: uuid */
             readonly id: string;
@@ -669,6 +710,30 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    v1_auth_logout_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LogoutRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["LogoutRequest"];
+                "multipart/form-data": components["schemas"]["LogoutRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     v1_auth_otp_request_create: {
         parameters: {
             query?: never;
@@ -1036,6 +1101,34 @@ export interface operations {
         };
         responses: {
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Membership"];
+                };
+            };
+        };
+    };
+    v1_circles_members_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circle_id: string;
+                member_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedRoleRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedRoleRequest"];
+                "multipart/form-data": components["schemas"]["PatchedRoleRequest"];
+            };
+        };
+        responses: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
