@@ -21,6 +21,11 @@ export type Packing = S["PackingItem"];
 export type Reservation = S["Reservation"];
 export type Poll = S["Poll"];
 export type Nowruz = S["Nowruz"];
+export type Ingredient = S["Ingredient"];
+export type Recipe = S["Recipe"];
+export type RecipeIn = S["RecipeInRequest"];
+export type PlanEntry = S["PlanEntry"];
+export type Shopping = S["Shopping"];
 
 export const keys = {
   circles: ["circles"] as const,
@@ -308,5 +313,73 @@ export function useChangeRole(id: string) {
     mutationFn: async ({ member_id, role }: { member_id: string; role: NonNullable<Member["role"]> }) =>
       unwrap(await api.PATCH("/api/v1/circles/{circle_id}/members/{member_id}/", { params: { path: { circle_id: id, member_id } }, body: { role } })),
     onSuccess: () => qc.invalidateQueries({ queryKey: keys.circle(id) }),
+  });
+}
+
+// --- Ashpazi -----------------------------------------------------------------------------------
+export const useIngredients = () =>
+  useQuery({ queryKey: ["ingredients"], staleTime: 5 * 60_000, queryFn: async () => unwrap(await api.GET("/api/v1/ashpazi/ingredients/", {})) });
+
+export const useRecipes = (id: string, filters: { q?: string; max_per_serving?: number } = {}) =>
+  useQuery({
+    queryKey: keys.of(id, "recipes", filters),
+    placeholderData: (prev) => prev, // keep the list on screen while typing in the search box
+    queryFn: async () => unwrap(await api.GET("/api/v1/circles/{circle_id}/recipes/", { params: { path: { circle_id: id }, query: filters } })),
+  });
+
+export const useRecipe = (id: string, recipe: string, servings: number) =>
+  useQuery({
+    queryKey: keys.of(id, "recipe", [recipe, servings]),
+    placeholderData: (prev) => prev,
+    queryFn: async () => unwrap(await api.GET("/api/v1/circles/{circle_id}/recipes/{id}/", { params: { path: { circle_id: id, id: recipe }, query: { servings } } })),
+  });
+
+export function useRecipeActions(id: string) {
+  const done = useInvalidateCircle(id);
+  const save = useMutation({
+    mutationFn: async ({ recipe, body }: { recipe?: string; body: RecipeIn }) =>
+      recipe
+        ? unwrap(await api.PUT("/api/v1/circles/{circle_id}/recipes/{id}/", { params: { path: { circle_id: id, id: recipe } }, body }))
+        : unwrap(await api.POST("/api/v1/circles/{circle_id}/recipes/", { ...p(id), body })),
+    onSuccess: done,
+  });
+  const remove = useMutation({
+    mutationFn: async (recipe: string) => unwrap(await api.DELETE("/api/v1/circles/{circle_id}/recipes/{id}/", { params: { path: { circle_id: id, id: recipe } } })),
+    onSuccess: done,
+  });
+  return { save, remove };
+}
+
+export const useMealPlan = (id: string, start: string, end: string) =>
+  useQuery({
+    queryKey: keys.of(id, "plan", [start, end]),
+    queryFn: async () => unwrap(await api.GET("/api/v1/circles/{circle_id}/meal-plan/", { params: { path: { circle_id: id }, query: { start, end } } })),
+  });
+
+export function usePlanActions(id: string) {
+  const done = useInvalidateCircle(id); // plan -> shopping list + week total
+  const put = useMutation({
+    mutationFn: async (body: { day: string; meal: "lunch" | "dinner"; recipe: string; servings: number }) =>
+      unwrap(await api.PUT("/api/v1/circles/{circle_id}/meal-plan/", { ...p(id), body })),
+    onSuccess: done,
+  });
+  const remove = useMutation({
+    mutationFn: async (entry: string) => unwrap(await api.DELETE("/api/v1/circles/{circle_id}/meal-plan/{id}/", { params: { path: { circle_id: id, id: entry } } })),
+    onSuccess: done,
+  });
+  return { put, remove };
+}
+
+export const useShopping = (id: string, start: string, end: string) =>
+  useQuery({
+    queryKey: keys.of(id, "shopping", [start, end]),
+    queryFn: async () => unwrap(await api.GET("/api/v1/circles/{circle_id}/shopping/", { params: { path: { circle_id: id }, query: { start, end } } })),
+  });
+
+export function useBuyGroceries(id: string) {
+  const done = useInvalidateCircle(id); // creates a ledger expense: balances, expenses, summary change too
+  return useMutation({
+    mutationFn: async (body: { start: string; end: string; amount?: number | null }) => unwrap(await api.POST("/api/v1/circles/{circle_id}/shopping/", { ...p(id), body })),
+    onSuccess: done,
   });
 }

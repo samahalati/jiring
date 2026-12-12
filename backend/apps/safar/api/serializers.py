@@ -1,8 +1,9 @@
-from typing import Any
+from typing import Any, ClassVar
 
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
+from apps.core.money import MAX_RIALS
 from apps.safar.models import ItineraryItem, PackingItem, Poll, Reservation, Trip
 
 
@@ -14,6 +15,7 @@ class TripSerializer(serializers.ModelSerializer[Trip]):
             "budget", "status", "created_by", "created_at",
         )  # fmt: skip
         read_only_fields = ("id", "created_by", "created_at")
+        extra_kwargs: ClassVar[dict[str, Any]] = {"budget": {"max_value": MAX_RIALS}}
 
 
 class TripCreateSerializer(TripSerializer):
@@ -54,8 +56,20 @@ class TripDetailSerializer(TripSerializer):
 def _child(
     model: type, field_names: tuple[str, ...], name: str
 ) -> type[serializers.ModelSerializer[Any]]:
+    bounds = {  # a DB CHECK would be a 500; reject out-of-range input as a 422 instead
+        "est_cost": {"max_value": MAX_RIALS},
+        "lat": {"min_value": -90, "max_value": 90},
+        "lng": {"min_value": -180, "max_value": 180},
+    }
     meta = type(
-        "Meta", (), {"model": model, "fields": ("id", *field_names), "read_only_fields": ("id",)}
+        "Meta",
+        (),
+        {
+            "model": model,
+            "fields": ("id", *field_names),
+            "read_only_fields": ("id",),
+            "extra_kwargs": {k: v for k, v in bounds.items() if k in field_names},
+        },
     )
     return type(name, (serializers.ModelSerializer,), {"Meta": meta})
 
@@ -75,6 +89,7 @@ class ReservationSerializer(serializers.ModelSerializer[Reservation]):
         model = Reservation
         fields = ("id", "kind", "title", "code", "amount", "date", "url", "expense")
         read_only_fields = ("id", "expense")
+        extra_kwargs: ClassVar[dict[str, Any]] = {"amount": {"max_value": MAX_RIALS}}
 
 
 class PollOptionSerializer(serializers.Serializer[None]):

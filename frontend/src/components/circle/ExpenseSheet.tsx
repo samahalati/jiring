@@ -8,7 +8,7 @@ import { Sheet } from "@/components/ui/Sheet";
 import { type ExpenseIn, type Member, useAddExpense } from "@/lib/api/hooks";
 import { formatToman, groupDigits, parseToman, toRial } from "@/lib/money";
 import { previewSplit, type SplitDraft, type SplitMode, toPayload, validateSplit } from "@/lib/splits";
-import { todayIso } from "@/lib/jalali";
+import { todayIso } from "@/lib/jdate";
 
 const MODES: { id: SplitMode; label: string; unit: string }[] = [
   { id: "equal", label: "مساوی", unit: "" },

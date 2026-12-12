@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
 from apps.ashpazi.models import Ingredient, MealPlanEntry
+from apps.core.money import MAX_RIALS
 
 
 class IngredientSerializer(serializers.Serializer[None]):
@@ -92,4 +93,6 @@ class ShoppingSerializer(serializers.Serializer[None]):
 class BuyInSerializer(serializers.Serializer[None]):
     start = serializers.DateField()
     end = serializers.DateField()
-    amount = serializers.IntegerField(min_value=1, required=False, allow_null=True)
+    amount = serializers.IntegerField(
+        min_value=1, max_value=MAX_RIALS, required=False, allow_null=True
+    )

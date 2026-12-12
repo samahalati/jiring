@@ -206,6 +206,14 @@ def test_seed_commands_are_idempotent_and_prices_make_sense() -> None:
     assert not [i for i in selectors.ingredients() if i.price is None or i.price_30d is None]
 
 
+def test_seed_can_plan_dinners_for_a_circle(team) -> None:
+    call_command("seed_ashpazi", plan_circle=team["owner"].circle.name)
+    plan = selectors.plan(
+        team["owner"].circle, dt.date.today(), dt.date.today() + dt.timedelta(days=2)
+    )
+    assert [e.recipe.title for e, _ in plan] == ["کوکو سبزی", "قورمه‌سبزی", "املت گوجه"]
+
+
 def test_api_roundtrip(team, food) -> None:
     client = APIClient()
     client.force_authenticate(team["member"].user)

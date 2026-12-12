@@ -26,3 +26,23 @@ describe("jdate", () => {
     expect(daysUntil("2026-03-21", "2026-03-01")).toBe(20);
   });
 });
+
+import { afterEach, vi } from "vitest";
+import { todayIso } from "./jdate";
+
+describe("todayIso", () => {
+  afterEach(() => vi.useRealTimers());
+  it("uses the local calendar day, not UTC", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 2, 21, 0, 30)); // 00:30 local on 21 March
+    expect(todayIso()).toBe("2026-03-21");
+  });
+});
+
+import { addDays } from "./jdate";
+describe("addDays", () => {
+  it("crosses month and year ends", () => {
+    expect(addDays("2026-03-30", 3)).toBe("2026-04-02");
+    expect(addDays("2025-12-30", 3)).toBe("2026-01-02");
+  });
+});

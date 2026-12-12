@@ -2,7 +2,7 @@ from typing import Any
 
 from rest_framework import serializers
 
-from apps.core.money import Money
+from apps.core.money import MAX_RIALS, Money
 from apps.ledger.models import Category, Expense, Settlement
 from apps.ledger.splits import split_kinds
 
@@ -32,12 +32,12 @@ class ExpenseSerializer(serializers.ModelSerializer[Expense]):
 
 class PayerInSerializer(serializers.Serializer[None]):
     member = serializers.UUIDField()
-    amount = serializers.IntegerField(min_value=1)
+    amount = serializers.IntegerField(min_value=1, max_value=MAX_RIALS)
 
 
 class ExpenseInSerializer(serializers.Serializer[None]):
     description = serializers.CharField(max_length=120)
-    amount = serializers.IntegerField(min_value=1, help_text="Rials")
+    amount = serializers.IntegerField(min_value=1, max_value=MAX_RIALS, help_text="Rials")
     category = serializers.ChoiceField(Category.choices, default=Category.OTHER)
     spent_on = serializers.DateField(required=False)
     note = serializers.CharField(required=False, allow_blank=True, max_length=500)
@@ -84,7 +84,7 @@ class SettlementSerializer(serializers.ModelSerializer[Settlement]):
 class SettlementInSerializer(serializers.Serializer[None]):
     sender = serializers.UUIDField()
     receiver = serializers.UUIDField()
-    amount = serializers.IntegerField(min_value=1)
+    amount = serializers.IntegerField(min_value=1, max_value=MAX_RIALS)
     method = serializers.ChoiceField(Settlement.Method.choices, default=Settlement.Method.CASH)
 
 

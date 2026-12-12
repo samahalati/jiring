@@ -33,6 +33,7 @@ Without Docker: `make demo-local` (needs Redis on :6379, the backend venv and `n
 |---|---|
 | **Ledger** | Append-only expenses (edit = void + replace), multi-payer, 5 split strategies (equal · shares · percent · exact · itemized receipt with proportional tax/tip), min-cash-flow settlement, balances *derived* on read, streamed CSV export |
 | **Safar (trips)** | Nowruz-aware planner: holiday windows (1–4, 10–13, 1–13 Farvardin), Jalali date picker, day-by-day itinerary with map links, packing lists seeded per trip type, group polls, bookings whose cost becomes a **tagged ledger expense** so the trip budget reads real spending (with who-paid-what per member), edit/delete for trips, items and bookings, Nowruz-holiday badges per day, poll delete, **calendar export (.ics, RFC 5545 escaping + octet folding)**, clickable notifications |
+| **Ashpazi (cooking)** | Recipes costed at **today's prices**: append-only price history (trend vs last month), cheapest-first list with a per-person budget filter, servings stepper that rescales quantities and cost, a 7-day meal plan, an aggregated shopping list, and "bought" books it as **one shared ledger expense** (unique key = no double purchase). Prices arrive through a pluggable feed (`ASHPAZI_PRICE_FEED`, Celery refresh every 6 h); the demo catalogue is **illustrative, not market data** |
 | **RBAC** | owner · admin · member · viewer from one permission table (`circles/permissions.py`); services ask “may X?”, never “is owner?”; matrix + last-owner protection tested; UI hides what the server would refuse |
 | **Auth / JWT** | OTP login, 15-min access + rotating refresh with **blacklist-after-rotation** (replay of a stolen token fails), server-side logout, per-IP OTP throttle on top of per-phone limits, separate `JWT_SIGNING_KEY`, tokens only in httpOnly cookies behind a same-origin BFF |
 | **Scale** | Keyset pagination via row-value seek, revision-keyed read cache, streaming export, index-backed filters; 200k-expense benchmark on Postgres 16 in [docs/scalability.md](docs/scalability.md) |
@@ -68,9 +69,10 @@ payments | notifications | safar   ← react to events / compose lower layers
 - Map links use OpenStreetMap; Neshan/Balad deep links are a drop-in later.
 
 ## Roadmap
-1. ✅ Core, accounts, circles, ledger, notifications, payments, web app, RBAC, JWT hardening, scale work, Safar, demo + e2e
-2. Ashpazi (cooking by today's prices) · Emrooz (Tehran today)
-3. PWA offline queue, push notifications
+1. ✅ Core, accounts, circles, ledger, notifications, payments, web app, RBAC, JWT hardening, scale work, Safar, Ashpazi, demo + e2e
+2. ✅ Ashpazi (cooking by today's prices)
+3. Emrooz (Tehran today)
+4. PWA offline queue, push notifications
 
 ## Screens
 | Expenses | Roles | Trip plan | Booking → ledger |
