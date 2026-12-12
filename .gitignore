@@ -10,3 +10,6 @@ staticfiles/
 .ruff_cache/
 .pytest_cache/
 .hypothesis/
+frontend/e2e/.auth/
+frontend/playwright-report/
+frontend/test-results/
