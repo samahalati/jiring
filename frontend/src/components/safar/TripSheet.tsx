@@ -18,7 +18,8 @@ export function TripSheet({ circleId, open, onClose, nowruz, trip }: { circleId:
   const create = useCreateTrip(circleId);
   const update = useUpdateTrip(circleId, trip?.id ?? "");
   const year = upcomingNowruzYear();
-  const windows = useNowruz(nowruz && !trip ? year : undefined);
+  const [hints, setHints] = useState(Boolean(nowruz)); // optional Nowruz quick-pick, never the default
+  const windows = useNowruz(hints && !trip ? year : undefined);
   const [title, setTitle] = useState(trip?.title ?? (nowruz ? "سفر نوروزی" : ""));
   const [destination, setDestination] = useState(trip?.destination ?? "");
   const [kind, setKind] = useState<string>(trip?.kind ?? "shomal");
@@ -40,7 +41,7 @@ export function TripSheet({ circleId, open, onClose, nowruz, trip }: { circleId:
   const failure = create.error ?? update.error;
 
   return (
-    <Sheet open={open} onClose={onClose} title={trip ? "ویرایش سفر" : nowruz ? "سفر نوروزی" : "سفر جدید"}>
+    <Sheet open={open} onClose={onClose} title={trip ? "ویرایش سفر" : "سفر جدید"}>
       <form onSubmit={submit} className="grid gap-5" noValidate>
         <Field label="اسم سفر" placeholder="مثلاً عید در شمال" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80} autoFocus />
         <Field label="مقصد" placeholder="رامسر، یزد، کلاردشت…" value={destination} onChange={(e) => setDestination(e.target.value)} maxLength={80} />
@@ -51,15 +52,17 @@ export function TripSheet({ circleId, open, onClose, nowruz, trip }: { circleId:
           </div>
         </fieldset>
 
-        {nowruz && !trip && windows.data && (
-          <fieldset>
-            <legend className="mb-2 text-sm font-medium text-ink-soft">بازه‌ی پیشنهادی نوروز {faNum(year).replace(/٬/g, "")}</legend>
-            <div className="flex flex-wrap gap-2">
-              {windows.data.windows.map((w) => (
-                <button type="button" key={w.key} aria-pressed={start === w.start && end === w.end} onClick={() => { setStart(w.start); setEnd(w.end); }} className={chip}>{w.title}</button>
-              ))}
-            </div>
-          </fieldset>
+        {!trip && (
+          <div className="grid gap-2">
+            <button type="button" aria-pressed={hints} onClick={() => setHints(!hints)} className={`${chip} justify-self-start`}><Icon name="calendar" size={16} /> بازه‌های آماده‌ی تعطیلات نوروز</button>
+            {hints && windows.data && (
+              <div className="flex flex-wrap gap-2" role="group" aria-label={`بازه‌ی پیشنهادی نوروز ${faNum(year).replace(/٬/g, "")}`}>
+                {windows.data.windows.map((w) => (
+                  <button type="button" key={w.key} aria-pressed={start === w.start && end === w.end} onClick={() => { setStart(w.start); setEnd(w.end); }} className={chip}>{w.title}</button>
+                ))}
+              </div>
+            )}
+          </div>
         )}
 
         <div className="grid gap-4 sm:grid-cols-2">

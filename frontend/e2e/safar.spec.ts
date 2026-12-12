@@ -54,7 +54,8 @@ test.describe("owner plans a Nowruz trip", () => {
     await page.goto("/");
     await page.getByRole("link", { name: /خانه‌ی مشترک/ }).first().click();
     await page.getByRole("tab", { name: "سفر" }).click();
-    await page.getByRole("button", { name: /سفر نوروزی/ }).click();
+    await page.getByRole("button", { name: "سفر جدید" }).click();
+    await page.getByRole("button", { name: /بازه‌های آماده‌ی تعطیلات نوروز/ }).click();
     await expect(page.getByRole("button", { name: /تعطیلات رسمی/ })).toBeVisible();
     await page.getByRole("button", { name: /از عید تا سیزده/ }).click();
     await expect(page.getByLabel("شروع: ماه")).toHaveValue("1");
@@ -70,7 +71,7 @@ test.describe("viewer cannot edit trips", () => {
     await page.goto("/");
     await page.getByRole("link", { name: /خانه‌ی مشترک/ }).first().click();
     await page.getByRole("tab", { name: "سفر" }).click();
-    await expect(page.getByRole("button", { name: /سفر نوروزی/ })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "سفر جدید" })).toHaveCount(0);
     await page.getByRole("link", { name: /نوروز در شمال/ }).click();
     await expect(page.getByRole("button", { name: /افزودن برنامه/ })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "ویرایش سفر" })).toHaveCount(0);
