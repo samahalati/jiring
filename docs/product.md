@@ -15,7 +15,7 @@ circle ledger, so money never has to be re-entered.
 | Segment | Situation | Why existing tools fail |
 |---|---|---|
 | Housemates / roommates (تهران، دانشجویی) | Rent, bills, groceries every week | Splitwise-style apps are Latin-first, no Toman/Jalali, no Iranian payment |
-| Friends planning Nowruz trips | 4–8 people, villa + car + food, who paid what | Spreadsheets + Telegram polls; no budget linked to real spending |
+| Friends planning a trip (any season; Nowruz is just the busiest) | 4–8 people, villa + car + food, who paid what | Spreadsheets + Telegram polls; no budget linked to real spending |
 | Families who cook at home | "What do we have? what's cheap today?" | Recipe sites ignore your fridge and today's prices |
 
 ## Modules
@@ -27,10 +27,10 @@ circle ledger, so money never has to be re-entered.
 - **Later:** recurring expenses (rent), receipt photo attachment, per-category monthly budget alerts.
 - **❓** Do you want recurring monthly expenses (rent) before the next module?
 
-### 2. Safar (سفر) — Nowruz trip planner ✅ built
-- **Core scenario:** "Plan Nowruz in the north with 4 friends: dates, day-by-day plan, what to pack,
+### 2. Safar (سفر) — group trip planner, any time of year ✅ built
+- **Core scenario:** "Plan a trip with 4 friends (north in summer, desert in winter, Nowruz week…): dates, day-by-day plan, what to pack,
   vote on the day, book the villa, split it — and see if we're over budget."
-- **Must-have (done):** Nowruz windows, Jalali dates, itinerary, packing list, polls, bookings → ledger,
+- **Must-have (done):** Jalali dates, optional Nowruz quick-pick windows, itinerary, packing list, polls, bookings → ledger,
   budget vs actual, who paid what, calendar (.ics) export, edit/delete, notifications.
 - **Later:** map pins via Neshan/Balad, shared photo album, "leave at" reminders.
 - **❓** Is Neshan/Balad map integration important for you, or is the OpenStreetMap link enough?

@@ -2,7 +2,7 @@
 
 # جیرینگ · Jiring
 
-**دنگ و دفتر دوستانه.** هزینه‌ها، تسویه‌ی حساب و سفرهای نوروزی، همه در یک «حلقه» از آدم‌ها.
+**دنگ و دفتر دوستانه.** هزینه‌ها، تسویه‌ی حساب و سفرها (هر وقت از سال)، همه در یک «حلقه» از آدم‌ها.
 ساخته‌شده برای ایران: ورود با پیامک، نمایش تومان، تاریخ شمسی، راست‌به‌چپ، درگاه زرین‌پال.
 
 </div>
@@ -32,7 +32,7 @@ Without Docker: `make demo-local` (needs Redis on :6379, the backend venv and `n
 | Area | Highlights |
 |---|---|
 | **Ledger** | Append-only expenses (edit = void + replace), multi-payer, 5 split strategies (equal · shares · percent · exact · itemized receipt with proportional tax/tip), min-cash-flow settlement, balances *derived* on read, streamed CSV export |
-| **Safar (trips)** | Nowruz-aware planner: holiday windows (1–4, 10–13, 1–13 Farvardin), Jalali date picker, day-by-day itinerary with map links, packing lists seeded per trip type, group polls, bookings whose cost becomes a **tagged ledger expense** so the trip budget reads real spending (with who-paid-what per member), edit/delete for trips, items and bookings, Nowruz-holiday badges per day, poll delete, **calendar export (.ics, RFC 5545 escaping + octet folding)**, clickable notifications |
+| **Safar (trips)** | Trip planner for **any time of year** (Nowruz is an optional quick-pick: holiday windows 1–4, 10–13, 1–13 Farvardin), Jalali date picker, day-by-day itinerary with map links, packing lists seeded per trip type, group polls, bookings whose cost becomes a **tagged ledger expense** so the trip budget reads real spending (with who-paid-what per member), edit/delete for trips, items and bookings, Nowruz-holiday badges per day, poll delete, **calendar export (.ics, RFC 5545 escaping + octet folding)**, clickable notifications |
 | **Ashpazi (cooking)** | Recipes costed at **today's prices**: append-only price history (trend vs last month), cheapest-first list with a per-person budget filter, servings stepper that rescales quantities and cost, a 7-day meal plan, a **pantry** ("tap what you have" → what you can cook now, what is missing 1–2 items and its price today, soonest-to-expire ingredients first; personal + circle-shared views, quantities matter), an aggregated shopping list that only contains what the circle does not already have, and "bought" books it as **one shared ledger expense** (unique key = no double purchase). Prices arrive through a pluggable feed (`ASHPAZI_PRICE_FEED`, Celery refresh every 6 h); the demo catalogue is **illustrative, not market data** |
 | **RBAC** | owner · admin · member · viewer from one permission table (`circles/permissions.py`); services ask “may X?”, never “is owner?”; matrix + last-owner protection tested; UI hides what the server would refuse |
 | **Auth / JWT** | OTP login, 15-min access + rotating refresh with **blacklist-after-rotation** (replay of a stolen token fails), server-side logout, per-IP OTP throttle on top of per-phone limits, separate `JWT_SIGNING_KEY`, tokens only in httpOnly cookies behind a same-origin BFF |

@@ -26,17 +26,18 @@ export function TripsPanel({ circleId, members }: { circleId: string; members: M
   const [sheet, setSheet] = useState<null | "plain" | "nowruz">(null);
   const canEdit = can(members.find((m) => m.is_me)?.role, "member");
   const left = daysUntil(nowruzIso(upcomingNowruzYear()));
+  const nowruzSoon = left > 0 && left <= 60; // only a gentle suggestion: trips are for any time of year
 
   return (
     <section className="grid gap-4">
       {canEdit && (
         <div className="glass relative overflow-hidden rounded-3xl p-5">
           <div className="pointer-events-none absolute -end-6 -top-6 size-28 rounded-full bg-coral/30 blur-2xl" />
-          <p className="text-sm text-ink-soft">{left > 0 ? `${faNum(left)} روز تا نوروز` : "نوروز مبارک"}</p>
-          <p className="display mb-3 text-2xl font-extrabold">عید را با هم برنامه‌ریزی کنید</p>
+          <p className="text-sm text-ink-soft">هر وقت، هر جا</p>
+          <p className="display mb-3 text-2xl font-extrabold">سفر بعدی‌تان را برنامه‌ریزی کنید</p>
           <div className="flex flex-wrap gap-2">
-            <Button size="sm" onClick={() => setSheet("nowruz")}><Icon name="trip" size={16} /> سفر نوروزی</Button>
-            <Button size="sm" variant="glass" onClick={() => setSheet("plain")}><Icon name="plus" size={16} /> سفر دیگر</Button>
+            <Button size="sm" onClick={() => setSheet("plain")}><Icon name="plus" size={16} /> سفر جدید</Button>
+            {nowruzSoon && <Button size="sm" variant="glass" onClick={() => setSheet("nowruz")}><Icon name="calendar" size={16} /> برنامه‌ی نوروز ({faNum(left)} روز مانده)</Button>}
           </div>
         </div>
       )}
