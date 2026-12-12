@@ -141,8 +141,8 @@ def test_expense_api_roundtrip_with_idempotency_key(api: APIClient, user, trio) 
     assert [s["amount"] for s in first.data["shares"]] == [800_000, 400_000]
 
     listing = api.get(url, {"category": "transport", "q": "بنز"})
-    assert listing.data["count"] == 1
-    assert api.get(url, {"category": "food"}).data["count"] == 0
+    assert len(listing.data["results"]) == 1 and listing.data["next"] is None
+    assert api.get(url, {"category": "food"}).data["results"] == []
 
 
 def test_balances_plan_summary_and_csv_endpoints(api: APIClient, trio) -> None:
@@ -156,7 +156,10 @@ def test_balances_plan_summary_and_csv_endpoints(api: APIClient, trio) -> None:
     summary = api.get(reverse("summary", args=[cid])).data
     assert summary["total"] == 600 and summary["by_category"][0]["category"] == "food"
     csv = api.get(reverse("expense-export", args=[cid]))
-    assert csv["Content-Type"].startswith("text/csv") and "کافه" in csv.content.decode()
+    assert (
+        csv["Content-Type"].startswith("text/csv")
+        and "کافه" in b"".join(csv.streaming_content).decode()
+    )
 
 
 def test_non_member_cannot_see_ledger(api: APIClient) -> None:

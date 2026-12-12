@@ -30,6 +30,12 @@ class Expense(UUIDModel, TimeStampedModel):
     category = models.CharField(max_length=12, choices=Category.choices, default=Category.OTHER)
     spent_on = models.DateField(default=timezone.localdate)
     note = models.TextField(blank=True)
+    tag = models.CharField(
+        max_length=48,
+        blank=True,
+        db_index=True,
+        help_text="Link to another module, e.g. trip:<uuid>",
+    )
     created_by = models.ForeignKey(Membership, on_delete=models.PROTECT, related_name="+")
     split_kind = models.CharField(max_length=16)
     split_input = models.JSONField(default=dict)
@@ -40,7 +46,11 @@ class Expense(UUIDModel, TimeStampedModel):
 
     class Meta:
         ordering: ClassVar = ["-spent_on", "-created_at"]
-        indexes: ClassVar = [models.Index(fields=["circle", "voided_at", "-spent_on"])]
+        indexes: ClassVar = [
+            # serves the keyset page query (circle, then newest first) and the category filter
+            models.Index(fields=["circle", "-spent_on", "-created_at", "-id"], name="exp_page_idx"),
+            models.Index(fields=["circle", "category", "-spent_on"], name="exp_category_idx"),
+        ]
         constraints: ClassVar = [
             models.CheckConstraint(condition=Q(amount__gt=0), name="expense_amount_positive")
         ]

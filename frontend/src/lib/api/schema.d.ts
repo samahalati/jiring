@@ -162,6 +162,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** @description Streams the CSV in chunks: constant memory however many expenses the circle has. */
         get: operations["v1_circles_expenses_export.csv_retrieve"];
         put?: never;
         post?: never;
@@ -452,6 +453,10 @@ export interface components {
         Count: {
             count: number;
         };
+        CursorExpensePage: {
+            next: string | null;
+            results: components["schemas"]["Expense"][];
+        };
         Expense: {
             /** Format: uuid */
             readonly id: string;
@@ -554,14 +559,6 @@ export interface components {
         OtpVerifyRequest: {
             phone: string;
             code: string;
-        };
-        PaginatedExpenseList: {
-            count: number;
-            /** Format: uri */
-            next: string | null;
-            /** Format: uri */
-            previous: string | null;
-            results: components["schemas"]["Expense"][];
         };
         PaginatedNotificationList: {
             count: number;
@@ -898,9 +895,11 @@ export interface operations {
         parameters: {
             query?: {
                 category?: string;
+                cursor?: string;
                 date_from?: string;
                 date_to?: string;
                 include_voided?: string;
+                limit?: number;
                 member?: string;
                 q?: string;
             };
@@ -917,7 +916,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PaginatedExpenseList"];
+                    "application/json": components["schemas"]["CursorExpensePage"];
                 };
             };
         };

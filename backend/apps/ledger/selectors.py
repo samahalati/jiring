@@ -3,16 +3,20 @@
 from __future__ import annotations
 
 import uuid
+from collections import defaultdict
+from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import date
+from itertools import batched
 from typing import Any
 
-from django.db.models import Count, Q, QuerySet, Sum
+from django.db.models import Count, Exists, OuterRef, Q, QuerySet, Sum
 
 from apps.circles.models import Circle
 from apps.core.exceptions import NotFound
 from apps.core.money import Money
 
+from .cache import revisioned
 from .models import Expense, ExpensePayer, ExpenseShare, Settlement
 from .settlement import Transfer, plan
 
@@ -33,8 +37,10 @@ def expenses(circle: Circle, f: ExpenseFilter = ExpenseFilter()) -> QuerySet[Exp
         qs = qs.filter(voided_at__isnull=True)
     if f.category:
         qs = qs.filter(category=f.category)
-    if f.member:
-        qs = qs.filter(Q(payers__member_id=f.member) | Q(shares__member_id=f.member)).distinct()
+    if f.member:  # EXISTS (not JOIN+DISTINCT): keeps paging and ordering index-friendly
+        involved = Exists(ExpensePayer.objects.filter(expense=OuterRef("pk"), member_id=f.member))
+        shared = Exists(ExpenseShare.objects.filter(expense=OuterRef("pk"), member_id=f.member))
+        qs = qs.filter(involved | shared)
     if f.date_from:
         qs = qs.filter(spent_on__gte=f.date_from)
     if f.date_to:
@@ -42,6 +48,34 @@ def expenses(circle: Circle, f: ExpenseFilter = ExpenseFilter()) -> QuerySet[Exp
     if f.q:
         qs = qs.filter(description__icontains=f.q)
     return qs
+
+
+def spent_with_tag(circle: Circle, tag: str) -> int:
+    """Total of live expenses carrying `tag` (how other modules read their ledger footprint)."""
+    live = Expense.objects.filter(circle=circle, tag=tag, voided_at__isnull=True)
+    return live.aggregate(t=Sum("amount"))["t"] or 0
+
+
+def export_rows(circle: Circle, chunk: int = 2000) -> Iterator[tuple[Any, ...]]:
+    """Live expenses as flat rows + their payer/participant ids, streamed in constant memory.
+    Two bulk queries per chunk instead of ORM objects and per-row lookups (~10x faster)."""
+    rows = (
+        Expense.objects.filter(circle=circle, voided_at__isnull=True)
+        .order_by("-spent_on", "-created_at", "-id")
+        .values_list("id", "spent_on", "description", "category", "amount")
+        .iterator(chunk_size=chunk)
+    )
+    for batch in batched(rows, chunk):
+        ids = [r[0] for r in batch]
+        payers: defaultdict[uuid.UUID, list[uuid.UUID]] = defaultdict(list)
+        shares: defaultdict[uuid.UUID, list[uuid.UUID]] = defaultdict(list)
+        for model, into in ((ExpensePayer, payers), (ExpenseShare, shares)):
+            for e, m in model.objects.filter(expense_id__in=ids).values_list(
+                "expense_id", "member_id"
+            ):
+                into[e].append(m)
+        for pk, *rest in batch:
+            yield (*rest, payers[pk], shares[pk])
 
 
 def get_expense(circle: Circle, expense_id: uuid.UUID) -> Expense:
@@ -68,6 +102,7 @@ def _rows(totals: dict[uuid.UUID, int]) -> list[dict[str, Any]]:
     return [{"member": m, "total": t} for m, t in sorted(totals.items(), key=lambda kv: -kv[1])]
 
 
+@revisioned
 def balances(circle: Circle) -> dict[uuid.UUID, Money]:
     """net = paid - owed + settlements sent - received (positive: the group owes you)."""
     live = Q(expense__circle=circle, expense__voided_at__isnull=True)
@@ -87,6 +122,7 @@ def settlement_plan(circle: Circle) -> list[Transfer[uuid.UUID]]:
     return plan(balances(circle))
 
 
+@revisioned
 def spending_summary(circle: Circle) -> dict[str, Any]:
     live = expenses(circle).order_by()
     by_category = live.values("category").annotate(total=Sum("amount"), n=Count("id"))

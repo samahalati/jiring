@@ -16,6 +16,7 @@ dependencies = [
   "psycopg[binary]>=3.2",
   "gunicorn>=23",
   "django-stubs-ext>=5.1",
+  "jdatetime>=5.0",
 ]
 
 [dependency-groups]

@@ -205,6 +205,10 @@ paths:
           format: uuid
         required: true
       - in: query
+        name: cursor
+        schema:
+          type: string
+      - in: query
         name: date_from
         schema:
           type: string
@@ -216,6 +220,10 @@ paths:
         name: include_voided
         schema:
           type: string
+      - in: query
+        name: limit
+        schema:
+          type: integer
       - in: query
         name: member
         schema:
@@ -233,7 +241,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PaginatedExpenseList'
+                $ref: '#/components/schemas/CursorExpensePage'
           description: ''
     post:
       operationId: v1_circles_expenses_create
@@ -356,6 +364,8 @@ paths:
   /api/v1/circles/{circle_id}/expenses/export.csv:
     get:
       operationId: v1_circles_expenses_export.csv_retrieve
+      description: 'Streams the CSV in chunks: constant memory however many expenses
+        the circle has.'
       parameters:
       - in: path
         name: circle_id
@@ -888,6 +898,19 @@ components:
           type: integer
       required:
       - count
+    CursorExpensePage:
+      type: object
+      properties:
+        next:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Expense'
+      required:
+      - next
+      - results
     Expense:
       type: object
       properties:
@@ -1137,28 +1160,6 @@ components:
       required:
       - code
       - phone
-    PaginatedExpenseList:
-      type: object
-      properties:
-        count:
-          type: integer
-        next:
-          type: string
-          format: uri
-          nullable: true
-        previous:
-          type: string
-          format: uri
-          nullable: true
-        results:
-          type: array
-          items:
-            $ref: '#/components/schemas/Expense'
-      required:
-      - count
-      - next
-      - previous
-      - results
     PaginatedNotificationList:
       type: object
       properties:
