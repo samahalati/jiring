@@ -1,0 +1,86 @@
+[project]
+name = "jiring-backend"
+version = "0.1.0"
+description = "Jiring (جیرینگ) backend: a modular Django monolith"
+requires-python = ">=3.12"
+dependencies = [
+  "django>=5.2,<5.3",
+  "djangorestframework>=3.16",
+  "djangorestframework-simplejwt>=5.5",
+  "drf-spectacular>=0.28",
+  "django-environ>=0.12",
+  "django-cors-headers>=4.7",
+  "celery>=5.5",
+  "redis>=5.2",
+  "httpx>=0.28",
+  "psycopg[binary]>=3.2",
+  "gunicorn>=23",
+  "django-stubs-ext>=5.1",
+]
+
+[dependency-groups]
+dev = [
+  "pytest", "pytest-django", "factory-boy", "hypothesis", "fakeredis", "freezegun",
+  "ruff", "mypy", "django-stubs", "djangorestframework-stubs", "import-linter",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["**/migrations/*", ".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "DJ", "S", "SIM", "RUF", "C4", "PT", "T20"]
+ignore = ["RUF001", "RUF002", "RUF003", "S311"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["mypy_django_plugin.main", "mypy_drf_plugin.main"]
+exclude = ["\\.venv/", "migrations/"]
+
+[tool.django-stubs]
+django_settings_module = "config.settings.test"
+
+[[tool.mypy.overrides]]
+module = ["factory.*", "fakeredis.*", "freezegun.*", "celery.*", "environ.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["apps.*.tasks", "config.celery"]
+disallow_untyped_decorators = false
+
+[[tool.mypy.overrides]]
+# factory_boy ships no types; production code stays strict, tests stay readable.
+module = ["tests.*"]
+ignore_errors = true
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+python_files = ["test_*.py"]
+addopts = "-q --strict-markers -p no:cacheprovider"
+testpaths = ["tests"]
+
+[tool.importlinter]
+root_packages = ["apps", "config"]
+
+[[tool.importlinter.contracts]]
+name = "Shared kernel depends on no feature app"
+type = "forbidden"
+source_modules = ["apps.core"]
+forbidden_modules = ["apps.accounts", "apps.circles"]
+
+[[tool.importlinter.contracts]]
+name = "Feature apps form a one-way layering"
+type = "layers"
+layers = ["apps.circles", "apps.accounts", "apps.core"]
+
+[[tool.importlinter.contracts]]
+name = "Inside an app: api -> services -> selectors -> models"
+type = "layers"
+containers = ["apps.accounts", "apps.circles"]
+layers = ["api", "services", "(selectors)", "models"]
+exhaustive = false
