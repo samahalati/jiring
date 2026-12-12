@@ -7,7 +7,13 @@ from apps.circles.events import MemberJoined
 from apps.circles.models import Membership
 from apps.core.events import subscribe
 from apps.core.money import Money
-from apps.ledger.events import ExpenseAdded, ExpenseVoided, SettlementConfirmed, SettlementRecorded
+from apps.ledger.events import (
+    ExpenseAdded,
+    ExpenseVoided,
+    RecurringPaused,
+    SettlementConfirmed,
+    SettlementRecorded,
+)
 
 from .services import notify_members
 
@@ -105,3 +111,13 @@ def groceries_bought(p: dict[str, Any]) -> None:
         body=_toman(p["amount"]),
         data={"circle_id": p["circle_id"]},
     )
+
+
+@subscribe(RecurringPaused.type)
+def recurring_paused(p: dict[str, Any]) -> None:
+    notify_members(
+        [p["owner_id"]], event_id=p["event_id"], kind="recurring_paused",
+        title=f"هزینه‌ی تکرارشونده متوقف شد: {p['description']}",
+        body="یکی از اعضا دیگر در حلقه نیست یا دسترسی تغییر کرده؛ بازبینی کنید.",
+        data={"circle_id": p["circle_id"], "recurring_id": p["recurring_id"]},
+    )  # fmt: skip

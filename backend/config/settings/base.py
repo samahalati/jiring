@@ -121,6 +121,8 @@ SPECTACULAR_SETTINGS = {
         "TripStatusEnum": "apps.safar.models.Trip.Status",
         "ItineraryKindEnum": "apps.safar.models.ItineraryItem.Kind",
         "ReservationKindEnum": "apps.safar.models.Reservation.Kind",
+        "RecurringUnitEnum": "apps.ledger.models.RecurringExpense.Unit",
+        "RecurringCalendarEnum": "apps.ledger.models.RecurringExpense.Calendar",
         "SettlementStatusEnum": "apps.ledger.models.Settlement.Status",
         "PaymentStatusEnum": "apps.payments.models.Payment.Status",
     },
@@ -138,6 +140,7 @@ CELERY_TASK_REJECT_ON_WORKER_LOST = True
 CELERY_TIMEZONE = TIME_ZONE
 CELERY_BEAT_SCHEDULE = {
     "dispatch-outbox": {"task": "apps.core.tasks.dispatch_outbox", "schedule": 5.0},
+    "book-recurring": {"task": "apps.ledger.tasks.book_recurring_expenses", "schedule": 3600.0},
     "refresh-prices": {"task": "apps.ashpazi.tasks.refresh_prices", "schedule": 6 * 3600.0},
 }
 

@@ -332,6 +332,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/circles/{circle_id}/recurring/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1_circles_recurring_list"];
+        put?: never;
+        post: operations["v1_circles_recurring_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/circles/{circle_id}/recurring/{recurring_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["v1_circles_recurring_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["v1_circles_recurring_partial_update"];
+        trace?: never;
+    };
     "/api/v1/circles/{circle_id}/settle-up/": {
         parameters: {
             query?: never;
@@ -1210,6 +1242,9 @@ export interface components {
             assignee?: string | null;
             done?: boolean;
         };
+        PatchedRecurringPatchRequest: {
+            active?: boolean;
+        };
         PatchedReservationRequest: {
             kind?: components["schemas"]["ReservationKindEnum"];
             title?: string;
@@ -1331,6 +1366,75 @@ export interface components {
             steps: string;
             lines: components["schemas"]["LineInRequest"][];
         };
+        Recurring: {
+            /** Format: uuid */
+            readonly id: string;
+            description: string;
+            /**
+             * Format: int64
+             * @description Rials
+             */
+            amount: number;
+            category?: components["schemas"]["CategoryEnum"];
+            /** Format: uuid */
+            paid_by: string;
+            split_kind?: string;
+            split_input?: unknown;
+            unit?: components["schemas"]["RecurringUnitEnum"];
+            /** Format: int64 */
+            every?: number;
+            calendar?: components["schemas"]["RecurringCalendarEnum"];
+            /**
+             * Format: int64
+             * @description Day of month for monthly schedules
+             */
+            anchor_day?: number;
+            /** Format: date */
+            next_due: string;
+            active?: boolean;
+            paused_reason?: string;
+            /** Format: uuid */
+            created_by: string;
+            /** @description The next few dates, so the user sees what their rhythm actually means. */
+            readonly upcoming: string[];
+        };
+        /**
+         * @description * `jalali` - Jalali
+         *     * `gregorian` - Gregorian
+         * @enum {string}
+         */
+        RecurringCalendarEnum: "jalali" | "gregorian";
+        RecurringInRequest: {
+            description: string;
+            /**
+             * Format: int64
+             * @description Rials
+             */
+            amount: number;
+            /** Format: date */
+            first_due: string;
+            unit: components["schemas"]["RecurringUnitEnum"];
+            /** @default 1 */
+            every: number;
+            /** @default jalali */
+            calendar: components["schemas"]["RecurringCalendarEnum"];
+            /** @default bills */
+            category: components["schemas"]["CategoryEnum"];
+            /** Format: uuid */
+            paid_by?: string;
+            /** @default equal */
+            split_kind: components["schemas"]["SplitKindEnum"];
+            split?: {
+                [key: string]: unknown;
+            };
+        };
+        /**
+         * @description * `day` - Day
+         *     * `week` - Week
+         *     * `month` - Month
+         * @enum {string}
+         */
+        RecurringUnitEnum: "day" | "week" | "month";
         Reservation: {
             /** Format: uuid */
             readonly id: string;
@@ -2306,6 +2410,103 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    v1_circles_recurring_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Recurring"][];
+                };
+            };
+        };
+    };
+    v1_circles_recurring_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecurringInRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RecurringInRequest"];
+                "multipart/form-data": components["schemas"]["RecurringInRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Recurring"];
+                };
+            };
+        };
+    };
+    v1_circles_recurring_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circle_id: string;
+                recurring_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_circles_recurring_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circle_id: string;
+                recurring_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedRecurringPatchRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedRecurringPatchRequest"];
+                "multipart/form-data": components["schemas"]["PatchedRecurringPatchRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Recurring"];
+                };
             };
         };
     };

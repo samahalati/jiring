@@ -18,13 +18,16 @@ from apps.core.api import cursor_schema, keyset_paginate, paginate, paginated_sc
 from apps.core.idempotency import idempotent
 from apps.core.money import Money
 from apps.core.validation import csv_cell
-from apps.ledger import selectors, services
+from apps.ledger import recurring, selectors, services
 from apps.ledger.splits import split_kinds
 
 from .serializers import (
     BalanceSerializer,
     ExpenseInSerializer,
     ExpenseSerializer,
+    RecurringInSerializer,
+    RecurringPatchSerializer,
+    RecurringSerializer,
     SettlementInSerializer,
     SettlementSerializer,
     SummarySerializer,
@@ -214,3 +217,37 @@ class SettlementActionView(APIView):
             self.action
         ]
         return Response(SettlementSerializer(do(me, settlement)).data)
+
+
+class RecurringListView(APIView):
+    @extend_schema(tags=TAG, responses=RecurringSerializer(many=True))
+    def get(self, request: Request, circle_id: uuid.UUID) -> Response:
+        me = _member(request, circle_id)
+        return Response(RecurringSerializer(selectors.recurring_of(me.circle), many=True).data)
+
+    @extend_schema(tags=TAG, request=RecurringInSerializer, responses={201: RecurringSerializer})
+    def post(self, request: Request, circle_id: uuid.UUID) -> Response:
+        me = _member(request, circle_id)
+        ser = RecurringInSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        rec = recurring.create(me, **ser.service_kwargs())
+        return Response(RecurringSerializer(rec).data, status=status.HTTP_201_CREATED)
+
+
+class RecurringDetailView(APIView):
+    @extend_schema(
+        tags=TAG,
+        request=RecurringPatchSerializer,
+        responses=RecurringSerializer,
+    )
+    def patch(self, request: Request, circle_id: uuid.UUID, recurring_id: uuid.UUID) -> Response:
+        me = _member(request, circle_id)
+        active = validated(RecurringPatchSerializer, request)["active"]
+        rec = recurring.set_active(me, recurring.get(circle_id, recurring_id), active)
+        return Response(RecurringSerializer(rec).data)
+
+    @extend_schema(tags=TAG, responses={204: None})
+    def delete(self, request: Request, circle_id: uuid.UUID, recurring_id: uuid.UUID) -> Response:
+        me = _member(request, circle_id)
+        recurring.remove(me, recurring.get(circle_id, recurring_id))
+        return Response(status=status.HTTP_204_NO_CONTENT)
