@@ -1,5 +1,7 @@
 from rest_framework import serializers
 
+from apps.ledger.api.serializers import BudgetRowSerializer
+
 
 class JalaliSerializer(serializers.Serializer[None]):
     year = serializers.IntegerField()
@@ -19,6 +21,7 @@ class TodayMoneySerializer(serializers.Serializer[None]):
     balance = serializers.IntegerField(help_text="My net position in Rials: + owed to me, - I owe")
     to_confirm = serializers.IntegerField(help_text="Settlements waiting for my confirmation")
     recurring_due = RecurringDueSerializer(many=True)
+    budgets = BudgetRowSerializer(many=True, help_text="This month's budgets at 80 % or more")
 
 
 class TodayMealSerializer(serializers.Serializer[None]):

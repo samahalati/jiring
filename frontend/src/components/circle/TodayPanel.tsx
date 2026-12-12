@@ -2,9 +2,10 @@
 import { Button } from "@/components/ui/Button";
 import { Dots } from "@/components/ui/Dots";
 import { ErrorState } from "@/components/ui/ErrorState";
-import { Icon, type IconName } from "@/components/ui/Icon";
+import { categoryOf, Icon, type IconName } from "@/components/ui/Icon";
 import { InstallCard } from "@/components/pwa/InstallCard";
 import { type Member, usePlanActions, useToday, useWeather } from "@/lib/api/hooks";
+import { budgetLine } from "@/lib/budgets";
 import { toFa } from "@/lib/digits";
 import { jalali } from "@/lib/jalali";
 import { faNum, formatToman } from "@/lib/money";
@@ -69,7 +70,7 @@ export function TodayPanel({ circleId, members, onGo }: { circleId: string; memb
   if (!t) return <ErrorState message={error?.message ?? "خطا"} onRetry={() => refetch()} />;
 
   const { money, cook, trip } = t;
-  const nothingMoney = money.balance === 0 && !money.to_confirm && !money.recurring_due.length;
+  const nothingMoney = money.balance === 0 && !money.to_confirm && !money.recurring_due.length && !money.budgets.length;
   return (
     <div className="grid gap-3">
       <InstallCard />
@@ -91,6 +92,11 @@ export function TodayPanel({ circleId, members, onGo }: { circleId: string; memb
         {money.to_confirm > 0 && <button onClick={() => onGo("balances")} className="rounded-2xl bg-coral/20 px-3 py-2 text-start text-sm font-semibold text-coral-deep">{faNum(money.to_confirm)} پرداخت منتظر تأیید توست</button>}
         {money.recurring_due.map((r) => (
           <p key={r.id} className="flex justify-between text-sm"><span>{r.description} · {jalali(r.next_due)}</span><span className="tabular-nums">{formatToman(r.amount)}</span></p>
+        ))}
+        {money.budgets.map((b) => (
+          <button key={b.category} onClick={() => onGo("summary")} data-testid={`today-budget-${b.category}`} className="rounded-2xl bg-coral/20 px-3 py-2 text-start text-sm font-semibold text-coral-deep">
+            بودجه‌ی {categoryOf(b.category).label} {b.state === "over" ? "تمام شد" : "رو به پایان است"} · {budgetLine(b)}
+          </button>
         ))}
         {nothingMoney && <p className="text-sm text-ink-soft">کاری برای امروز نیست.</p>}
       </Card>

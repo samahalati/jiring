@@ -139,6 +139,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/circles/{circle_id}/budgets/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1_circles_budgets_retrieve"];
+        put: operations["v1_circles_budgets_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/circles/{circle_id}/budgets/{category}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["v1_circles_budgets_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/circles/{circle_id}/expenses/": {
         parameters: {
             query?: never;
@@ -954,6 +986,31 @@ export interface components {
             display_name: string;
             balance: number;
         };
+        BudgetInRequest: {
+            category: components["schemas"]["CategoryEnum"];
+            /**
+             * Format: int64
+             * @description Rials per month
+             */
+            limit: number;
+        };
+        BudgetRow: {
+            category: components["schemas"]["CategoryEnum"];
+            limit: number;
+            spent: number;
+            /** @description may exceed 100 */
+            percent: number;
+            state: components["schemas"]["StateEnum"];
+        };
+        BudgetStatus: {
+            /** @description Jalali YYYY-MM */
+            period: string;
+            /** Format: date */
+            start: string;
+            /** Format: date */
+            end: string;
+            rows: components["schemas"]["BudgetRow"][];
+        };
         BuyInRequest: {
             /** Format: date */
             start: string;
@@ -1720,6 +1777,13 @@ export interface components {
         SplitKinds: {
             kinds: string[];
         };
+        /**
+         * @description * `ok` - ok
+         *     * `warn` - warn
+         *     * `over` - over
+         * @enum {string}
+         */
+        StateEnum: "ok" | "warn" | "over";
         Summary: {
             total: number;
             count: number;
@@ -1765,6 +1829,8 @@ export interface components {
             /** @description Settlements waiting for my confirmation */
             to_confirm: number;
             recurring_due: components["schemas"]["RecurringDue"][];
+            /** @description This month's budgets at 80 % or more */
+            budgets: components["schemas"]["BudgetRow"][];
         };
         TodaySuggestion: {
             /** Format: uuid */
@@ -2145,6 +2211,75 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Balance"][];
                 };
+            };
+        };
+    };
+    v1_circles_budgets_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BudgetStatus"];
+                };
+            };
+        };
+    };
+    v1_circles_budgets_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BudgetInRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["BudgetInRequest"];
+                "multipart/form-data": components["schemas"]["BudgetInRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BudgetStatus"];
+                };
+            };
+        };
+    };
+    v1_circles_budgets_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                category: string;
+                circle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

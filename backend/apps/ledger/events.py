@@ -51,3 +51,15 @@ class RecurringPaused(DomainEvent):
     recurring_id: str
     description: str
     owner_id: str
+
+
+@dataclass(frozen=True)
+class BudgetThresholdReached(DomainEvent):
+    type = "ledger.budget_threshold_reached"
+    circle_id: str
+    category: str
+    level: int
+    spent: int
+    limit: int
+    period: str
+    participant_ids: list[str]

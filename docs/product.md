@@ -25,7 +25,8 @@ circle ledger, so money never has to be re-entered.
 - **Must-have (done):** equal/shares/exact/percent splits, append-only expenses (edit = void + replace),
   minimal-transfer settlement plan, Zarinpal payment, roles (owner/admin/member/viewer), CSV export.
 - **Recurring expenses ✅ (your answer: the user chooses the recurrence):** every N days / weeks / months, Jalali or Gregorian day-of-month, pause/resume, auto-booked once per due date.
-- **Later:** receipt photo attachment, per-category monthly budget alerts.
+- **Monthly category budgets ✅:** admins set a limit per category; the Summary tab shows this *Jalali* month's progress, Today warns from 80 %, and everyone is notified once at 80 % and once at 100 % (`docs/adr/0005-category-budgets.md`).
+- **Later:** receipt photo attachment.
 
 ### 2. Safar (سفر) — group trip planner, any time of year ✅ built
 - **Core scenario:** "Plan a trip with 4 friends (north in summer, desert in winter, Nowruz week…): dates, day-by-day plan, what to pack,

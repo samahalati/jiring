@@ -30,6 +30,8 @@ export type Shopping = S["Shopping"];
 export type PantryItem = S["PantryItem"];
 export type Match = S["Match"];
 export type Today = S["Today"];
+export type BudgetRow = S["BudgetRow"];
+type BudgetIn = S["BudgetInRequest"];
 export type Recurring = S["Recurring"];
 export type RecurringIn = S["RecurringInRequest"];
 
@@ -135,6 +137,26 @@ export const useSummary = (id: string) =>
     queryKey: keys.of(id, "summary"),
     queryFn: async () => unwrap(await api.GET("/api/v1/circles/{circle_id}/summary/", p(id))),
   });
+
+export const useBudgets = (id: string) =>
+  useQuery({
+    queryKey: keys.of(id, "budgets"),
+    queryFn: async () => unwrap(await api.GET("/api/v1/circles/{circle_id}/budgets/", p(id))),
+  });
+
+export function useBudgetActions(id: string) {
+  const done = useInvalidateCircle(id); // also refreshes today's warnings
+  const save = useMutation({
+    mutationFn: async (body: BudgetIn) => unwrap(await api.PUT("/api/v1/circles/{circle_id}/budgets/", { ...p(id), body })),
+    onSuccess: done,
+  });
+  const remove = useMutation({
+    mutationFn: async (category: string) =>
+      unwrap(await api.DELETE("/api/v1/circles/{circle_id}/budgets/{category}/", { params: { path: { circle_id: id, category } } })),
+    onSuccess: done,
+  });
+  return { save, remove };
+}
 
 export const useNotifications = () =>
   useQuery({

@@ -5,6 +5,7 @@ from datetime import date
 from typing import cast
 
 from django.http import StreamingHttpResponse
+from django.utils import timezone
 from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
 from rest_framework import serializers, status
 from rest_framework.request import Request
@@ -23,6 +24,8 @@ from apps.ledger.splits import split_kinds
 
 from .serializers import (
     BalanceSerializer,
+    BudgetInSerializer,
+    BudgetStatusSerializer,
     ExpenseInSerializer,
     ExpenseSerializer,
     RecurringInSerializer,
@@ -255,4 +258,28 @@ class RecurringDetailView(APIView):
     def delete(self, request: Request, circle_id: uuid.UUID, recurring_id: uuid.UUID) -> Response:
         me = _member(request, circle_id)
         recurring.remove(me, recurring.get(circle_id, recurring_id))
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+def _budgets(me: Membership) -> Response:
+    return Response(selectors.budget_status(me.circle, timezone.localdate()))
+
+
+class BudgetListView(APIView):
+    @extend_schema(tags=TAG, responses=BudgetStatusSerializer)
+    def get(self, request: Request, circle_id: uuid.UUID) -> Response:
+        return _budgets(_member(request, circle_id))
+
+    @extend_schema(tags=TAG, request=BudgetInSerializer, responses=BudgetStatusSerializer)
+    def put(self, request: Request, circle_id: uuid.UUID) -> Response:
+        me = _member(request, circle_id)
+        data = validated(BudgetInSerializer, request)
+        services.set_budget(me, category=data["category"], limit=Money(data["limit"]))
+        return _budgets(me)
+
+
+class BudgetDetailView(APIView):
+    @extend_schema(tags=TAG, responses={204: None})
+    def delete(self, request: Request, circle_id: uuid.UUID, category: str) -> Response:
+        services.remove_budget(_member(request, circle_id), category=category)
         return Response(status=status.HTTP_204_NO_CONTENT)

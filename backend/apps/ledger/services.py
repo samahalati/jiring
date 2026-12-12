@@ -17,9 +17,23 @@ from apps.core.exceptions import Conflict, NotFound, PermissionDenied, Validatio
 from apps.core.money import MAX_RIALS, Money
 from apps.core.validation import clean_name
 
-from . import selectors
-from .events import ExpenseAdded, ExpenseVoided, SettlementConfirmed, SettlementRecorded
-from .models import Category, Expense, ExpensePayer, ExpenseShare, Settlement
+from . import budgets, selectors
+from .events import (
+    BudgetThresholdReached,
+    ExpenseAdded,
+    ExpenseVoided,
+    SettlementConfirmed,
+    SettlementRecorded,
+)
+from .models import (
+    Budget,
+    BudgetAlert,
+    Category,
+    Expense,
+    ExpensePayer,
+    ExpenseShare,
+    Settlement,
+)
 from .splits import SplitStrategy, build_split
 
 
@@ -90,7 +104,63 @@ def add_expense(
             participant_ids=[str(m) for m in {*paid_by, *shares}],
         )
     )
+    _check_budget(expense)
     return expense
+
+
+# --- budgets ----------------------------------------------------------------------------------
+def set_budget(actor: Membership, *, category: str, limit: Money) -> Budget:
+    """Upsert the monthly limit of one category (unique (circle, category) keeps it idempotent)."""
+    require(actor, Perm.MANAGE_BUDGETS)
+    if category not in Category.values:
+        raise ValidationFailed("دسته نامعتبر است", code="invalid_category")
+    if not 0 < limit.rials <= MAX_RIALS:
+        raise ValidationFailed("سقف بودجه نامعتبر است", code="invalid_amount")
+    budget, _ = Budget.objects.update_or_create(
+        circle=actor.circle,
+        category=category,
+        defaults={"limit": limit.rials, "created_by": actor},
+    )
+    return budget
+
+
+def remove_budget(actor: Membership, *, category: str) -> None:
+    require(actor, Perm.MANAGE_BUDGETS)
+    Budget.objects.filter(circle=actor.circle, category=category).delete()
+
+
+def _check_budget(expense: Expense) -> None:
+    """Alert once per (budget, Jalali month, level). The budget row is locked so concurrent
+    expenses are checked one after the other: the later one sees the earlier one's amount, so a
+    threshold crossed by their *sum* is never missed, and the unique key never double-fires."""
+    budget = (
+        Budget.objects.select_for_update()
+        .filter(circle_id=expense.circle_id, category=expense.category)
+        .first()
+    )
+    if budget is None:
+        return
+    first, last, period = budgets.jalali_month(expense.spent_on)
+    spent = selectors.spent_in(expense.circle, expense.category, first, last)
+    fresh = []
+    for level in budgets.levels_reached(spent, budget.limit):
+        _, created = BudgetAlert.objects.get_or_create(budget=budget, period=period, level=level)
+        if created:
+            fresh.append(level)
+    if fresh:  # one notification, for the highest level newly reached
+        publish(
+            BudgetThresholdReached(
+                circle_id=str(expense.circle_id),
+                category=expense.category,
+                level=max(fresh),
+                spent=spent,
+                limit=budget.limit,
+                period=period,
+                participant_ids=[
+                    str(m) for m in expense.circle.memberships.values_list("pk", flat=True)
+                ],
+            )
+        )
 
 
 def _stale(locked: Expense) -> Conflict:

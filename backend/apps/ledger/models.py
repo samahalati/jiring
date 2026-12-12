@@ -180,3 +180,35 @@ class RecurringRun(UUIDModel):
         constraints: ClassVar = [
             models.UniqueConstraint(fields=["recurring", "due_on"], name="one_run_per_due_date")
         ]
+
+
+class Budget(UUIDModel, TimeStampedModel):
+    """A monthly spending limit for one category of one circle (Jalali months)."""
+
+    circle = models.ForeignKey(Circle, on_delete=models.CASCADE, related_name="budgets")
+    category = models.CharField(max_length=12, choices=Category.choices)
+    limit = models.BigIntegerField(help_text="Rials per Jalali month")
+    created_by = models.ForeignKey(
+        Membership, null=True, on_delete=models.SET_NULL, related_name="+"
+    )
+
+    class Meta:
+        constraints: ClassVar = [
+            models.UniqueConstraint(fields=["circle", "category"], name="one_budget_per_category"),
+            models.CheckConstraint(condition=Q(limit__gt=0), name="budget_limit_positive"),
+        ]
+
+
+class BudgetAlert(UUIDModel, TimeStampedModel):
+    """Budget X reached N percent in month M. The unique key is what makes it happen once."""
+
+    budget = models.ForeignKey(Budget, on_delete=models.CASCADE, related_name="alerts")
+    period = models.CharField(max_length=7, help_text="Jalali YYYY-MM")
+    level = models.PositiveSmallIntegerField()
+
+    class Meta:
+        constraints: ClassVar = [
+            models.UniqueConstraint(
+                fields=["budget", "period", "level"], name="one_alert_per_level_and_month"
+            )
+        ]

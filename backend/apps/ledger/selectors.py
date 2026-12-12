@@ -16,8 +16,9 @@ from apps.circles.models import Circle
 from apps.core.exceptions import NotFound
 from apps.core.money import Money
 
+from . import budgets
 from .cache import revisioned
-from .models import Expense, ExpensePayer, ExpenseShare, RecurringExpense, Settlement
+from .models import Budget, Expense, ExpensePayer, ExpenseShare, RecurringExpense, Settlement
 from .settlement import Transfer, plan
 
 
@@ -156,3 +157,34 @@ def spending_summary(circle: Circle) -> dict[str, Any]:
 
 def recurring_of(circle: Circle) -> QuerySet[RecurringExpense]:
     return RecurringExpense.objects.filter(circle=circle)
+
+
+def spent_in(circle: Circle, category: str, first: date, last: date) -> int:
+    live = expenses(circle).order_by()
+    total = live.filter(category=category, spent_on__range=(first, last)).aggregate(t=Sum("amount"))
+    return total["t"] or 0
+
+
+def budget_status(circle: Circle, today: date) -> dict[str, Any]:
+    """This Jalali month's spending against every budget of the circle (two queries)."""
+    first, last, period = budgets.jalali_month(today)
+    limits = list(Budget.objects.filter(circle=circle).order_by("category"))
+    spent = {
+        r["category"]: r["t"]
+        for r in expenses(circle)
+        .order_by()
+        .filter(spent_on__range=(first, last), category__in=[b.category for b in limits])
+        .values("category")
+        .annotate(t=Sum("amount"))
+    }
+    rows = [
+        {
+            "category": b.category,
+            "limit": b.limit,
+            "spent": spent.get(b.category, 0),
+            "percent": budgets.percent(spent.get(b.category, 0), b.limit),
+            "state": budgets.state(spent.get(b.category, 0), b.limit),
+        }
+        for b in limits
+    ]
+    return {"period": period, "start": first, "end": last, "rows": rows}

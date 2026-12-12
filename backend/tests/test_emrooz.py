@@ -104,6 +104,12 @@ def test_digest_gathers_every_module(home) -> None:
         split_input={"members": [str(ali.pk), str(sara.pk)]},
     )
     Settlement.objects.create(circle=ali.circle, sender=sara, receiver=ali, amount=1000)
+    ledger.set_budget(ali, category="food", limit=Money(1_000_000))  # shown only once at >= 80 %
+    ledger.set_budget(ali, category="fun", limit=Money(1_000_000))
+    ledger.add_expense(
+        ali, description="رستوران", amount=Money(900_000), category="food", spent_on=today,
+        split_input={"members": [str(ali.pk)]},
+    )  # fmt: skip
     recurring.create(ali, description="اجاره", amount=Money(5_000_000), first_due=today + dt.timedelta(days=3),
                      unit="month", split_input={"members": [str(ali.pk), str(sara.pk)]})  # fmt: skip
 
@@ -128,6 +134,7 @@ def test_digest_gathers_every_module(home) -> None:
     d = selectors.today_digest(ali, today)
     assert d["money"]["balance"] == -150_000  # sara paid 300k for two: ali owes half
     assert d["money"]["to_confirm"] == 1
+    assert [(b["category"], b["state"]) for b in d["money"]["budgets"]] == [("food", "warn")]
     assert [r["description"] for r in d["money"]["recurring_due"]] == ["اجاره"]
     assert d["cook"]["meals"] == [{"meal": "dinner", "title": "کوکو", "servings": 4}]
     assert [e["name"] for e in d["cook"]["expiring"]] == [

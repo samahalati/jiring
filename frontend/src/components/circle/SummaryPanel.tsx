@@ -5,16 +5,20 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { categoryOf, Icon } from "@/components/ui/Icon";
 import { type Member, useSummary } from "@/lib/api/hooks";
 import { formatToman, faNum } from "@/lib/money";
+import { can } from "@/lib/rbac";
+import { BudgetCard } from "./BudgetCard";
 
 export function SummaryPanel({ circleId, members }: { circleId: string; members: Member[] }) {
   const { data, isLoading, error, refetch } = useSummary(circleId);
   const name = (id: string) => members.find((m) => m.id === id)?.display_name ?? "؟";
   if (isLoading) return <div className="grid place-items-center py-12"><Dots /></div>;
   if (error) return <ErrorState message={error.message} onRetry={() => refetch()} />;
-  if (!data || data.count === 0) return <Empty title="هنوز آماری نیست" hint="بعد از ثبت چند هزینه اینجا نمودار می‌بینی." />;
+  const budgets = <BudgetCard circleId={circleId} canManage={can(members.find((m) => m.is_me)?.role, "admin")} />;
+  if (!data || data.count === 0) return <section className="grid gap-6">{budgets}<Empty title="هنوز آماری نیست" hint="بعد از ثبت چند هزینه اینجا نمودار می‌بینی." /></section>;
   const paid = Object.fromEntries(data.by_member_paid.map((r) => [r.member, r.total]));
   return (
     <section className="grid gap-6">
+      {budgets}
       <div className="glass animate-pop rounded-[2rem] p-6 text-center">
         <p className="text-sm text-ink-soft">مجموع هزینه‌ها · {faNum(data.count)} مورد</p>
         <p className="display text-4xl font-extrabold">{formatToman(data.total)}</p>

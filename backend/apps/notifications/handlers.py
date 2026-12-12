@@ -7,7 +7,9 @@ from apps.circles.events import MemberJoined
 from apps.circles.models import Membership
 from apps.core.events import subscribe
 from apps.core.money import Money
+from apps.ledger.budgets import CATEGORY_FA
 from apps.ledger.events import (
+    BudgetThresholdReached,
     ExpenseAdded,
     ExpenseVoided,
     RecurringPaused,
@@ -37,6 +39,18 @@ def expense_voided(p: dict[str, Any]) -> None:
         p["participant_ids"], event_id=p["event_id"], kind="expense_voided", exclude=p["actor_id"],
         title=f"هزینه باطل شد: {p['description']}",
         data={"circle_id": p["circle_id"], "expense_id": p["expense_id"]},
+    )  # fmt: skip
+
+
+@subscribe(BudgetThresholdReached.type)
+def budget_threshold(p: dict[str, Any]) -> None:
+    name = CATEGORY_FA.get(p["category"], p["category"])
+    over = p["level"] >= 100
+    notify_members(
+        p["participant_ids"], event_id=p["event_id"], kind="budget_alert",
+        title=f"بودجه‌ی {name} {'تمام شد' if over else 'رو به پایان است'}",
+        body=f"{_toman(p['spent'])} از {_toman(p['limit'])} این ماه خرج شده",
+        data={"circle_id": p["circle_id"], "category": p["category"], "level": p["level"]},
     )  # fmt: skip
 
 

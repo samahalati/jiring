@@ -211,6 +211,81 @@ paths:
                 items:
                   $ref: '#/components/schemas/Balance'
           description: ''
+  /api/v1/circles/{circle_id}/budgets/:
+    get:
+      operationId: v1_circles_budgets_retrieve
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - ledger
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BudgetStatus'
+          description: ''
+    put:
+      operationId: v1_circles_budgets_update
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - ledger
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BudgetInRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BudgetInRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BudgetInRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BudgetStatus'
+          description: ''
+  /api/v1/circles/{circle_id}/budgets/{category}/:
+    delete:
+      operationId: v1_circles_budgets_destroy
+      parameters:
+      - in: path
+        name: category
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - ledger
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/circles/{circle_id}/expenses/:
     get:
       operationId: v1_circles_expenses_retrieve
@@ -2376,6 +2451,61 @@ components:
       - balance
       - display_name
       - member
+    BudgetInRequest:
+      type: object
+      properties:
+        category:
+          $ref: '#/components/schemas/CategoryEnum'
+        limit:
+          type: integer
+          maximum: 10000000000000
+          minimum: 1
+          format: int64
+          description: Rials per month
+      required:
+      - category
+      - limit
+    BudgetRow:
+      type: object
+      properties:
+        category:
+          $ref: '#/components/schemas/CategoryEnum'
+        limit:
+          type: integer
+        spent:
+          type: integer
+        percent:
+          type: integer
+          description: may exceed 100
+        state:
+          $ref: '#/components/schemas/StateEnum'
+      required:
+      - category
+      - limit
+      - percent
+      - spent
+      - state
+    BudgetStatus:
+      type: object
+      properties:
+        period:
+          type: string
+          description: Jalali YYYY-MM
+        start:
+          type: string
+          format: date
+        end:
+          type: string
+          format: date
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/BudgetRow'
+      required:
+      - end
+      - period
+      - rows
+      - start
     BuyInRequest:
       type: object
       properties:
@@ -4144,6 +4274,16 @@ components:
             type: string
       required:
       - kinds
+    StateEnum:
+      enum:
+      - ok
+      - warn
+      - over
+      type: string
+      description: |-
+        * `ok` - ok
+        * `warn` - warn
+        * `over` - over
     Summary:
       type: object
       properties:
@@ -4276,8 +4416,14 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/RecurringDue'
+        budgets:
+          type: array
+          items:
+            $ref: '#/components/schemas/BudgetRow'
+          description: This month's budgets at 80 % or more
       required:
       - balance
+      - budgets
       - recurring_due
       - to_confirm
     TodaySuggestion:

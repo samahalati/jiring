@@ -34,6 +34,7 @@ def _money(me: Membership, today: date) -> dict[str, Any]:
         "to_confirm": Settlement.objects.filter(
             circle=circle, receiver=me, status=Settlement.Status.PENDING
         ).count(),
+        "budgets": [r for r in ledger.budget_status(circle, today)["rows"] if r["state"] != "ok"],
         "recurring_due": [
             {"id": r.pk, "description": r.description, "amount": r.amount, "next_due": r.next_due}
             for r in due.order_by("next_due")[:5]

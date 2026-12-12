@@ -164,3 +164,23 @@ class RecurringInSerializer(serializers.Serializer[None]):
 
 class RecurringPatchSerializer(serializers.Serializer[None]):
     active = serializers.BooleanField()
+
+
+class BudgetInSerializer(serializers.Serializer[None]):
+    category = serializers.ChoiceField(choices=Category.choices)
+    limit = serializers.IntegerField(min_value=1, max_value=MAX_RIALS, help_text="Rials per month")
+
+
+class BudgetRowSerializer(serializers.Serializer[None]):
+    category = serializers.ChoiceField(choices=Category.choices)
+    limit = serializers.IntegerField()
+    spent = serializers.IntegerField()
+    percent = serializers.IntegerField(help_text="may exceed 100")
+    state = serializers.ChoiceField(choices=["ok", "warn", "over"])
+
+
+class BudgetStatusSerializer(serializers.Serializer[None]):
+    period = serializers.CharField(help_text="Jalali YYYY-MM")
+    start = serializers.DateField()
+    end = serializers.DateField()
+    rows = BudgetRowSerializer(many=True)
