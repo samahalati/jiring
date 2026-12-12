@@ -1,16 +1,19 @@
 "use client";
 import Link from "next/link";
 import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import { BookingPanel } from "@/components/safar/BookingPanel";
 import { ItineraryPanel } from "@/components/safar/ItineraryPanel";
 import { PackingPanel } from "@/components/safar/PackingPanel";
 import { PollsPanel } from "@/components/safar/PollsPanel";
 import { countdown } from "@/components/safar/TripsPanel";
+import { TripSheet } from "@/components/safar/TripSheet";
+import { Button } from "@/components/ui/Button";
 import { Dots } from "@/components/ui/Dots";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Icon, type IconName } from "@/components/ui/Icon";
-import { useMembers, useTrip } from "@/lib/api/hooks";
+import { InlineConfirm } from "@/components/ui/InlineConfirm";
+import { type Member, useDeleteTrip, useMembers, useTrip } from "@/lib/api/hooks";
 import { jalali } from "@/lib/jalali";
 import { inclusiveDays } from "@/lib/jdate";
 import { faNum, formatToman } from "@/lib/money";
@@ -23,7 +26,7 @@ const TABS: { id: string; label: string; icon: IconName }[] = [
   { id: "booking", label: "رزرو", icon: "ticket" },
 ];
 
-function Budget({ s }: { s: NonNullable<ReturnType<typeof useTrip>["data"]>["summary"] }) {
+function Budget({ s, members }: { s: NonNullable<ReturnType<typeof useTrip>["data"]>["summary"]; members: Member[] }) {
   const cap = Math.max(s.budget ?? 0, s.planned, s.actual, 1);
   const pct = (n: number) => `${Math.min(100, (n / cap) * 100)}%`;
   return (
@@ -37,6 +40,11 @@ function Budget({ s }: { s: NonNullable<ReturnType<typeof useTrip>["data"]>["sum
         <div className={`absolute inset-y-0 start-0 rounded-full transition-[width] duration-500 ${s.over_budget ? "bg-coral-deep" : "bg-coral"}`} style={{ width: pct(s.actual) }} />
       </div>
       <p className="flex flex-wrap gap-x-4 text-xs text-ink-soft"><span>برنامه‌ریزی‌شده: {formatToman(s.planned)}</span>{s.budget != null && <span>بودجه: {formatToman(s.budget)}</span>}</p>
+      {s.paid_by.length > 0 && (
+        <ul className="flex flex-wrap gap-2 border-t border-white/60 pt-3 text-xs" aria-label="پرداخت‌کننده‌ها">
+          {s.paid_by.map((r) => <li key={r.member} className="rounded-full bg-white/60 px-3 py-1">{members.find((m) => m.id === r.member)?.display_name ?? "؟"} · <b className="tabular-nums">{formatToman(r.total)}</b></li>)}
+        </ul>
+      )}
     </div>
   );
 }
@@ -47,6 +55,8 @@ function TripView() {
   const router = useRouter();
   const pathname = usePathname();
   const trip = useTrip(id, tripId);
+  const remove = useDeleteTrip(id, tripId);
+  const [editing, setEditing] = useState(false);
   const members = useMembers(id);
   const tab = TABS.some((t) => t.id === search.get("tab")) ? (search.get("tab") as string) : "plan";
 
@@ -54,7 +64,8 @@ function TripView() {
   if (trip.error || !trip.data || !members.data) return <ErrorState message="این سفر پیدا نشد." onRetry={() => trip.refetch()} />;
   const t = trip.data;
   const list = members.data;
-  const canEdit = can(list.find((m) => m.is_me)?.role, "member");
+  const role = list.find((m) => m.is_me)?.role;
+  const canEdit = can(role, "member");
   const c = countdown(t.start_date, t.end_date);
 
   return (
@@ -64,7 +75,14 @@ function TripView() {
         <h1 className="display reveal text-4xl font-extrabold">{t.title}</h1>
         <p className="text-sm text-ink-soft">{t.destination && `${t.destination} · `}{jalali(t.start_date)} تا {jalali(t.end_date)} · {faNum(inclusiveDays(t.start_date, t.end_date))} روز · <span className="font-bold text-coral-deep">{c.text}</span></p>
       </div>
-      <Budget s={t.summary} />
+      <Budget s={t.summary} members={list} />
+      <div className="flex flex-wrap items-center gap-2">
+        <a href={`/api/v1/circles/${id}/trips/${tripId}/calendar.ics`} className="glass inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-semibold"><Icon name="calendar" size={16} /> افزودن به تقویم</a>
+        {canEdit && <Button variant="glass" size="sm" onClick={() => setEditing(true)}><Icon name="edit" size={16} /> ویرایش سفر</Button>}
+        {can(role, "admin") && <InlineConfirm icon={<Icon name="trash" size={14} />} label="حذف سفر" confirmLabel="بله، سفر حذف شود" onConfirm={() => remove.mutate(undefined, { onSuccess: () => router.replace(`/circles/${id}?tab=trips`) })} />}
+      </div>
+      {remove.error && <p role="alert" className="text-sm text-coral-deep">{remove.error.message}</p>}
+      {editing && <TripSheet circleId={id} open onClose={() => setEditing(false)} trip={t} />}
 
       <nav role="tablist" className="glass sticky top-2 z-30 grid grid-cols-4 gap-1 rounded-full p-1">
         {TABS.map((x) => (

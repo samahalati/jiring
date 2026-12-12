@@ -6,24 +6,27 @@ import { Field } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
 import { JalaliDate } from "@/components/ui/JalaliDate";
 import { Sheet } from "@/components/ui/Sheet";
-import { type TripIn, useCreateTrip, useNowruz } from "@/lib/api/hooks";
+import { type Trip, type TripIn, useCreateTrip, useNowruz, useUpdateTrip } from "@/lib/api/hooks";
 import { daysBetween, inclusiveDays, nowruzIso, upcomingNowruzYear } from "@/lib/jdate";
-import { faNum, groupDigits, parseToman, toRial } from "@/lib/money";
-import { chip, TRIP_KINDS } from "./meta";
+import { faNum, groupDigits, parseToman, toRial, toToman } from "@/lib/money";
+import { chip, TRIP_KINDS, TRIP_STATUS } from "./meta";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
-export function TripSheet({ circleId, open, onClose, nowruz }: { circleId: string; open: boolean; onClose: () => void; nowruz?: boolean }) {
+/** Create a trip, or edit `trip` when given (same form, so the two can never drift apart). */
+export function TripSheet({ circleId, open, onClose, nowruz, trip }: { circleId: string; open: boolean; onClose: () => void; nowruz?: boolean; trip?: Trip }) {
   const router = useRouter();
   const create = useCreateTrip(circleId);
+  const update = useUpdateTrip(circleId, trip?.id ?? "");
   const year = upcomingNowruzYear();
-  const windows = useNowruz(nowruz ? year : undefined);
-  const [title, setTitle] = useState(nowruz ? "سفر نوروزی" : "");
-  const [destination, setDestination] = useState("");
-  const [kind, setKind] = useState<string>("shomal");
-  const [start, setStart] = useState(nowruz ? nowruzIso(year) : today());
-  const [end, setEnd] = useState(nowruz ? nowruzIso(year) : today());
-  const [budget, setBudget] = useState("");
+  const windows = useNowruz(nowruz && !trip ? year : undefined);
+  const [title, setTitle] = useState(trip?.title ?? (nowruz ? "سفر نوروزی" : ""));
+  const [destination, setDestination] = useState(trip?.destination ?? "");
+  const [kind, setKind] = useState<string>(trip?.kind ?? "shomal");
+  const [status, setStatus] = useState<string>(trip?.status ?? "planning");
+  const [start, setStart] = useState(trip?.start_date ?? (nowruz ? nowruzIso(year) : today()));
+  const [end, setEnd] = useState(trip?.end_date ?? (nowruz ? nowruzIso(year) : today()));
+  const [budget, setBudget] = useState(trip?.budget ? groupDigits(toToman(trip.budget)) : "");
   const [shown, setShown] = useState(false);
   const problem = !title.trim() ? "اسم سفر را بنویس" : daysBetween(start, end) < 0 ? "پایان سفر نباید قبل از شروعش باشد" : null;
 
@@ -31,11 +34,14 @@ export function TripSheet({ circleId, open, onClose, nowruz }: { circleId: strin
     e.preventDefault();
     if (problem) return setShown(true);
     const body: TripIn = { title, destination, kind: kind as TripIn["kind"], start_date: start, end_date: end, budget: budget ? toRial(parseToman(budget)) : null, with_packing: true };
+    if (trip) return update.mutate({ ...body, status: status as Trip["status"] }, { onSuccess: onClose });
     create.mutate(body, { onSuccess: (t) => { onClose(); router.push(`/circles/${circleId}/trips/${t.id}`); } });
   }
+  const busy = create.isPending || update.isPending;
+  const failure = create.error ?? update.error;
 
   return (
-    <Sheet open={open} onClose={onClose} title={nowruz ? "سفر نوروزی" : "سفر جدید"}>
+    <Sheet open={open} onClose={onClose} title={trip ? "ویرایش سفر" : nowruz ? "سفر نوروزی" : "سفر جدید"}>
       <form onSubmit={submit} className="grid gap-5" noValidate>
         <Field label="اسم سفر" placeholder="مثلاً عید در شمال" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80} autoFocus />
         <Field label="مقصد" placeholder="رامسر، یزد، کلاردشت…" value={destination} onChange={(e) => setDestination(e.target.value)} maxLength={80} />
@@ -46,7 +52,7 @@ export function TripSheet({ circleId, open, onClose, nowruz }: { circleId: strin
           </div>
         </fieldset>
 
-        {nowruz && windows.data && (
+        {nowruz && !trip && windows.data && (
           <fieldset>
             <legend className="mb-2 text-sm font-medium text-ink-soft">بازه‌ی پیشنهادی نوروز {faNum(year).replace(/٬/g, "")}</legend>
             <div className="flex flex-wrap gap-2">
@@ -64,8 +70,16 @@ export function TripSheet({ circleId, open, onClose, nowruz }: { circleId: strin
         <p className="-mt-2 text-xs text-ink-soft">{daysBetween(start, end) >= 0 ? `${faNum(inclusiveDays(start, end))} روز` : ""}</p>
         <Field label="بودجه‌ی کل گروه (تومان، اختیاری)" inputMode="numeric" placeholder="۲۰٬۰۰۰٬۰۰۰" value={budget} onChange={(e) => setBudget(groupDigits(parseToman(e.target.value)))} />
 
-        {(create.error || (shown && problem)) && <p role="alert" className="text-sm text-coral-deep">{create.error?.message ?? problem}</p>}
-        <Button type="submit" size="lg" className="w-full" loading={create.isPending}>ساخت سفر</Button>
+        {trip && (
+          <fieldset>
+            <legend className="mb-2 text-sm font-medium text-ink-soft">وضعیت سفر</legend>
+            <div className="flex flex-wrap gap-2">
+              {TRIP_STATUS.map((x) => <button type="button" key={x.id} aria-pressed={status === x.id} onClick={() => setStatus(x.id)} className={chip}>{x.label}</button>)}
+            </div>
+          </fieldset>
+        )}
+        {(failure || (shown && problem)) && <p role="alert" className="text-sm text-coral-deep">{failure?.message ?? problem}</p>}
+        <Button type="submit" size="lg" className="w-full" loading={busy}>{trip ? "ذخیره‌ی تغییرها" : "ساخت سفر"}</Button>
       </form>
     </Sheet>
   );
