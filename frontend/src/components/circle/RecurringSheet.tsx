@@ -8,7 +8,7 @@ import { JalaliDate } from "@/components/ui/JalaliDate";
 import { Sheet } from "@/components/ui/Sheet";
 import { type Member, type RecurringIn, useAddRecurring } from "@/lib/api/hooks";
 import { todayIso } from "@/lib/jdate";
-import { formatToman, groupDigits, parseToman, toRial } from "@/lib/money";
+import { faNum, formatToman, groupDigits, parseToman, toRial } from "@/lib/money";
 import { clampEvery } from "@/lib/recurring";
 
 const UNITS = [{ id: "day", label: "روز" }, { id: "week", label: "هفته" }, { id: "month", label: "ماه" }] as const;
@@ -52,7 +52,7 @@ export function RecurringSheet({ circleId, members, open, onClose }: { circleId:
         <fieldset className="grid gap-2">
           <legend className="mb-1 text-sm font-medium text-ink-soft">هر چند وقت یک بار؟</legend>
           <div className="grid grid-cols-[5rem_1fr] items-center gap-3">
-            <input aria-label="هر چند تا" inputMode="numeric" dir="ltr" value={every} onChange={(e) => setEvery(clampEvery(parseToman(e.target.value), unit))}
+            <input aria-label="هر چند تا" inputMode="numeric" dir="ltr" value={faNum(every)} onChange={(e) => setEvery(clampEvery(parseToman(e.target.value), unit))}
               className="h-12 rounded-2xl border border-white/70 bg-white/80 px-3 text-center text-base text-ink outline-none focus:border-coral focus:ring-4 focus:ring-coral/25" />
             <div role="tablist" aria-label="واحد" className="grid grid-cols-3 gap-1 rounded-full bg-white/50 p-1">
               {UNITS.map((u) => (
