@@ -3,6 +3,7 @@ const PERSIAN = "۰۱۲۳۴۵۶۷۸۹";
 const ARABIC = "٠١٢٣٤٥٦٧٨٩";
 
 export const toRial = (toman: number): number => Math.round(toman) * 10;
+export const toToman = (rials: number): number => Math.round(rials / 10);
 
 /** 1234567 → "۱٬۲۳۴٬۵۶۷". Done by hand so it renders identically on every browser and in tests. */
 export const faNum = (n: number): string =>

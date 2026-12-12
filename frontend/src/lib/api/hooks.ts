@@ -55,7 +55,7 @@ export const useMembers = (id: string) =>
   });
 
 /** Keyset-paged: each page costs the same however many expenses the circle has. */
-export const useExpenses = (id: string, filters: { category?: string; q?: string } = {}) =>
+export const useExpenses = (id: string, filters: { category?: string; q?: string; tag?: string } = {}) =>
   useInfiniteQuery({
     queryKey: keys.of(id, "expenses", filters),
     initialPageParam: undefined as string | undefined,
@@ -295,7 +295,11 @@ export function usePollActions(id: string, trip: string) {
     mutationFn: async (poll: string) => unwrap(await api.POST("/api/v1/circles/{circle_id}/trips/{trip_id}/polls/{id}/close/", itemPath(id, trip, poll))),
     onSuccess: done,
   });
-  return { create, vote, close };
+  const remove = useMutation({
+    mutationFn: async (poll: string) => unwrap(await api.DELETE("/api/v1/circles/{circle_id}/trips/{trip_id}/polls/{id}/", itemPath(id, trip, poll))),
+    onSuccess: done,
+  });
+  return { create, vote, close, remove };
 }
 
 export function useChangeRole(id: string) {

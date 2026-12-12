@@ -9,10 +9,10 @@ import { type Member, useExpenses, useVoidExpense } from "@/lib/api/hooks";
 import { jalali } from "@/lib/jalali";
 import { formatToman } from "@/lib/money";
 
-export function ExpensesPanel({ circleId, members }: { circleId: string; members: Member[] }) {
+export function ExpensesPanel({ circleId, members, tag }: { circleId: string; members: Member[]; tag?: string }) {
   const [category, setCategory] = useState<string>();
   const [q, setQ] = useState("");
-  const { data, isLoading, error, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useExpenses(circleId, { category, q: q || undefined });
+  const { data, isLoading, error, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useExpenses(circleId, { category, q: q || undefined, tag });
   const voidExpense = useVoidExpense(circleId);
   const [open, setOpen] = useState<string | null>(null);
   const name = (id: string) => members.find((m) => m.id === id)?.display_name ?? "؟";
@@ -48,7 +48,7 @@ export function ExpensesPanel({ circleId, members }: { circleId: string; members
                 <button className="flex w-full items-center gap-3 p-4 text-start" aria-expanded={expanded} onClick={() => setOpen(expanded ? null : e.id)}>
                   <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-ink text-coral"><Icon name={cat.icon} /></span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-semibold">{e.description}</span>
+                    <span className="block truncate font-semibold">{e.description}{e.tag?.startsWith("trip:") && <span className="ms-2 rounded-full bg-coral/20 px-2 py-0.5 align-middle text-[11px] font-bold text-coral-deep">سفر</span>}</span>
                     <span className="block truncate text-xs text-ink-soft">{e.payers.map((p) => name(p.member)).join("، ")} پرداخت کرد · {jalali(e.spent_on ?? e.created_at)}</span>
                   </span>
                   <span className="font-bold tabular-nums">{formatToman(e.amount)}</span>

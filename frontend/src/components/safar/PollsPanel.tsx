@@ -6,6 +6,7 @@ import { Empty } from "@/components/ui/Empty";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Field } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
+import { InlineConfirm } from "@/components/ui/InlineConfirm";
 import { Sheet } from "@/components/ui/Sheet";
 import { type Member, type Poll, type TripDetail, usePollActions, usePolls } from "@/lib/api/hooks";
 import { faNum } from "@/lib/money";
@@ -34,7 +35,7 @@ function PollSheet({ circleId, tripId, onClose }: { circleId: string; tripId: st
 }
 
 function PollCard({ poll, circleId, tripId, members, canClose }: { poll: Poll; circleId: string; tripId: string; members: Member[]; canClose: boolean }) {
-  const { vote, close } = usePollActions(circleId, tripId);
+  const { vote, close, remove } = usePollActions(circleId, tripId);
   const total = poll.options.reduce((s, o) => s + o.votes, 0);
   const mine = new Set(poll.my_votes);
   const toggle = (id: string) => {
@@ -66,7 +67,12 @@ function PollCard({ poll, circleId, tripId, members, canClose }: { poll: Poll; c
         })}
       </ul>
       {vote.error && <p role="alert" className="text-sm text-coral-deep">{vote.error.message}</p>}
-      {!poll.closed && canClose && <Button variant="ghost" size="sm" className="justify-self-start" onClick={() => close.mutate(poll.id)} loading={close.isPending}>بستن نظرسنجی</Button>}
+      {canClose && (
+        <div className="flex flex-wrap items-center gap-2">
+          {!poll.closed && <Button variant="ghost" size="sm" onClick={() => close.mutate(poll.id)} loading={close.isPending}>بستن نظرسنجی</Button>}
+          <InlineConfirm icon={<Icon name="trash" size={14} />} label="حذف" confirmLabel="بله، حذف شود" onConfirm={() => remove.mutate(poll.id)} />
+        </div>
+      )}
     </article>
   );
 }

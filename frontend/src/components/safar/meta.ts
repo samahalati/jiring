@@ -8,6 +8,13 @@ export const TRIP_KINDS = [
   { id: "other", label: "دیگر", icon: "other" },
 ] as const satisfies readonly { id: string; label: string; icon: IconName }[];
 
+export const TRIP_STATUS = [
+  { id: "planning", label: "در حال برنامه‌ریزی" },
+  { id: "booked", label: "رزرو شده" },
+  { id: "done", label: "انجام شد" },
+  { id: "cancelled", label: "لغو شد" },
+] as const;
+
 export const ITEM_KINDS = [
   { id: "sight", label: "دیدنی", icon: "map" },
   { id: "food", label: "غذا", icon: "food" },

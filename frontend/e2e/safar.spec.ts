@@ -31,6 +31,25 @@ test.describe("owner plans a Nowruz trip", () => {
     await expect(car.getByRole("button", { name: "تقسیم بین همه" })).toHaveCount(0);
   });
 
+  test("edit trip, edit itinerary item, calendar link, holiday badge", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: /خانه‌ی مشترک/ }).first().click();
+    await page.getByRole("tab", { name: "سفر" }).click();
+    await page.getByRole("link", { name: /نوروز در شمال/ }).click();
+    await expect(page.getByRole("link", { name: "افزودن به تقویم" })).toHaveAttribute("href", /calendar\.ics$/);
+    await expect(page.getByText("تعطیل نوروز").first()).toBeVisible();
+
+    await page.getByRole("button", { name: "ویرایش سفر" }).click();
+    await page.getByLabel("مقصد").fill("رامسر");
+    await page.getByRole("button", { name: "ذخیره‌ی تغییرها" }).click();
+    await expect(page.getByText(/رامسر ·/)).toBeVisible();
+
+    await page.getByRole("button", { name: "ویرایش", exact: true }).first().click();
+    await expect(page.getByRole("dialog").getByRole("textbox").first()).not.toHaveValue("");
+    await page.getByRole("button", { name: "ذخیره", exact: true }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+
   test("Jalali date picker never shows Latin digits and clamps month ends", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("link", { name: /خانه‌ی مشترک/ }).first().click();
@@ -54,6 +73,9 @@ test.describe("viewer cannot edit trips", () => {
     await expect(page.getByRole("button", { name: /سفر نوروزی/ })).toHaveCount(0);
     await page.getByRole("link", { name: /نوروز در شمال/ }).click();
     await expect(page.getByRole("button", { name: /افزودن برنامه/ })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "ویرایش سفر" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "حذف سفر" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "افزودن به تقویم" })).toBeVisible();
     await page.getByRole("tab", { name: "نظرسنجی" }).click();
     await expect(page.getByRole("button", { name: "نظرسنجی جدید" })).toHaveCount(0);
   });
