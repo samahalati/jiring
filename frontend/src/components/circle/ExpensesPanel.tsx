@@ -5,9 +5,12 @@ import { Empty } from "@/components/ui/Empty";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { InlineConfirm } from "@/components/ui/InlineConfirm";
 import { CATEGORIES, categoryOf, Icon } from "@/components/ui/Icon";
-import { type Member, useExpenses, useVoidExpense } from "@/lib/api/hooks";
+import { type Member, useChangeExpense, useExpenses, useMe } from "@/lib/api/hooks";
 import { jalali } from "@/lib/jalali";
 import { formatToman } from "@/lib/money";
+import { usePending } from "@/lib/offline";
+import { can } from "@/lib/rbac";
+import { EditExpenseSheet } from "./EditExpenseSheet";
 import { PendingExpenses } from "./PendingExpenses";
 import { RecurringView } from "./RecurringView";
 
@@ -16,7 +19,12 @@ export function ExpensesPanel({ circleId, members, tag }: { circleId: string; me
   const [q, setQ] = useState("");
   const [view, setView] = useState<"list" | "recurring">("list");
   const { data, isLoading, error, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useExpenses(circleId, { category, q: q || undefined, tag });
-  const voidExpense = useVoidExpense(circleId);
+  const { remove } = useChangeExpense(circleId);
+  const meId = useMe().data?.id;
+  const waiting = new Map(usePending(meId, circleId).filter((i) => i.target && !i.error).map((i) => [i.target, i.kind]));
+  const myMember = members.find((m) => m.is_me); // created_by is a membership id
+  const isAdmin = can(myMember?.role, "admin");
+  const [editing, setEditing] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const name = (id: string) => members.find((m) => m.id === id)?.display_name ?? "؟";
 
@@ -60,7 +68,7 @@ export function ExpensesPanel({ circleId, members, tag }: { circleId: string; me
                 <button className="flex w-full items-center gap-3 p-4 text-start" aria-expanded={expanded} onClick={() => setOpen(expanded ? null : e.id)}>
                   <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-ink text-coral"><Icon name={cat.icon} /></span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-semibold">{e.description}{e.tag?.startsWith("trip:") && <span className="ms-2 rounded-full bg-coral/20 px-2 py-0.5 align-middle text-[11px] font-bold text-coral-deep">سفر</span>}</span>
+                    <span className="block truncate font-semibold">{waiting.get(e.id) === "void" && <s className="opacity-60">{e.description}</s>}{waiting.get(e.id) !== "void" && e.description}{waiting.has(e.id) && <span data-testid="row-waiting" className="ms-2 rounded-full bg-ink px-2 py-0.5 align-middle text-[11px] font-bold text-white">{waiting.get(e.id) === "void" ? "حذف در صف" : "ویرایش در صف"}</span>}{e.tag?.startsWith("trip:") && <span className="ms-2 rounded-full bg-coral/20 px-2 py-0.5 align-middle text-[11px] font-bold text-coral-deep">سفر</span>}</span>
                     <span className="block truncate text-xs text-ink-soft">{e.payers.map((p) => name(p.member)).join("، ")} پرداخت کرد · {jalali(e.spent_on ?? e.created_at)}</span>
                   </span>
                   <span className="font-bold tabular-nums">{formatToman(e.amount)}</span>
@@ -71,7 +79,13 @@ export function ExpensesPanel({ circleId, members, tag }: { circleId: string; me
                       <p key={s.member} className="flex justify-between"><span>{name(s.member)}</span><span className="tabular-nums">{formatToman(s.amount)}</span></p>
                     ))}
                     {e.note && <p className="mt-1 text-xs text-ink-soft">{e.note}</p>}
-                    <InlineConfirm icon={<Icon name="trash" size={14} />} label="باطل کردن" confirmLabel="بله، باطل شود" onConfirm={() => voidExpense.mutate(e.id)} />
+                    {!waiting.has(e.id) && (isAdmin || e.created_by === myMember?.id) && (
+                      <div className="flex flex-wrap gap-1">
+                        <button onClick={() => setEditing(e.id)} className="mt-2 inline-flex items-center gap-1.5 self-start rounded-full px-3 py-1.5 text-xs font-semibold text-ink-soft transition hover:bg-white/60"><Icon name="edit" size={14} /> ویرایش</button>
+                        <InlineConfirm icon={<Icon name="trash" size={14} />} label="باطل کردن" confirmLabel="بله، باطل شود" onConfirm={() => remove.mutate({ expense: e.id })} />
+                      </div>
+                    )}
+                    {remove.error && <p role="alert" className="text-xs text-coral-deep">{remove.error.message}</p>}
                   </div>
                 )}
               </li>
@@ -79,6 +93,7 @@ export function ExpensesPanel({ circleId, members, tag }: { circleId: string; me
           })}
         </ul>
       )}
+      {editing && data?.expenses.find((x) => x.id === editing) && <EditExpenseSheet circleId={circleId} expense={data.expenses.find((x) => x.id === editing)!} onClose={() => setEditing(null)} />}
       {hasNextPage && (
         <button onClick={() => fetchNextPage()} disabled={isFetchingNextPage} className="glass mx-auto flex h-11 items-center gap-2 rounded-full px-6 text-sm font-semibold transition active:scale-95">
           {isFetchingNextPage ? <Dots /> : "نمایش بیشتر"}

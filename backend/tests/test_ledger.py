@@ -4,7 +4,7 @@ from rest_framework.test import APIClient
 
 from apps.circles import services as circles
 from apps.circles.models import Membership
-from apps.core.exceptions import PermissionDenied, ValidationFailed
+from apps.core.exceptions import Conflict, PermissionDenied, ValidationFailed
 from apps.core.models import OutboxMessage
 from apps.core.money import Money
 from apps.ledger import selectors, services
@@ -175,3 +175,73 @@ def test_settlement_endpoints(api: APIClient, user, trio) -> None:
     )
     assert res.status_code == 201 and res.data["status"] == "confirmed"  # `api` is Ali = receiver
     assert Settlement.objects.count() == 1
+
+
+# --- stale writes (the basis of the offline edit queue) -----------------------------------------
+def _expense(ali, sara):
+    return services.add_expense(ali, description="غذا", amount=Money(1000),
+                                split_kind="equal", split_input={"members": ids(ali, sara)})  # fmt: skip
+
+
+def test_editing_a_replaced_expense_is_a_conflict_not_a_second_replacement(trio) -> None:
+    ali, sara, _ = trio
+    old = _expense(ali, sara)
+    new = services.edit_expense(ali, old, amount=Money(2000))
+    with pytest.raises(Conflict) as exc:
+        services.edit_expense(ali, old, amount=Money(3000))  # a second, offline edit of the old one
+    assert exc.value.code == "expense_stale" and exc.value.details == {"replaced_by": str(new.pk)}
+    assert Expense.objects.filter(circle=ali.circle).count() == 2  # no third row
+    assert selectors.balances(ali.circle)[ali.pk] == Money(1000)
+
+
+def test_editing_a_deleted_expense_points_at_nothing(trio) -> None:
+    ali, sara, _ = trio
+    e = _expense(ali, sara)
+    services.void_expense(ali, e)
+    with pytest.raises(Conflict) as exc:
+        services.edit_expense(ali, e, amount=Money(2000))
+    assert exc.value.details == {"replaced_by": None}
+
+
+def test_strict_void_refuses_to_delete_what_someone_else_edited(trio) -> None:
+    ali, sara, _ = trio
+    old = _expense(ali, sara)
+    new = services.edit_expense(ali, old, amount=Money(2000))
+    with pytest.raises(Conflict) as exc:
+        services.void_expense(ali, old, strict=True)
+    assert exc.value.details == {"replaced_by": str(new.pk)}
+    new.refresh_from_db()
+    assert new.voided_at is None  # the live replacement was not touched
+
+
+def test_strict_void_stays_idempotent_when_it_was_just_deleted(trio) -> None:
+    ali, sara, _ = trio
+    e = _expense(ali, sara)
+    services.void_expense(ali, e, strict=True)
+    services.void_expense(ali, e, strict=True)  # a retried queued delete is a no-op
+
+
+def test_stale_edit_over_http_carries_details_in_the_envelope(trio, api) -> None:
+    ali, sara, _ = trio
+    old = _expense(ali, sara)
+    new = services.edit_expense(ali, old, amount=Money(2000))
+    url = reverse("expense-detail", args=[ali.circle_id, old.pk])
+    r = api.patch(url, {"description": "جدید"}, format="json")
+    assert r.status_code == 409
+    err = r.json()["error"]
+    assert err["code"] == "expense_stale" and err["details"] == {"replaced_by": str(new.pk)}
+    assert api.delete(url).status_code == 409
+    assert api.get(reverse("expense-detail", args=[ali.circle_id, new.pk])).status_code == 200
+
+
+def test_retried_edit_with_the_same_key_replays_instead_of_conflicting(trio, api) -> None:
+    ali, sara, _ = trio
+    old = _expense(ali, sara)
+    url = reverse("expense-detail", args=[ali.circle_id, old.pk])
+    first = api.patch(url, {"amount": 2000}, format="json", HTTP_IDEMPOTENCY_KEY="k-1")
+    again = api.patch(url, {"amount": 2000}, format="json", HTTP_IDEMPOTENCY_KEY="k-1")
+    assert first.status_code == again.status_code == 200 and first.json() == again.json()
+    assert Expense.objects.filter(circle=ali.circle).count() == 2
+    assert (
+        api.patch(url, {"amount": 2000}, format="json").status_code == 409
+    )  # a *new* edit is stale

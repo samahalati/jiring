@@ -1,6 +1,6 @@
 "use client";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { submitExpense } from "../offline";
+import { submitChange } from "../offline";
 import { api, unwrap } from "./client";
 import type { components } from "./schema";
 
@@ -162,20 +162,23 @@ export function useAddExpense(id: string) {
   const done = useInvalidateCircle(id);
   const userId = useMe().data?.id ?? "";
   return useMutation({
-    mutationFn: (body: ExpenseIn) => submitExpense(id, body, userId),
+    mutationFn: (body: ExpenseIn) => submitChange("add", id, body, userId),
     onSuccess: (r) => {
       if (!r.queued) done();
     },
   });
 }
 
-export function useVoidExpense(id: string) {
+/** Edit and delete go through the same queue as add: offline they wait on the device, and a change
+ * someone else made first comes back as a conflict instead of overwriting it. */
+export function useChangeExpense(id: string) {
   const done = useInvalidateCircle(id);
-  return useMutation({
-    mutationFn: async (expense_id: string) =>
-      unwrap(await api.DELETE("/api/v1/circles/{circle_id}/expenses/{expense_id}/", { params: { path: { circle_id: id, expense_id } } })),
-    onSuccess: done,
-  });
+  const userId = useMe().data?.id ?? "";
+  const run = (kind: "edit" | "void") => (v: { expense: string; body?: Partial<ExpenseIn> }) => submitChange(kind, id, v.body ?? {}, userId, v.expense);
+  const onSuccess = (r: { queued: boolean }) => {
+    if (!r.queued) done();
+  };
+  return { edit: useMutation({ mutationFn: run("edit"), onSuccess }), remove: useMutation({ mutationFn: run("void"), onSuccess }) };
 }
 
 export function useAddGuest(id: string) {

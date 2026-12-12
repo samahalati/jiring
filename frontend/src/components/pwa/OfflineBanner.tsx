@@ -10,11 +10,11 @@ export function OfflineBanner() {
   const rejected = pending.filter((i) => i.error).length;
   const waiting = pending.length - rejected;
   const text = !online
-    ? `آفلاین هستی؛ آنچه می‌بینی آخرین نسخه‌ی ذخیره‌شده است.${waiting ? ` ${faNum(waiting)} هزینه در صف است و با اتصال ثبت می‌شود.` : " هزینه‌ی جدید در صف می‌ماند و بعداً ثبت می‌شود."}`
+    ? `آفلاین هستی؛ آنچه می‌بینی آخرین نسخه‌ی ذخیره‌شده است.${waiting ? ` ${faNum(waiting)} تغییر در صف است و با اتصال ثبت می‌شود.` : " هزینه‌ی تازه یا ویرایش در صف می‌ماند و بعداً ثبت می‌شود."}`
     : waiting
-      ? `${faNum(waiting)} هزینه در حال همگام‌سازی است…`
+      ? `${faNum(waiting)} تغییر در حال همگام‌سازی است…`
       : rejected
-        ? `${faNum(rejected)} هزینه توسط سرور پذیرفته نشد؛ در برگه‌ی هزینه‌ها ببین.`
+        ? `${faNum(rejected)} تغییر به تصمیم تو نیاز دارد یا پذیرفته نشد؛ در برگه‌ی هزینه‌ها ببین.`
         : null;
   if (!text) return null;
   return (

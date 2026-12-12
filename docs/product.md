@@ -79,10 +79,10 @@ circle ledger, so money never has to be re-entered.
   4. **Web Push (opt-in per device)** mirroring the in-app notifications that already exist
      (expense added, settlement waiting/confirmed, recurring bill paused); tapping opens the right screen.
   5. **Logout wipes** the offline cache and the queue (shared phones).
-- **Why only add-expense is queued:** it is the one write that is append-only and commutative. Edits, voids and
-  settlements can conflict with what others did meanwhile; offline they are disabled with a clear message, not
-  silently queued.
-- **Later:** Background Sync API (not on iOS), offline edit with conflict UI, per-circle mute, quiet hours.
+- **Why only expense add/edit/delete are queued:** they are append-only (edit = void + replace), so staleness is
+  detectable exactly. Settlements and payments move money and need the server.
+- **Offline edit / delete (built):** same queue, same idempotency; an expense's id is its version (append-only), so a stale edit/delete returns `409 expense_stale` + what it became, and the item waits as a conflict (apply on the new version / drop). Also fixed: two concurrent edits could both replace the same expense.
+- **Later:** Background Sync API (not on iOS), field-level merge, per-circle mute, quiet hours.
 - **Not planned:** offline settle-up/payments (money movement needs the server).
 - **Verified vs not:** queue/sync/reload/logout are exercised in a real browser (Playwright `setOffline`). A real push subscription needs FCM/Mozilla/Apple, which headless CI cannot reach: the backend relay is tested with a fake sender and the browser side only for its UI contract, so **real device delivery has never been observed**.
 - **Known risk (honest):** Chrome on Android delivers Web Push through Google's FCM, which is unreliable from

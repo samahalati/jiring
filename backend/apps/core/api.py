@@ -20,7 +20,7 @@ from .exceptions import DomainError, ValidationFailed
 def exception_handler(exc: Exception, context: dict[str, Any]) -> Response | None:
     if isinstance(exc, DomainError):
         return Response(
-            {"error": {"code": exc.code, "message": exc.message, "details": None}},
+            {"error": {"code": exc.code, "message": exc.message, "details": exc.details}},
             status=exc.http_status,
         )
     response = drf_exception_handler(exc, context)

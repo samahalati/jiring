@@ -102,15 +102,20 @@ class ExpenseDetailView(APIView):
         me = _member(request, circle_id)
         ser = ExpenseInSerializer(data=request.data, partial=True)
         ser.is_valid(raise_exception=True)
-        expense = services.edit_expense(
-            me, selectors.get_expense(me.circle, expense_id), **ser.service_kwargs()
-        )
-        return Response(ExpenseSerializer(expense).data)
+
+        def edit() -> Response:
+            # keyed: a retry after a lost reply replays this result instead of reporting a conflict
+            expense = services.edit_expense(
+                me, selectors.get_expense(me.circle, expense_id), **ser.service_kwargs()
+            )
+            return Response(ExpenseSerializer(expense).data)
+
+        return idempotent(request, edit)
 
     @extend_schema(tags=TAG, responses={204: None})
     def delete(self, request: Request, circle_id: uuid.UUID, expense_id: uuid.UUID) -> Response:
         me = _member(request, circle_id)
-        services.void_expense(me, selectors.get_expense(me.circle, expense_id))
+        services.void_expense(me, selectors.get_expense(me.circle, expense_id), strict=True)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 

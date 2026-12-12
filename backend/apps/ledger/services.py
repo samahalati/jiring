@@ -13,7 +13,7 @@ from django.utils import timezone
 from apps.circles.models import Membership
 from apps.circles.permissions import Perm, can, require
 from apps.core.events import publish
-from apps.core.exceptions import NotFound, PermissionDenied, ValidationFailed
+from apps.core.exceptions import Conflict, NotFound, PermissionDenied, ValidationFailed
 from apps.core.money import MAX_RIALS, Money
 from apps.core.validation import clean_name
 
@@ -93,12 +93,27 @@ def add_expense(
     return expense
 
 
+def _stale(locked: Expense) -> Conflict:
+    """Expenses are append-only, so an expense's id *is* its version: if it was voided, someone
+    else changed it first, and `replaced_by` points at what it became (null = deleted)."""
+    successor = Expense.objects.filter(replaces=locked).values_list("pk", flat=True).first()
+    return Conflict(
+        "این هزینه در این فاصله تغییر کرده است",
+        code="expense_stale",
+        details={"replaced_by": str(successor) if successor else None},
+    )
+
+
 @transaction.atomic
-def void_expense(actor: Membership, expense: Expense) -> Expense:
+def void_expense(actor: Membership, expense: Expense, *, strict: bool = False) -> Expense:
+    """Void is idempotent. `strict` (a queued, possibly stale delete) additionally refuses to
+    silently delete when the expense was *replaced* by someone else's edit meanwhile."""
     if not _can_modify(actor, expense.created_by_id):
         raise PermissionDenied("فقط ثبت‌کننده یا مدیر می‌تواند هزینه را باطل کند")
     locked = Expense.objects.select_for_update().get(pk=expense.pk)
     if locked.voided_at:
+        if strict and Expense.objects.filter(replaces=locked).exists():
+            raise _stale(locked)
         return locked  # idempotent
     locked.voided_at = timezone.now()
     locked.save(update_fields=["voided_at", "updated_at"])
@@ -120,8 +135,14 @@ def void_expense(actor: Membership, expense: Expense) -> Expense:
 
 @transaction.atomic
 def edit_expense(actor: Membership, expense: Expense, **fields: object) -> Expense:
-    """Edit = void the old row + create a replacement linked to it (append-only history)."""
-    old = void_expense(actor, expense)
+    """Edit = void the old row + create a replacement linked to it (append-only history). Editing
+    something that is no longer current is a conflict, never a second replacement."""
+    if not _can_modify(actor, expense.created_by_id):
+        raise PermissionDenied("فقط ثبت‌کننده یا مدیر می‌تواند هزینه را ویرایش کند")
+    current = Expense.objects.select_for_update().get(pk=expense.pk)
+    if current.voided_at:
+        raise _stale(current)
+    old = void_expense(actor, current)
     base = {
         "description": old.description,
         "amount": Money(old.amount),

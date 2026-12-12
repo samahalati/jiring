@@ -26,7 +26,7 @@ describe("outbox", () => {
     const { box, send, onSynced } = setup();
     box.enqueue(item("a"));
     box.enqueue(item("b"));
-    expect(await box.flush("u1")).toEqual({ synced: 2, blocked: false });
+    expect(await box.flush("u1")).toEqual({ synced: 2, refused: 0, blocked: false });
     expect(send.mock.calls.map(([i]) => i.id)).toEqual(["a", "b"]);
     expect(box.list()).toEqual([]);
     expect(onSynced).toHaveBeenCalledTimes(2);
@@ -37,7 +37,7 @@ describe("outbox", () => {
     const { box, send } = setup(() => (up ? { kind: "ok" } : { kind: "retry" }));
     box.enqueue(item("a"));
     box.enqueue(item("b"));
-    expect(await box.flush("u1")).toEqual({ synced: 0, blocked: true });
+    expect(await box.flush("u1")).toEqual({ synced: 0, refused: 0, blocked: true });
     expect(send).toHaveBeenCalledTimes(1); // did not hammer the dead network with item b
     up = true;
     await box.flush("u1");
@@ -49,7 +49,7 @@ describe("outbox", () => {
     const { box } = setup((i) => (i.id === "bad" ? { kind: "reject", message: "دیگر عضو حلقه نیستی" } : { kind: "ok" }));
     box.enqueue(item("bad"));
     box.enqueue(item("good"));
-    expect(await box.flush("u1")).toEqual({ synced: 1, blocked: false });
+    expect(await box.flush("u1")).toEqual({ synced: 1, refused: 1, blocked: false });
     expect(box.list()).toHaveLength(1);
     expect(box.list()[0]).toMatchObject({ id: "bad", error: "دیگر عضو حلقه نیستی" });
     await box.flush("u1"); // rejected items are not retried forever
@@ -71,7 +71,7 @@ describe("outbox", () => {
     const { box, send } = setup(async () => (await gate, { kind: "ok" }));
     box.enqueue(item("a"));
     const first = box.flush("u1");
-    expect(await box.flush("u1")).toEqual({ synced: 0, blocked: false });
+    expect(await box.flush("u1")).toEqual({ synced: 0, refused: 0, blocked: false });
     release();
     await first;
     expect(send).toHaveBeenCalledTimes(1);
@@ -93,5 +93,31 @@ describe("outbox", () => {
     const { box } = setup();
     box.enqueue(item("a"));
     expect(box.list()).toBe(box.list());
+  });
+
+  it("turns a stale edit into a conflict that points at the new version, and never retries it", async () => {
+    const { box, send } = setup((i) => (i.target === "old" ? { kind: "conflict", message: "تغییر کرده", current: "new" } : { kind: "ok" }));
+    box.enqueue({ ...item("e1"), kind: "edit", target: "old" });
+    box.enqueue(item("a"));
+    expect(await box.flush("u1")).toEqual({ synced: 1, refused: 1, blocked: false }); // the add still goes through
+    expect(box.list()).toMatchObject([{ id: "e1", error: "تغییر کرده", conflict: { current: "new" } }]);
+    await box.flush("u1");
+    expect(send.mock.calls.filter(([i]) => i.id === "e1")).toHaveLength(1);
+  });
+
+  it("a newer change to the same expense replaces a waiting older one (edit, then delete)", () => {
+    const { box } = setup();
+    box.enqueue({ ...item("e1"), kind: "edit", target: "x" });
+    box.enqueue({ ...item("v1"), kind: "void", target: "x" });
+    box.enqueue({ ...item("e2"), kind: "edit", target: "y" });
+    expect(box.list().map((i) => i.id)).toEqual(["v1", "e2"]);
+  });
+
+  it("treats items stored before edit/delete existed as adds", async () => {
+    const { storage, send } = setup();
+    storage.setItem("jiring-outbox:v1", JSON.stringify([{ id: "old", userId: "u1", circleId: "c1", body: {}, createdAt: 1 }]));
+    const box = createOutbox({ storage, send });
+    await box.flush("u1");
+    expect(send.mock.calls[0]![0].kind ?? "add").toBe("add");
   });
 });
