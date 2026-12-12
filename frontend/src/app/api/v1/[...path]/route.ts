@@ -1,9 +1,11 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { backendFetch } from "@/lib/server/backend";
+import { forbidden, isCrossSite } from "@/lib/server/csrf";
 
 /** Same-origin proxy to the Django API: no CORS, tokens stay in httpOnly cookies.
  * The path is forwarded verbatim (Django requires the trailing slash). */
 async function proxy(req: NextRequest) {
+  if (isCrossSite(req)) return forbidden();
   const headers = new Headers();
   for (const h of ["content-type", "idempotency-key", "accept-language"]) {
     const v = req.headers.get(h);

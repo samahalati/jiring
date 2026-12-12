@@ -13,7 +13,12 @@ from .models import Trip
 PRODID = "-//Jiring//Safar//FA"
 
 
+# Control characters are dropped (a bare CR would start a new content line).
+_CONTROL = dict.fromkeys([*range(0, 9), *range(11, 32), 127])
+
+
 def _esc(text: str) -> str:
+    text = text.replace("\r\n", "\n").translate(_CONTROL)
     return text.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n")
 
 
