@@ -1,7 +1,7 @@
 "use client";
 import { faNum } from "@/lib/money";
 import Link from "next/link";
-import { useParams, useSearchParams } from "next/navigation";
+import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { BalancesPanel } from "@/components/circle/BalancesPanel";
 import { ExpenseSheet } from "@/components/circle/ExpenseSheet";
@@ -21,10 +21,14 @@ const TABS: { id: string; label: string; icon: IconName }[] = [
 
 function CircleView() {
   const { id } = useParams<{ id: string }>();
-  const payment = useSearchParams().get("payment");
+  const search = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const payment = search.get("payment");
   const circle = useCircle(id);
   const members = useMembers(id);
-  const [tab, setTab] = useState("expenses");
+  const tab = TABS.some((t) => t.id === search.get("tab")) ? (search.get("tab") as string) : "expenses";
+  const setTab = (id: string) => router.replace(`${pathname}?tab=${id}`, { scroll: false }); // tabs live in the URL: shareable, back-button safe
   const [adding, setAdding] = useState(false);
 
   if (circle.isLoading || members.isLoading) return <div className="grid place-items-center py-24"><Dots /></div>;
@@ -34,7 +38,7 @@ function CircleView() {
   return (
     <main className="grid gap-5">
       <div>
-        <Link href="/" className="mb-2 inline-flex items-center gap-1 text-sm text-ink-soft"><Icon name="back" size={16} className="rotate-180" /> همه‌ی حلقه‌ها</Link>
+        <Link href="/" className="mb-2 inline-flex items-center gap-1 text-sm text-ink-soft"><Icon name="back" size={16} /> همه‌ی حلقه‌ها</Link>
         <h1 className="display reveal text-4xl font-extrabold">{circle.data.name}</h1>
         <p className="text-sm text-ink-soft">{faNum(list.length)} عضو</p>
       </div>
@@ -56,10 +60,12 @@ function CircleView() {
         {tab === "summary" && <SummaryPanel circleId={id} members={list} />}
       </div>
 
-      <button onClick={() => setAdding(true)} aria-label="افزودن هزینه"
-        className="fixed bottom-6 end-6 z-40 grid size-16 place-items-center rounded-full bg-coral text-ink shadow-[0_14px_34px_-8px_rgb(255_79_112/0.8)] transition duration-300 ease-[var(--ease-spring)] hover:rounded-3xl hover:rotate-90 active:scale-90">
-        <Icon name="plus" size={28} />
-      </button>
+      <div className="pointer-events-none fixed inset-x-0 bottom-6 z-40 mx-auto flex max-w-3xl px-4 sm:px-6">
+        <button onClick={() => setAdding(true)} aria-label="افزودن هزینه"
+          className="pointer-events-auto ms-auto grid size-16 place-items-center rounded-full bg-coral text-ink shadow-[0_14px_34px_-8px_rgb(255_79_112/0.8)] transition duration-300 ease-[var(--ease-spring)] hover:rounded-3xl hover:rotate-90 active:scale-90">
+          <Icon name="plus" size={28} />
+        </button>
+      </div>
       {adding && <ExpenseSheet circleId={id} members={list} open onClose={() => setAdding(false)} />}
     </main>
   );

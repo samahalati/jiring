@@ -112,3 +112,13 @@ def test_kavenegar_adapter_builds_the_lookup_request() -> None:
     params = dict(seen[0].url.params)
     assert seen[0].url.path == "/v1/KEY/verify/lookup.json"
     assert params == {"receptor": PHONE, "token": "123456", "template": "jiring-otp"}
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("persian", [True, False])
+def test_code_typed_with_persian_digits_is_accepted(persian: bool) -> None:
+    services.request_otp("۰۹۱۲۱۲۳۴۵۶۷")  # Persian phone digits too
+    code = _issued_code()
+    typed = code.translate(str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")) if persian else code
+    user, _ = services.verify_otp("0912 123 4567", f" {typed} ")
+    assert user.phone == E164

@@ -14,7 +14,7 @@ export const faNum = (n: number): string =>
 /** Wrapped in RTL isolates so the sign and unit never jump around inside mixed-direction text. */
 export function formatToman(rials: number, opts: { sign?: boolean } = {}): string {
   const sign = rials < 0 ? "−" : opts.sign && rials > 0 ? "+" : "";
-  return `\u2067${sign}${faNum(Math.round(Math.abs(rials) / 10))} تومان\u2069`;
+  return `\u2067\u2066${sign}${faNum(Math.round(Math.abs(rials) / 10))}\u2069 تومان\u2069`;
 }
 
 /** "۱۲٬۵۰۰" / "12,500" / "12500" → 12500 (returns 0 for junk). */

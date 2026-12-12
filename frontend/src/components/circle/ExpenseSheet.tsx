@@ -28,6 +28,7 @@ export function ExpenseSheet({ circleId, members, open, onClose }: { circleId: s
   const [payer, setPayer] = useState(me?.id ?? "");
   const [draft, setDraft] = useState<SplitDraft>({ mode: "equal", included: Object.fromEntries(ids.map((i) => [i, true])), values: {} });
 
+  const [showProblem, setShowProblem] = useState(false);
   const total = toRial(parseToman(amountText));
   const shares = previewSplit(total, ids, draft);
   const problem = total <= 0 ? "مبلغ را وارد کنید" : !description.trim() ? "توضیح را بنویسید" : validateSplit(total, ids, draft);
@@ -37,7 +38,7 @@ export function ExpenseSheet({ circleId, members, open, onClose }: { circleId: s
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (problem) return;
+    if (problem) return setShowProblem(true);
     const body: ExpenseIn = {
       description,
       amount: total,
@@ -109,10 +110,12 @@ export function ExpenseSheet({ circleId, members, open, onClose }: { circleId: s
           </ul>
         </fieldset>
 
-        {add.error && <p role="alert" className="text-sm text-coral-deep">{add.error.message}</p>}
-        <Button type="submit" size="lg" loading={add.isPending} disabled={!!problem}>
-          {problem ?? `ثبت ${formatToman(total)}`}
-        </Button>
+        {(add.error || (showProblem && problem)) && <p role="alert" className="text-sm text-coral-deep">{add.error?.message ?? problem}</p>}
+        <div className="sticky -bottom-5 -mx-1 bg-gradient-to-t from-white/90 via-white/70 to-transparent px-1 pb-1 pt-4 sm:-bottom-7">
+          <Button type="submit" size="lg" className="w-full" loading={add.isPending}>
+            {total > 0 ? `ثبت ${formatToman(total)}` : "ثبت هزینه"}
+          </Button>
+        </div>
       </form>
     </Sheet>
   );

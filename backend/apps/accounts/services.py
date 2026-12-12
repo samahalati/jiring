@@ -12,7 +12,7 @@ from django.db import transaction
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.core.exceptions import RateLimited, ValidationFailed
-from apps.core.phone import InvalidPhoneNumber, normalize_phone
+from apps.core.phone import InvalidPhoneNumber, normalize_phone, to_ascii_digits
 
 from .models import User
 from .tasks import send_otp_sms
@@ -52,7 +52,9 @@ def request_otp(phone: str) -> None:
     if _bump(_key("hourly", phone), 3600) > cfg["MAX_REQUESTS_PER_HOUR"]:
         raise RateLimited("تعداد درخواست‌ها بیش از حد مجاز است", code="otp_hourly_limit")
 
-    code = "".join(secrets.choice("0123456789") for _ in range(cfg["LENGTH"]))
+    code = settings.OTP_FIXED_CODE or "".join(
+        secrets.choice("0123456789") for _ in range(cfg["LENGTH"])
+    )
     cache.set(_key("code", phone), _digest(phone, code), cfg["TTL_SECONDS"])
     cache.delete(_key("attempts", phone))
     send_otp_sms.delay(phone, code)
@@ -61,6 +63,7 @@ def request_otp(phone: str) -> None:
 def verify_otp(phone: str, code: str) -> tuple[User, dict[str, str]]:
     """Check the code; on success create the user on first login and return JWTs."""
     phone, cfg = _normalize(phone), _cfg()
+    code = to_ascii_digits(code).strip()
     attempts_key = _key("attempts", phone)
     if _bump(attempts_key, cfg["TTL_SECONDS"]) > cfg["MAX_VERIFY_ATTEMPTS"]:
         cache.delete(_key("code", phone))

@@ -5,6 +5,7 @@ import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { api, ApiError, unwrap } from "@/lib/api/client";
+import { formatPhone, onlyDigits, toFa } from "@/lib/digits";
 
 function LoginForm() {
   const router = useRouter();
@@ -29,12 +30,14 @@ function LoginForm() {
 
   const sendCode = () =>
     run(async () => {
-      unwrap(await api.POST("/api/v1/auth/otp/request/", { body: { phone } }));
+      if (phone.length < 11) throw new ApiError("شماره موبایل باید ۱۱ رقم باشد، مثل ۰۹۱۲۳۴۵۶۷۸۹", "phone", 0);
+      unwrap(await api.POST("/api/v1/auth/otp/request/", { body: { phone } })); // `phone` is ASCII digits
       setStep("code");
     });
 
   const verify = () =>
     run(async () => {
+      if (code.length < 6) throw new ApiError("کد ۶ رقمی را کامل وارد کن", "code", 0);
       const res = await fetch("/api/session", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ phone, code }) });
       if (!res.ok) throw new ApiError(((await res.json()) as { error?: { message?: string } }).error?.message ?? "کد نادرست است", "otp", res.status);
       router.replace(next);
@@ -42,7 +45,7 @@ function LoginForm() {
     });
 
   return (
-    <main className="mx-auto grid min-h-dvh max-w-md content-center gap-8 px-5 py-10">
+    <main className="mx-auto grid min-h-dvh w-full max-w-md grid-cols-[minmax(0,1fr)] content-center gap-8 px-5 py-10">
       <div className="reveal mx-auto w-72 text-ink sm:w-80">
         <Logo />
       </div>
@@ -56,15 +59,15 @@ function LoginForm() {
         <div>
           <h1 className="display text-3xl font-extrabold">{step === "phone" ? "خوش آمدی" : "کد را وارد کن"}</h1>
           <p className="mt-1 text-sm text-ink-soft">
-            {step === "phone" ? "شماره موبایلت را بنویس تا کد تأیید برایت پیامک شود." : `کد ۶ رقمی به ${phone} فرستاده شد.`}
+            {step === "phone" ? "شماره موبایلت را بنویس تا کد تأیید برایت پیامک شود." : `کد ۶ رقمی به ${formatPhone(phone)} فرستاده شد.`}
           </p>
         </div>
         {step === "phone" ? (
-          <Field label="شماره موبایل" inputMode="tel" autoComplete="tel" dir="ltr" placeholder="09123456789" value={phone} onChange={(e) => setPhone(e.target.value)} error={error} autoFocus />
+          <Field label="شماره موبایل" inputMode="numeric" autoComplete="tel-national" dir="ltr" placeholder={toFa("0912 345 6789")} value={formatPhone(phone)} onChange={(e) => setPhone(onlyDigits(e.target.value, 11))} error={error} autoFocus className="[&_input]:text-center [&_input]:text-xl [&_input]:tracking-wider" />
         ) : (
-          <Field label="کد تأیید" inputMode="numeric" autoComplete="one-time-code" dir="ltr" maxLength={8} className="[&_input]:text-center [&_input]:text-2xl [&_input]:tracking-[0.5em]" value={code} onChange={(e) => setCode(e.target.value)} error={error} autoFocus />
+          <Field label="کد تأیید" inputMode="numeric" autoComplete="one-time-code" dir="ltr" className="[&_input]:text-center [&_input]:text-2xl [&_input]:tracking-[0.5em]" value={toFa(code)} onChange={(e) => setCode(onlyDigits(e.target.value, 6))} error={error} autoFocus />
         )}
-        <Button type="submit" size="lg" loading={busy} disabled={step === "phone" ? phone.length < 10 : code.length < 4}>
+        <Button type="submit" size="lg" loading={busy}>
           {step === "phone" ? "دریافت کد" : "ورود"}
         </Button>
         {step === "code" && (

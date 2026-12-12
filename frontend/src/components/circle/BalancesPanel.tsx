@@ -3,6 +3,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { Dots } from "@/components/ui/Dots";
 import { Empty } from "@/components/ui/Empty";
+import { ErrorState } from "@/components/ui/ErrorState";
 import { Icon } from "@/components/ui/Icon";
 import {
   type Member, type Settlement, useBalances, usePayOnline, usePlan, useRecordSettlement, useSettlementAction, useSettlements,
@@ -29,6 +30,7 @@ export function BalancesPanel({ circleId, members }: { circleId: string; members
   }
 
   if (balances.isLoading) return <div className="grid place-items-center py-12"><Dots /></div>;
+  if (balances.error) return <ErrorState message={balances.error.message} onRetry={() => balances.refetch()} />;
   return (
     <section className="grid gap-6">
       <div className="glass animate-pop grid gap-1 rounded-[2rem] p-6 text-center">

@@ -127,6 +127,8 @@ PAYMENT_GATEWAY = env("PAYMENT_GATEWAY", default="fake")  # fake | zarinpal
 ZARINPAL_MERCHANT_ID = env("ZARINPAL_MERCHANT_ID", default="")
 ZARINPAL_SANDBOX = env.bool("ZARINPAL_SANDBOX", default=True)
 FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:3000")
+# Demo/e2e only: a fixed OTP so demos need no SMS. Refused outside DEBUG (see prod.py).
+OTP_FIXED_CODE = env("OTP_FIXED_CODE", default="")
 SMS_BACKEND = env("SMS_BACKEND", default="console")  # console | kavenegar
 KAVENEGAR_API_KEY = env("KAVENEGAR_API_KEY", default="")
 KAVENEGAR_OTP_TEMPLATE = env("KAVENEGAR_OTP_TEMPLATE", default="jiring-otp")
