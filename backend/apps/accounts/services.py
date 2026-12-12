@@ -9,6 +9,7 @@ import secrets
 from django.conf import settings
 from django.core.cache import cache
 from django.db import transaction
+from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.core.exceptions import RateLimited, ValidationFailed
@@ -84,3 +85,11 @@ def update_profile(user: User, *, display_name: str) -> User:
     user.display_name = display_name.strip()
     user.save(update_fields=["display_name", "updated_at"])
     return user
+
+
+def logout(refresh: str) -> None:
+    """Blacklist the refresh token. Idempotent: an invalid/expired token is already unusable."""
+    try:
+        RefreshToken(refresh).blacklist()  # type: ignore[arg-type]
+    except TokenError:
+        return

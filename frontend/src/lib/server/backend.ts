@@ -14,6 +14,14 @@ export async function setTokens(t: { access: string; refresh?: string }) {
 
 export async function clearTokens() {
   const jar = await cookies();
+  const refresh = jar.get("refresh")?.value;
+  // Revoke server-side too; best effort (the cookie is cleared regardless).
+  if (refresh)
+    await fetch(`${BACKEND}/api/v1/auth/logout/`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ refresh }),
+    }).catch(() => undefined);
   jar.delete("access");
   jar.delete("refresh");
 }

@@ -122,3 +122,39 @@ def test_code_typed_with_persian_digits_is_accepted(persian: bool) -> None:
     typed = code.translate(str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")) if persian else code
     user, _ = services.verify_otp("0912 123 4567", f" {typed} ")
     assert user.phone == E164
+
+
+def _login(anon: APIClient) -> dict[str, str]:
+    anon.post(reverse("otp-request"), {"phone": PHONE})
+    return dict(anon.post(reverse("otp-verify"), {"phone": PHONE, "code": _issued_code()}).data)
+
+
+@pytest.mark.django_db
+def test_rotated_refresh_token_cannot_be_replayed(anon: APIClient) -> None:
+    old = _login(anon)["refresh"]
+    first = anon.post(reverse("token-refresh"), {"refresh": old})
+    assert first.status_code == 200 and first.data["refresh"] != old
+    replay = anon.post(reverse("token-refresh"), {"refresh": old})
+    assert replay.status_code == 401  # stolen-then-rotated token is dead
+
+
+@pytest.mark.django_db
+def test_logout_revokes_refresh_and_is_idempotent(anon: APIClient) -> None:
+    refresh = _login(anon)["refresh"]
+    assert anon.post(reverse("logout"), {"refresh": refresh}).status_code == 204
+    assert anon.post(reverse("logout"), {"refresh": refresh}).status_code == 204
+    assert anon.post(reverse("logout"), {"refresh": "garbage"}).status_code == 204
+    assert anon.post(reverse("token-refresh"), {"refresh": refresh}).status_code == 401
+
+
+@pytest.mark.django_db
+def test_otp_endpoints_are_throttled_per_ip(
+    anon: APIClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from rest_framework.throttling import ScopedRateThrottle
+
+    monkeypatch.setattr(ScopedRateThrottle, "THROTTLE_RATES", {"otp": "2/min"})
+    codes = [
+        anon.post(reverse("otp-request"), {"phone": f"0912123456{i}"}).status_code for i in range(3)
+    ]
+    assert codes == [204, 204, 429]
