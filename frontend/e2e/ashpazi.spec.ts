@@ -15,10 +15,13 @@ test.describe("owner cooks by today's prices", () => {
   test("recipes are cheapest first and the budget filter narrows them", async ({ page }) => {
     await openCook(page);
     const titles = page.getByRole("list").first().getByRole("listitem");
-    await expect(titles.first()).toBeVisible();
     const perServing = async () =>
       (await titles.allInnerTexts()).map((t) => Number(toEn(t.match(/⁦([۰-۹٬]+)⁩/)![1]!).replace(/٬/g, "")));
-    const sorted = await perServing();
+    let sorted: number[] = [];
+    await expect(async () => {
+      sorted = await perServing();
+      expect(sorted.length).toBeGreaterThan(3); // wait until the whole list has rendered
+    }).toPass();
     expect(sorted).toEqual([...sorted].sort((a, b) => a - b)); // cheapest first
     const all = sorted.length;
     await page.getByRole("button", { name: /تا نفری ۵۰٬۰۰۰/ }).click();
