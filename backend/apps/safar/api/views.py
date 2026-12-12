@@ -2,6 +2,8 @@ import uuid
 from datetime import date
 from typing import cast
 
+from django.http import HttpResponse
+from django.utils import timezone
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import status
 from rest_framework.request import Request
@@ -12,7 +14,7 @@ from apps.accounts.models import User
 from apps.circles import selectors as circles
 from apps.core.api import validated
 from apps.core.exceptions import ValidationFailed
-from apps.safar import nowruz, selectors, services, templates
+from apps.safar import ics, nowruz, selectors, services, templates
 from apps.safar.models import ItineraryItem, PackingItem, Reservation, Trip
 
 from .crud import TAG, child_views, trip_of
@@ -100,6 +102,16 @@ class PollListView(APIView):
         return Response(data, status=status.HTTP_201_CREATED)
 
 
+class PollDetailView(APIView):
+    @extend_schema(tags=TAG, responses={204: None})
+    def delete(
+        self, request: Request, circle_id: uuid.UUID, trip_id: uuid.UUID, pk: uuid.UUID
+    ) -> Response:
+        me, trip = trip_of(request, circle_id, trip_id)
+        services.delete_poll(me, selectors.get_poll(trip, pk))
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
 class PollVoteView(APIView):
     @extend_schema(tags=TAG, request=VoteSerializer, responses=PollSerializer)
     def post(
@@ -120,6 +132,17 @@ class PollCloseView(APIView):
         me, trip = trip_of(request, circle_id, trip_id)
         services.close_poll(me, selectors.get_poll(trip, pk))
         return Response(PollSerializer(selectors.get_poll(trip, pk), context={"me": me}).data)
+
+
+class TripCalendarView(APIView):
+    @extend_schema(tags=TAG, responses={(200, "text/calendar"): bytes})
+    def get(self, request: Request, circle_id: uuid.UUID, trip_id: uuid.UUID) -> HttpResponse:
+        _, trip = trip_of(request, circle_id, trip_id)
+        response = HttpResponse(
+            ics.trip_calendar(trip, timezone.now()), content_type="text/calendar; charset=utf-8"
+        )
+        response["Content-Disposition"] = 'attachment; filename="trip.ics"'
+        return response
 
 
 class PackingSuggestView(APIView):

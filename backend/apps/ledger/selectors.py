@@ -28,6 +28,7 @@ class ExpenseFilter:
     date_from: date | None = None
     date_to: date | None = None
     q: str | None = None
+    tag: str | None = None
     include_voided: bool = False
 
 
@@ -47,6 +48,8 @@ def expenses(circle: Circle, f: ExpenseFilter = ExpenseFilter()) -> QuerySet[Exp
         qs = qs.filter(spent_on__lte=f.date_to)
     if f.q:
         qs = qs.filter(description__icontains=f.q)
+    if f.tag:
+        qs = qs.filter(tag=f.tag)
     return qs
 
 
@@ -76,6 +79,14 @@ def export_rows(circle: Circle, chunk: int = 2000) -> Iterator[tuple[Any, ...]]:
                 into[e].append(m)
         for pk, *rest in batch:
             yield (*rest, payers[pk], shares[pk])
+
+
+def paid_with_tag(circle: Circle, tag: str) -> list[dict[str, Any]]:
+    """Who actually paid for the expenses carrying `tag` (rows: member, total), biggest first."""
+    live = ExpensePayer.objects.filter(
+        expense__circle=circle, expense__tag=tag, expense__voided_at__isnull=True
+    )
+    return _rows(_sum_by_member(live))
 
 
 def get_expense(circle: Circle, expense_id: uuid.UUID) -> Expense:

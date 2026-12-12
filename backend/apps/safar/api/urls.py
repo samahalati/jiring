@@ -21,6 +21,8 @@ urlpatterns = [
         name="reservation-share",
     ),
     path(D + "polls/", v.PollListView.as_view(), name="poll-list"),
+    path(D + "calendar.ics", v.TripCalendarView.as_view(), name="trip-calendar"),
+    path(D + "polls/<uuid:pk>/", v.PollDetailView.as_view(), name="poll-detail"),
     path(D + "polls/<uuid:pk>/vote/", v.PollVoteView.as_view(), name="poll-vote"),
     path(D + "polls/<uuid:pk>/close/", v.PollCloseView.as_view(), name="poll-close"),
 ]

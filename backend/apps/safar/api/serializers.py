@@ -23,6 +23,11 @@ class TripCreateSerializer(TripSerializer):
         fields = (*TripSerializer.Meta.fields, "with_packing")
 
 
+class MemberTotalSerializer(serializers.Serializer[None]):
+    member = serializers.UUIDField()
+    total = serializers.IntegerField()
+
+
 class TripSummarySerializer(serializers.Serializer[None]):
     budget = serializers.IntegerField(allow_null=True)
     planned = serializers.IntegerField()
@@ -32,6 +37,7 @@ class TripSummarySerializer(serializers.Serializer[None]):
     planned_days = serializers.IntegerField()
     packing_total = serializers.IntegerField()
     packing_done = serializers.IntegerField()
+    paid_by = MemberTotalSerializer(many=True)
 
 
 class TripDetailSerializer(TripSerializer):

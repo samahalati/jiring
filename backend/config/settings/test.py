@@ -1,4 +1,5 @@
 from .base import *  # noqa: F403
+from .base import env
 
 SECRET_KEY = "test-secret"  # noqa: S105
 # sqlite in memory by default (fast); CI also runs the suite on Postgres via TEST_DATABASE_URL.

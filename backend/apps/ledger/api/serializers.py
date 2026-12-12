@@ -22,7 +22,7 @@ class ExpenseSerializer(serializers.ModelSerializer[Expense]):
     class Meta:
         model = Expense
         fields = (
-            "id", "description", "amount", "category", "spent_on", "note", "created_by",
+            "id", "description", "amount", "category", "tag", "spent_on", "note", "created_by",
             "split_kind", "split_input", "voided", "replaces", "payers", "shares", "created_at",
         )  # fmt: skip
 

@@ -214,3 +214,83 @@ def test_summary_query_count_is_constant(team, trip, django_assert_max_num_queri
         )
     with django_assert_max_num_queries(5):
         selectors.summary(trip)
+
+
+def test_editing_a_trip_expense_keeps_its_trip_tag(team, trip) -> None:
+    from apps.ledger import services as ledger_services
+
+    villa = services.save_child(
+        team["owner"], trip, Reservation, {"title": "ویلا", "amount": 9_000}
+    )
+    expense = services.share_reservation_cost(team["owner"], villa).expense
+    edited = ledger_services.edit_expense(team["owner"], expense, description="ویلای لب دریا")
+    assert edited.tag == trip.tag
+    assert ledger.spent_with_tag(trip.circle, trip.tag) == 9_000  # still counted, once
+
+
+def test_summary_tells_who_paid_for_the_trip(team, trip) -> None:
+    villa = services.save_child(
+        team["owner"], trip, Reservation, {"title": "ویلا", "amount": 9_000}
+    )
+    services.share_reservation_cost(team["member"], villa)
+    paid = selectors.summary(trip)["paid_by"]
+    assert [(str(r["member"]), r["total"]) for r in paid] == [(str(team["member"].pk), 9_000)]
+
+
+def test_expense_list_can_be_filtered_by_trip_tag(team, trip) -> None:
+    villa = services.save_child(
+        team["owner"], trip, Reservation, {"title": "ویلا", "amount": 9_000}
+    )
+    services.share_reservation_cost(team["owner"], villa)
+    client = APIClient()
+    client.force_authenticate(team["owner"].user)
+    url = reverse("expense-list", args=[trip.circle_id])
+    assert len(client.get(url, {"tag": trip.tag}).data["results"]) == 1
+    assert client.get(url, {"tag": "trip:other"}).data["results"] == []
+    assert client.get(url).data["results"][0]["tag"] == trip.tag
+
+
+def test_ics_export_is_valid_escaped_and_folded(team, trip) -> None:
+    services.save_child(
+        team["owner"], trip, ItineraryItem,
+        {"day": dt.date(2026, 3, 22), "title": "کاخ; ساحل, شب\nخوش " + "x" * 90, "place": "رامسر"},
+    )  # fmt: skip
+    client = APIClient()
+    client.force_authenticate(team["viewer"].user)
+    res = client.get(reverse("trip-calendar", args=[trip.circle_id, trip.pk]))
+    assert res.status_code == 200 and res["Content-Type"].startswith("text/calendar")
+    text = res.content.decode()
+    assert text.startswith("BEGIN:VCALENDAR\r\n") and text.endswith("END:VCALENDAR\r\n")
+    assert text.count("BEGIN:VEVENT") == text.count("END:VEVENT") == 2
+    assert "DTSTART;VALUE=DATE:20260321" in text and "DTEND;VALUE=DATE:20260326" in text
+    assert all(len(line.encode()) <= 75 for line in text.split("\r\n"))
+    unfolded = text.replace("\r\n ", "")
+    bs = chr(92)
+    assert all(bs + c in unfolded for c in ";,n")
+
+
+def test_poll_can_be_deleted_by_author_or_admin_only(team, trip) -> None:
+    mine = services.create_poll(team["member"], trip, question="؟", options=["الف", "ب"])
+    other = services.create_poll(team["owner"], trip, question="؟؟", options=["الف", "ب"])
+    with pytest.raises(PermissionDenied):
+        services.delete_poll(team["member"], other)
+    services.delete_poll(team["member"], mine)
+    services.delete_poll(team["owner"], other)
+    assert not trip.polls.exists()
+    with pytest.raises(PermissionDenied):
+        services.delete_poll(
+            team["viewer"],
+            services.create_poll(team["owner"], trip, question="؟", options=["a", "b"]),
+        )
+
+
+def test_sharing_a_reservation_notifies_the_other_participants(team, trip) -> None:
+    villa = services.save_child(
+        team["owner"], trip, Reservation, {"title": "ویلا", "amount": 9_000}
+    )
+    services.share_reservation_cost(team["owner"], villa)
+    dispatch_pending()
+    assert Notification.objects.filter(user=team["member"].user, kind="reservation_shared").exists()
+    assert not Notification.objects.filter(
+        user=team["owner"].user, kind="reservation_shared"
+    ).exists()
