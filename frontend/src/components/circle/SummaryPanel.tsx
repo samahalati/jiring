@@ -31,7 +31,7 @@ export function SummaryPanel({ circleId, members }: { circleId: string; members:
           return (
             <div key={c.category} className="grid gap-1">
               <p className="flex items-center gap-2 text-sm"><Icon name={cat.icon} size={16} /> {cat.label}<span className="ms-auto tabular-nums">{formatToman(c.total)} · {faNum(pct)}٪</span></p>
-              <div className="h-2.5 overflow-hidden rounded-full bg-sunken"><div className="h-full rounded-full bg-coral transition-[width] duration-700 ease-[var(--ease-glide)]" style={{ width: `${pct}%` }} /></div>
+              <div className="h-2.5 overflow-hidden rounded-full bg-sunken"><div className="h-full rounded-full bg-brand transition-[width] duration-700 ease-[var(--ease-glide)]" style={{ width: `${pct}%` }} /></div>
             </div>
           );
         })}

@@ -28,7 +28,7 @@ export function RecipeSheet({ circleId, recipe, canEdit, onPlan, onClose }: { ci
         </div>
         <div className="grid grid-cols-2 gap-3 text-center" aria-live="polite">
           <div className="surface rounded-2xl p-3"><p className="text-xs text-ink-soft">جمع هزینه</p><p className="font-bold">{formatToman(r.total)}</p></div>
-          <div className="surface rounded-2xl p-3"><p className="text-xs text-ink-soft">هر نفر</p><p className="font-bold text-coral-deep">{formatToman(r.per_serving)}</p></div>
+          <div className="surface rounded-2xl p-3"><p className="text-xs text-ink-soft">هر نفر</p><p className="font-bold text-brand-deep">{formatToman(r.per_serving)}</p></div>
         </div>
         <ul className="grid gap-1.5" aria-label="مواد لازم">
           {r.lines.map((l) => (
@@ -38,14 +38,14 @@ export function RecipeSheet({ circleId, recipe, canEdit, onPlan, onClose }: { ci
             </li>
           ))}
         </ul>
-        {r.missing.length > 0 && <p role="note" className="rounded-2xl bg-coral-tint px-3 py-2 text-xs text-coral-deep">قیمت {r.missing.join("، ")} ثبت نشده؛ هزینه‌ی واقعی کمی بیشتر است.</p>}
+        {r.missing.length > 0 && <p role="note" className="rounded-2xl bg-rose-tint px-3 py-2 text-xs text-rose-deep">قیمت {r.missing.join("، ")} ثبت نشده؛ هزینه‌ی واقعی کمی بیشتر است.</p>}
         {recipe.steps && <p className="whitespace-pre-line text-sm leading-7">{recipe.steps}</p>}
         <div className="flex flex-wrap items-center gap-2">
           {canEdit && <Button onClick={() => onPlan(r, servings)}><Icon name="calendar" size={16} /> به برنامه اضافه کن</Button>}
           {canEdit && !recipe.is_public && <Button variant="surface" onClick={() => setEditing(true)}><Icon name="edit" size={16} /> ویرایش</Button>}
           {canEdit && !recipe.is_public && <InlineConfirm icon={<Icon name="trash" size={14} />} label="حذف" confirmLabel="بله، حذف شود" onConfirm={() => remove.mutate(recipe.id, { onSuccess: onClose })} />}
         </div>
-        {remove.error && <p role="alert" className="text-sm text-coral-deep">{remove.error.message}</p>}
+        {remove.error && <p role="alert" className="text-sm text-rose-deep">{remove.error.message}</p>}
       </div>
     </Sheet>
   );

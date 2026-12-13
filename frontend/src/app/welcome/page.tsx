@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   description: "دنگ دوستانه، برنامه‌ی سفر و آشپزی خانواده: همه در یک حلقه، با تومان و تاریخ شمسی.",
 };
 
-const cta = "inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-coral px-6 text-base font-bold text-ink transition active:scale-[0.98] hover:bg-coral-deep hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
+const cta = "inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-rose px-6 text-base font-bold text-ink transition active:scale-[0.98] hover:bg-rose-deep hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
 const SCENARIOS: { icon: IconName; name: string; quote: string; points: string[] }[] = [
   { icon: "wallet", name: "دنگی", quote: "«ویلا را من حساب کردم؛ چه کسی چقدر بدهکار است؟»", points: ["تقسیم مساوی، سهمی، درصدی یا مبلغ دقیق", "کمترین تعداد انتقال برای تسویه", "پرداخت با زرین‌پال و خروجی اکسل"] },
@@ -64,7 +64,7 @@ export default function Welcome() {
         <ol className="grid gap-4 md:grid-cols-3">
           {STEPS.map(([n, t, d]) => (
             <li key={n} className="surface flex gap-4 rounded-3xl p-5">
-              <span className="display grid size-11 shrink-0 place-items-center rounded-full bg-coral text-xl">{n}</span>
+              <span className="display grid size-11 shrink-0 place-items-center rounded-full bg-rose text-xl text-ink">{n}</span>
               <span><span className="block font-bold">{t}</span><span className="text-sm text-ink-soft">{d}</span></span>
             </li>
           ))}
@@ -74,7 +74,7 @@ export default function Welcome() {
       <section aria-label="چرا جیرینگ" className="grid gap-3 sm:grid-cols-3">
         {[["users", "نقش‌ها", "مدیر، عضو و ناظر: هر کس فقط کار خودش را می‌کند."], ["coins", "تومان و شمسی", "همه‌چیز فارسی، راست‌به‌چپ و با رقم‌های فارسی."], ["check", "بدون دوباره‌کاری", "خرید آشپزی یا رزرو سفر، خودش در دفتر دنگ ثبت می‌شود."]].map(([i, t, d]) => (
           <div key={t} className="surface flex items-start gap-3 rounded-3xl p-4">
-            <Icon name={i as IconName} className="mt-0.5 shrink-0 text-coral-deep" />
+            <Icon name={i as IconName} className="mt-0.5 shrink-0 text-brand-deep" />
             <p className="text-sm"><b>{t}.</b> {d}</p>
           </div>
         ))}

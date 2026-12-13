@@ -32,7 +32,7 @@ export function TripsPanel({ circleId, members }: { circleId: string; members: M
     <section className="grid gap-4">
       {canEdit && (
         <div className="surface relative overflow-hidden rounded-3xl p-5">
-          <div className="pointer-events-none absolute -end-6 -top-6 size-28 rounded-full bg-coral-tint blur-2xl" />
+          <div className="pointer-events-none absolute -end-6 -top-6 size-28 rounded-full bg-brand-tint blur-2xl" />
           <p className="text-sm text-ink-soft">هر وقت، هر جا</p>
           <p className="display mb-3 text-xl">سفر بعدی‌تان را برنامه‌ریزی کنید</p>
           <div className="flex flex-wrap gap-2">
@@ -62,7 +62,7 @@ export function TripsPanel({ circleId, members }: { circleId: string; members: M
                     <span className="block truncate text-xs text-ink-soft">{t.destination || k.label} · {jalaliShort(t.start_date)} تا {jalaliShort(t.end_date)} · {faNum(inclusiveDays(t.start_date, t.end_date))} روز</span>
                     {t.budget != null && <span className="block text-xs text-ink-soft">بودجه: {formatToman(t.budget)}</span>}
                   </span>
-                  <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold ${c.tone === "now" ? "bg-mint-tint text-mint" : c.tone === "past" ? "bg-ink/10 text-ink-soft" : "bg-coral-tint text-coral-deep"}`}>{c.text}</span>
+                  <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold ${c.tone === "now" ? "bg-mint-tint text-mint" : c.tone === "past" ? "bg-ink/10 text-ink-soft" : "bg-brand-tint text-brand-deep"}`}>{c.text}</span>
                 </Link>
               </li>
             );

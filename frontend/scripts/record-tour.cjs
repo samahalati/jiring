@@ -21,6 +21,9 @@ const pause = (p, ms = 1100) => p.waitForTimeout(ms);
 
   await page.goto("http://localhost:3000/"); await pause(page);
   await page.getByRole("link", { name: /خانه‌ی مشترک/ }).first().click(); await pause(page, 1800);
+  await page.getByRole("region", { name: "تقویم ماه" }).scrollIntoViewIfNeeded(); await pause(page, 1200);
+  await page.locator("[aria-current=date]").click(); await pause(page, 1600);
+  await page.keyboard.press("Escape"); await pause(page, 600);
   await tab("هزینه‌ها");
   await page.getByRole("button", { name: "افزودن هزینه" }).click(); await pause(page, 700);
   await page.getByLabel("مبلغ (تومان)").pressSequentially(toFa("640000"), { delay: 90 });

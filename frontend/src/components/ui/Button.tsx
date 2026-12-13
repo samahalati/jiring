@@ -2,17 +2,16 @@
 import { forwardRef } from "react";
 import { Dots } from "./Dots";
 
-type Variant = "primary" | "ghost" | "danger" | "surface" | "accent";
+type Variant = "primary" | "ghost" | "danger" | "surface";
 const base =
   "relative inline-flex items-center justify-center gap-2 font-bold select-none whitespace-nowrap " +
   "transition-[transform,background,color,border-color] duration-150 " +
   "disabled:opacity-50 disabled:pointer-events-none active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 const variants: Record<Variant, string> = {
-  primary: "bg-ink text-white hover:bg-ink-2",
-  accent: "bg-coral text-ink hover:bg-coral-deep hover:text-white",
+  primary: "bg-brand text-white hover:bg-brand-deep",
   surface: "surface text-ink hover:bg-sunken",
   ghost: "text-ink hover:bg-sunken",
-  danger: "bg-coral-deep text-white hover:bg-ink",
+  danger: "bg-rose-deep text-white hover:bg-ink",
 };
 
 interface Props extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -21,8 +20,8 @@ interface Props extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   size?: "sm" | "md" | "lg";
 }
 
-/** One button, four weights: `primary` (indigo, the default), `accent` (coral, for the single
- * most important action on a screen), `surface` (outlined) and `ghost`. Swaps its label for
+/** One button, four weights: `primary` (brand blue, the default), `surface` (outlined), `ghost`
+ * and `danger` (rose, destructive only). Swaps its label for
  * bouncing dots while `loading`. */
 export const Button = forwardRef<HTMLButtonElement, Props>(function Button(
   { variant = "primary", loading, size = "md", className = "", children, disabled, ...rest },

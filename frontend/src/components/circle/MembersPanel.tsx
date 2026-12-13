@@ -43,7 +43,7 @@ export function MembersPanel({ circleId, members }: { circleId: string; members:
         ))}
       </ul>
 
-      {changeRole.error && <p role="alert" className="text-sm text-coral-deep">{changeRole.error.message}</p>}
+      {changeRole.error && <p role="alert" className="text-sm text-rose-deep">{changeRole.error.message}</p>}
       {can(role, "member") && <form className="surface grid gap-3 rounded-3xl p-5" onSubmit={(e) => { e.preventDefault(); if (guest.trim()) addGuest.mutate(guest, { onSuccess: () => setGuest("") }); }}>
         <h2 className="display text-lg">افزودن مهمان</h2>
         <p className="text-sm text-ink-soft">کسی که هنوز ثبت‌نام نکرده را فقط با اسم اضافه کن؛ بعداً می‌تواند سهمش را «ادعا» کند.</p>

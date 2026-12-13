@@ -137,11 +137,14 @@ def settlement_plan(circle: Circle) -> list[Transfer[uuid.UUID]]:
 @revisioned
 def spending_summary(circle: Circle) -> dict[str, Any]:
     live = expenses(circle).order_by()
-    by_category = live.values("category").annotate(total=Sum("amount"), n=Count("id"))
+    by_category = sorted(
+        live.values("category").annotate(total=Sum("amount"), n=Count("id")),
+        key=lambda r: -r["total"],
+    )  # the grand total and the count are sums of these rows: no second and third scan
     return {
-        "total": live.aggregate(t=Sum("amount"))["t"] or 0,
-        "count": live.count(),
-        "by_category": sorted(by_category, key=lambda r: -r["total"]),
+        "total": sum(r["total"] for r in by_category),
+        "count": sum(r["n"] for r in by_category),
+        "by_category": by_category,
         "by_member_paid": _rows(
             _sum_by_member(
                 ExpensePayer.objects.filter(expense__circle=circle, expense__voided_at__isnull=True)

@@ -7,16 +7,18 @@ from datetime import date, timedelta
 from typing import Any
 
 from django.conf import settings
-from django.db.models import Q
+from django.db.models import Count, Q, Sum
 
 from apps.ashpazi import selectors as ashpazi
 from apps.ashpazi.models import MealPlanEntry, PantryItem
 from apps.circles.models import Membership
+from apps.ledger import schedule
 from apps.ledger import selectors as ledger
-from apps.ledger.models import RecurringExpense, Settlement
+from apps.ledger.models import Expense, RecurringExpense, Settlement
 from apps.safar.models import ItineraryItem, Trip
 
 from . import calendar, hijri, prayer
+from .models import CalendarNote
 
 EXPIRY_WINDOW = 3  # days
 RECURRING_WINDOW = 7
@@ -146,4 +148,90 @@ def today_digest(me: Membership, today: date) -> dict[str, Any]:
         "money": _money(me, today),
         "cook": _cook(me, today),
         "trip": _trip(me, today),
+    }
+
+
+def _recurring_in(circle_id: Any, start: date, end: date) -> dict[date, list[dict[str, Any]]]:
+    """Upcoming occurrences of every active rule inside [start, end]. Past ones are already
+    ordinary expenses; the walk starts at `next_due` and is capped, so a daily rule is cheap."""
+    out: dict[date, list[dict[str, Any]]] = {}
+    for r in RecurringExpense.objects.filter(circle_id=circle_id, active=True, next_due__lte=end):
+        due = r.next_due
+        for _ in range(62):
+            if due > end:
+                break
+            if due >= start:
+                out.setdefault(due, []).append(
+                    {"id": r.pk, "description": r.description, "amount": r.amount}
+                )
+            due = schedule.next_after(
+                due, unit=r.unit, every=r.every, calendar=r.calendar, anchor=r.anchor_day
+            )
+    return out
+
+
+def month_view(me: Membership, year: int, month: int) -> dict[str, Any]:
+    """Everything the circle has on each day of one Jalali month, in a fixed number of queries
+    (never one per day): spending, notes, trips, meals and upcoming recurring bills."""
+    start, end = calendar.month_bounds(year, month)
+    circle = me.circle
+    spent = {
+        row["spent_on"]: row
+        for row in Expense.objects.filter(
+            circle=circle, voided_at__isnull=True, spent_on__range=(start, end)
+        )
+        .values("spent_on")
+        .annotate(count=Count("id"), total=Sum("amount"))
+    }
+    notes: dict[date, list[dict[str, Any]]] = {}
+    for n in CalendarNote.objects.filter(circle=circle, on__range=(start, end)):
+        notes.setdefault(n.on, []).append(
+            {"id": n.pk, "title": n.title, "note": n.note, "mine": n.created_by_id == me.pk}
+        )
+    meals: dict[date, list[dict[str, Any]]] = {}
+    for m in MealPlanEntry.objects.filter(circle=circle, day__range=(start, end)).select_related(
+        "recipe"
+    ):
+        meals.setdefault(m.day, []).append(
+            {"id": m.pk, "meal": m.meal, "title": m.recipe.title, "cooked": bool(m.cooked_at)}
+        )
+    trips = list(
+        Trip.objects.filter(circle=circle, start_date__lte=end, end_date__gte=start).exclude(
+            status=Trip.Status.CANCELLED
+        )
+    )
+    recurring = _recurring_in(circle.pk, start, end)
+
+    days: list[dict[str, Any]] = []
+    for offset in range((end - start).days + 1):
+        d = start + timedelta(days=offset)
+        info = calendar.describe(d)
+        row = spent.get(d)
+        lunar = _lunar(d)
+        days.append(
+            {
+                "date": d,
+                "day": info.day,
+                "weekday": info.weekday,
+                "is_friday": info.is_friday,
+                "is_holiday": info.is_holiday or any(x["likely_holiday"] for x in lunar),
+                "occasions": list(info.occasions) + [x["name"] for x in lunar],
+                "expenses": {"count": row["count"], "total": row["total"]} if row else None,
+                "notes": notes.get(d, []),
+                "meals": meals.get(d, []),
+                "trips": [
+                    {"id": t.pk, "title": t.title} for t in trips if t.start_date <= d <= t.end_date
+                ],
+                "recurring": recurring.get(d, []),
+            }
+        )
+    first = calendar.describe(start)
+    return {
+        "year": year,
+        "month": month,
+        "month_name": first.month_name,
+        "start": start,
+        "end": end,
+        "leading_blanks": calendar.WEEKDAYS.index(first.weekday),  # Saturday-first grid
+        "days": days,
     }

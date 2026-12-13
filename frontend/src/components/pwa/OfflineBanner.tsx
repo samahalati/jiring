@@ -18,7 +18,7 @@ export function OfflineBanner() {
         : null;
   if (!text) return null;
   return (
-    <p role="status" data-testid="sync-banner" aria-live="polite" className={`animate-pop mb-4 rounded-2xl px-4 py-2.5 text-center text-sm font-semibold ${online && !waiting ? "bg-coral-tint text-coral-deep" : "bg-ink text-white"}`}>
+    <p role="status" data-testid="sync-banner" aria-live="polite" className={`animate-pop mb-4 rounded-2xl px-4 py-2.5 text-center text-sm font-semibold ${online && !waiting ? "bg-amber-tint text-amber-900" : "bg-ink text-white"}`}>
       {text}
     </p>
   );

@@ -68,7 +68,7 @@ export function ExpensesPanel({ circleId, members, tag }: { circleId: string; me
                 <button className="flex w-full items-center gap-3 px-4 py-3.5 text-start transition hover:bg-canvas" aria-expanded={expanded} onClick={() => setOpen(expanded ? null : e.id)}>
                   <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-sunken text-ink"><Icon name={cat.icon} size={20} /></span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-semibold">{waiting.get(e.id) === "void" && <s className="opacity-60">{e.description}</s>}{waiting.get(e.id) !== "void" && e.description}{waiting.has(e.id) && <span data-testid="row-waiting" className="ms-2 rounded-full bg-ink px-2 py-0.5 align-middle text-[11px] font-bold text-white">{waiting.get(e.id) === "void" ? "حذف در صف" : "ویرایش در صف"}</span>}{e.tag?.startsWith("trip:") && <span className="ms-2 rounded-full bg-coral-tint px-2 py-0.5 align-middle text-[11px] font-bold text-coral-deep">سفر</span>}</span>
+                    <span className="block truncate font-semibold">{waiting.get(e.id) === "void" && <s className="opacity-60">{e.description}</s>}{waiting.get(e.id) !== "void" && e.description}{waiting.has(e.id) && <span data-testid="row-waiting" className="ms-2 rounded-full bg-ink px-2 py-0.5 align-middle text-[11px] font-bold text-white">{waiting.get(e.id) === "void" ? "حذف در صف" : "ویرایش در صف"}</span>}{e.tag?.startsWith("trip:") && <span className="ms-2 rounded-full bg-brand-tint px-2 py-0.5 align-middle text-[11px] font-bold text-brand-deep">سفر</span>}</span>
                     <span className="block truncate text-xs text-ink-soft">{e.payers.map((p) => name(p.member)).join("، ")} پرداخت کرد · {jalali(e.spent_on ?? e.created_at)}</span>
                   </span>
                   <span className="font-bold tabular-nums">{formatToman(e.amount)}</span>
@@ -85,7 +85,7 @@ export function ExpensesPanel({ circleId, members, tag }: { circleId: string; me
                         <InlineConfirm icon={<Icon name="trash" size={14} />} label="باطل کردن" confirmLabel="بله، باطل شود" onConfirm={() => remove.mutate({ expense: e.id })} />
                       </div>
                     )}
-                    {remove.error && <p role="alert" className="text-xs text-coral-deep">{remove.error.message}</p>}
+                    {remove.error && <p role="alert" className="text-xs text-rose-deep">{remove.error.message}</p>}
                   </div>
                 )}
               </li>

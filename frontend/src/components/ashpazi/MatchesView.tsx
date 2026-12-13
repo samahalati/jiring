@@ -14,7 +14,7 @@ const TABS = [
   { id: "almost", label: "کم‌وکسری (تا ۲ قلم)" },
   { id: "all", label: "همه" },
 ] as const;
-const STATUS = { ready: ["آماده‌ی پخت", "bg-mint-tint text-mint"], almost: ["کم‌وکسری", "bg-coral-tint text-coral-deep"], far: ["مواد کم است", "bg-ink/10 text-ink-soft"] } as const;
+const STATUS = { ready: ["آماده‌ی پخت", "bg-mint-tint text-mint"], almost: ["کم‌وکسری", "bg-amber-tint text-amber-900"], far: ["مواد کم است", "bg-ink/10 text-ink-soft"] } as const;
 
 /** Ranked "what can I cook with this?" - exact missing amounts and what they would cost today. */
 export function MatchesView({ circleId, scope, canEdit, onPlan }: { circleId: string; scope: "mine" | "circle"; canEdit: boolean; onPlan: (recipeId: string, servings: number) => void }) {
@@ -52,7 +52,7 @@ function MatchCard({ m, canEdit, onPlan }: { m: Match; canEdit: boolean; onPlan:
         <div className="min-w-0"><p className="truncate font-semibold">{m.title}</p><p className="text-xs text-ink-soft">{faNum(m.covered)} از {faNum(m.total)} ماده در خانه هست · {faNum(m.minutes)} دقیقه · {faNum(m.servings)} نفر</p></div>
         <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${tone}`}>{label}</span>
       </div>
-      {m.uses_expiring.length > 0 && <p className="inline-flex items-center gap-1 text-xs font-semibold text-coral-deep"><Icon name="calendar" size={14} /> {m.uses_expiring.join("، ")} زودتر از بقیه تاریخ می‌گذرد؛ این غذا مصرفش می‌کند</p>}
+      {m.uses_expiring.length > 0 && <p className="inline-flex items-center gap-1 text-xs font-semibold text-rose-deep"><Icon name="calendar" size={14} /> {m.uses_expiring.join("، ")} زودتر از بقیه تاریخ می‌گذرد؛ این غذا مصرفش می‌کند</p>}
       {m.missing.length > 0 && (
         <p className="text-xs text-ink-soft">کم داری: {m.missing.map((x) => `${x.name} (${fmtQty(x.qty, x.unit as Unit)})`).join("، ")} · حدود <b className="text-ink">{formatToman(m.missing_cost)}</b></p>
       )}

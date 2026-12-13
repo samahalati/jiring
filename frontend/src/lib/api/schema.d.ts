@@ -171,6 +171,55 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/circles/{circle_id}/calendar/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description One Jalali month, day by day. Defaults to the current month. */
+        get: operations["v1_circles_calendar_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/circles/{circle_id}/calendar/notes/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1_circles_calendar_notes_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/circles/{circle_id}/calendar/notes/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["v1_circles_calendar_notes_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/circles/{circle_id}/expenses/": {
         parameters: {
             query?: never;
@@ -1019,6 +1068,40 @@ export interface components {
             /** Format: int64 */
             amount?: number | null;
         };
+        CalendarDay: {
+            /** Format: date */
+            date: string;
+            /** @description Jalali day of month */
+            day: number;
+            weekday: string;
+            is_friday: boolean;
+            is_holiday: boolean;
+            occasions: string[];
+            expenses: components["schemas"]["DaySpend"] | null;
+            notes: components["schemas"]["DayNote"][];
+            meals: components["schemas"]["DayMeal"][];
+            trips: components["schemas"]["DayTrip"][];
+            recurring: components["schemas"]["DayRecurring"][];
+        };
+        CalendarMonth: {
+            year: number;
+            month: number;
+            month_name: string;
+            /** Format: date */
+            start: string;
+            /** Format: date */
+            end: string;
+            /** @description Empty cells before day 1 (Saturday-first) */
+            leading_blanks: number;
+            days: components["schemas"]["CalendarDay"][];
+        };
+        CalendarNoteInRequest: {
+            /** Format: date */
+            on: string;
+            title: string;
+            /** @default  */
+            note: string;
+        };
         /**
          * @description * `food` - Food
          *     * `transport` - Transport
@@ -1070,6 +1153,37 @@ export interface components {
         CursorExpensePage: {
             next: string | null;
             results: components["schemas"]["Expense"][];
+        };
+        DayMeal: {
+            /** Format: uuid */
+            id: string;
+            meal: string;
+            title: string;
+            cooked: boolean;
+        };
+        DayNote: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            note: string;
+            /** @description Written by me, so I may remove it */
+            mine: boolean;
+        };
+        DayRecurring: {
+            /** Format: uuid */
+            id: string;
+            description: string;
+            amount: number;
+        };
+        DaySpend: {
+            count: number;
+            /** @description Rials */
+            total: number;
+        };
+        DayTrip: {
+            /** Format: uuid */
+            id: string;
+            title: string;
         };
         Expense: {
             /** Format: uuid */
@@ -2269,6 +2383,78 @@ export interface operations {
             path: {
                 category: string;
                 circle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_circles_calendar_retrieve: {
+        parameters: {
+            query?: {
+                month?: number;
+                year?: number;
+            };
+            header?: never;
+            path: {
+                circle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarMonth"];
+                };
+            };
+        };
+    };
+    v1_circles_calendar_notes_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CalendarNoteInRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CalendarNoteInRequest"];
+                "multipart/form-data": components["schemas"]["CalendarNoteInRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DayNote"];
+                };
+            };
+        };
+    };
+    v1_circles_calendar_notes_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circle_id: string;
+                id: string;
             };
             cookie?: never;
         };

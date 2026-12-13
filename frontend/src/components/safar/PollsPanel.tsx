@@ -26,8 +26,8 @@ function PollSheet({ circleId, tripId, onClose }: { circleId: string; tripId: st
         <Field label="سؤال" placeholder="کجا بریم؟" value={question} onChange={(e) => setQuestion(e.target.value)} maxLength={140} autoFocus />
         {options.map((o, i) => <Field key={i} label={`گزینه‌ی ${faNum(i + 1)}`} value={o} onChange={(e) => setOptions(options.map((x, j) => (j === i ? e.target.value : x)))} maxLength={80} />)}
         {options.length < 8 && <Button type="button" variant="surface" size="sm" onClick={() => setOptions([...options, ""])}><Icon name="plus" size={16} /> گزینه‌ی دیگر</Button>}
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={multiple} onChange={(e) => setMultiple(e.target.checked)} className="size-5 accent-[#ff4f70]" /> چند گزینه قابل انتخاب باشد</label>
-        {(create.error || (shown && problem)) && <p role="alert" className="text-sm text-coral-deep">{create.error?.message ?? problem}</p>}
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={multiple} onChange={(e) => setMultiple(e.target.checked)} className="size-5 accent-[#2563eb]" /> چند گزینه قابل انتخاب باشد</label>
+        {(create.error || (shown && problem)) && <p role="alert" className="text-sm text-rose-deep">{create.error?.message ?? problem}</p>}
         <Button type="submit" size="lg" loading={create.isPending}>ساخت نظرسنجی</Button>
       </form>
     </Sheet>
@@ -57,7 +57,7 @@ function PollCard({ poll, circleId, tripId, members, canClose }: { poll: Poll; c
             <li key={o.id}>
               <button disabled={poll.closed || vote.isPending} aria-pressed={mine.has(o.id)} onClick={() => toggle(o.id)}
                 className="relative flex w-full items-center justify-between gap-3 overflow-hidden rounded-2xl border border-line bg-sunken px-4 py-3 text-start transition active:scale-[0.99] aria-pressed:border-ink">
-                <span className={`absolute inset-y-0 start-0 transition-[width] duration-500 ${poll.closed && o.votes === lead && lead > 0 ? "bg-mint-tint" : "bg-coral-tint"}`} style={{ width: `${pct}%` }} aria-hidden />
+                <span className={`absolute inset-y-0 start-0 transition-[width] duration-500 ${poll.closed && o.votes === lead && lead > 0 ? "bg-mint-tint" : "bg-brand-tint"}`} style={{ width: `${pct}%` }} aria-hidden />
                 <span className="relative flex items-center gap-2 font-medium">{mine.has(o.id) && <Icon name="check" size={16} />}{o.label}</span>
                 <span className="relative text-sm font-bold tabular-nums">{faNum(o.votes)}</span>
               </button>
@@ -66,7 +66,7 @@ function PollCard({ poll, circleId, tripId, members, canClose }: { poll: Poll; c
           );
         })}
       </ul>
-      {vote.error && <p role="alert" className="text-sm text-coral-deep">{vote.error.message}</p>}
+      {vote.error && <p role="alert" className="text-sm text-rose-deep">{vote.error.message}</p>}
       {canClose && (
         <div className="flex flex-wrap items-center gap-2">
           {!poll.closed && <Button variant="ghost" size="sm" onClick={() => close.mutate(poll.id)} loading={close.isPending}>بستن نظرسنجی</Button>}

@@ -47,7 +47,7 @@ export function EditExpenseSheet({ circleId, expense, onClose }: { circleId: str
             ))}
           </div>
         </fieldset>
-        {(edit.error || (show && problem)) && <p role="alert" className="text-sm text-coral-deep">{edit.error?.message ?? problem}</p>}
+        {(edit.error || (show && problem)) && <p role="alert" className="text-sm text-rose-deep">{edit.error?.message ?? problem}</p>}
         <Button type="submit" size="lg" className="w-full" loading={edit.isPending}>ذخیره‌ی تغییرات</Button>
       </form>
     </Sheet>

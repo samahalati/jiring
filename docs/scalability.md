@@ -32,3 +32,12 @@ make bench
 
 - Single Postgres node; no read replicas or partitioning. Natural next steps are partitioning `ledger_expense` by circle and an incremental balance table. Both were deferred because warm balances are already sub-millisecond and the cold path is 164 ms at 200k expenses.
 - Throttle counters live in the default cache; with several API replicas point `CACHES` at Redis (the production setting).
+
+## Query budgets and the recipe hot path
+- `tests/test_query_budget.py` seeds a circle twice (2 rows, then 14 per module) and fails if any read
+  endpoint issues more queries the second time. No endpoint does, so no N+1.
+- Profiling 300 recipes x 8 lines showed `what-can-i-make` (also run by `/today/` for the dinner
+  suggestion) spending most of its time building ~3000 model instances for `lines__ingredient`.
+  Recipe lines now come from one flat `values_list` query plus the ingredient catalogue that costing
+  already loads: `what-can-i-make` 100 ms -> 25 ms, `/today/` 107 ms -> 27 ms, `/recipes/` 63 -> 53 ms.
+- `spending_summary` derives the grand total and count from its per-category rows instead of two more scans.

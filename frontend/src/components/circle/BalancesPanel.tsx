@@ -35,7 +35,7 @@ export function BalancesPanel({ circleId, members }: { circleId: string; members
     <section className="grid gap-6">
       <div className="note grid gap-1 rounded-3xl p-6 text-center">
         <p className="relative z-10 text-sm font-bold text-white/70">وضعیت من</p>
-        <p className={`display relative z-10 text-3xl ${mine < 0 ? "text-[#ff9fb2]" : mine > 0 ? "text-[#7de3b8]" : ""}`}>{mine === 0 ? "تسویه‌ای" : formatToman(mine)}</p>
+        <p className={`display relative z-10 text-3xl ${mine < 0 ? "text-[#ffb3c1]" : mine > 0 ? "text-[#7de3b8]" : ""}`}>{mine === 0 ? "تسویه‌ای" : formatToman(mine)}</p>
         <p className="relative z-10 text-sm text-white/80">{mine > 0 ? "از بقیه طلب داری" : mine < 0 ? "به بقیه بدهکاری" : "هیچ بدهی یا طلبی نداری"}</p>
       </div>
 
@@ -45,7 +45,7 @@ export function BalancesPanel({ circleId, members }: { circleId: string; members
           {balances.data?.map((b) => (
             <li key={b.member} className="surface flex items-center gap-3 rounded-2xl px-4 py-3">
               <Avatar name={b.display_name} /> <span className="flex-1 font-medium">{b.display_name}</span>
-              <span className={`font-bold tabular-nums ${b.balance < 0 ? "text-coral-deep" : b.balance > 0 ? "text-mint" : "text-ink-soft"}`}>{formatToman(b.balance, { sign: true })}</span>
+              <span className={`font-bold tabular-nums ${b.balance < 0 ? "text-rose-deep" : b.balance > 0 ? "text-mint" : "text-ink-soft"}`}>{formatToman(b.balance, { sign: true })}</span>
             </li>
           ))}
         </ul>
@@ -72,7 +72,7 @@ export function BalancesPanel({ circleId, members }: { circleId: string; members
         ) : (
           plan.data.map((t) => (
             <div key={`${t.sender}-${t.receiver}`} className="surface animate-rise grid gap-3 rounded-3xl p-4">
-              <p className="flex items-center gap-2 font-semibold"><Icon name="swap" size={18} className="text-coral-deep" /> {name(t.sender)} باید به {name(t.receiver)} بدهد <b className="ms-auto tabular-nums">{formatToman(t.amount)}</b></p>
+              <p className="flex items-center gap-2 font-semibold"><Icon name="swap" size={18} className="text-brand-deep" /> {name(t.sender)} باید به {name(t.receiver)} بدهد <b className="ms-auto tabular-nums">{formatToman(t.amount)}</b></p>
               {(t.sender === me?.id || t.receiver === me?.id) && (
                 <div className="flex flex-wrap gap-2">
                   {t.sender === me?.id && <Button size="sm" loading={record.isPending || pay.isPending} onClick={() => payOnline(t)}><Icon name="card" size={16} /> پرداخت آنلاین</Button>}
@@ -85,7 +85,7 @@ export function BalancesPanel({ circleId, members }: { circleId: string; members
           ))
         )}
       </div>
-      {(record.error || pay.error) && <p role="alert" className="text-sm text-coral-deep">{(record.error ?? pay.error)?.message}</p>}
+      {(record.error || pay.error) && <p role="alert" className="text-sm text-rose-deep">{(record.error ?? pay.error)?.message}</p>}
     </section>
   );
 }

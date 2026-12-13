@@ -42,7 +42,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <button
             onClick={logout}
             aria-label={armed ? `خروج و حذف ${faNum(pending)} هزینه‌ی همگام‌نشده؟` : "خروج"}
-            className={`grid h-10 place-items-center rounded-xl transition ${armed ? "bg-coral-deep px-4 text-xs font-bold text-white" : "size-10 text-ink-soft hover:bg-sunken hover:text-ink"}`}
+            className={`grid h-10 place-items-center rounded-xl transition ${armed ? "bg-rose-deep px-4 text-xs font-bold text-white" : "size-10 text-ink-soft hover:bg-sunken hover:text-ink"}`}
           >
             {armed ? `خروج و حذف ${faNum(pending)} هزینه‌ی همگام‌نشده؟` : <Icon name="logout" />}
           </button>

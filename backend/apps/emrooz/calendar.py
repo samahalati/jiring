@@ -7,7 +7,7 @@ are announced by moon sighting. `hijri.py` estimates them; they never change `is
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from typing import cast
 
 import jdatetime
@@ -62,3 +62,10 @@ def describe(d: date) -> DayInfo:
         occasions=(hit[0],) if hit else (),
         is_holiday=friday or bool(hit and hit[1]),
     )
+
+
+def month_bounds(year: int, month: int) -> tuple[date, date]:
+    """First and last Gregorian date of a Jalali month."""
+    first = jdatetime.date(year, month, 1)
+    nxt = jdatetime.date(year + (month == 12), month % 12 + 1, 1)
+    return first.togregorian(), nxt.togregorian() - timedelta(days=1)

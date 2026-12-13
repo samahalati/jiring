@@ -42,7 +42,7 @@ export function PendingExpenses({ circleId }: { circleId: string }) {
               <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-ink/10 text-ink-soft"><Icon name={i.conflict ? "swap" : "download"} size={20} className={i.conflict ? "" : "rotate-180"} /></span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-semibold">{TITLE[kind]}{b.description ? `: ${b.description}` : ""}</span>
-                <span className={`block text-xs ${i.error ? "text-coral-deep" : "text-ink-soft"}`}>{i.error ?? "منتظر اتصال؛ خودکار ثبت می‌شود"}</span>
+                <span className={`block text-xs ${i.error ? "text-rose-deep" : "text-ink-soft"}`}>{i.error ?? "منتظر اتصال؛ خودکار ثبت می‌شود"}</span>
               </span>
               {b.amount != null && <span className="font-bold tabular-nums">{formatToman(b.amount)}</span>}
             </div>

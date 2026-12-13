@@ -286,6 +286,92 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/circles/{circle_id}/calendar/:
+    get:
+      operationId: v1_circles_calendar_retrieve
+      description: One Jalali month, day by day. Defaults to the current month.
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: month
+        schema:
+          type: integer
+      - in: query
+        name: year
+        schema:
+          type: integer
+      tags:
+      - emrooz
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CalendarMonth'
+          description: ''
+  /api/v1/circles/{circle_id}/calendar/notes/:
+    post:
+      operationId: v1_circles_calendar_notes_create
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - emrooz
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CalendarNoteInRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CalendarNoteInRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CalendarNoteInRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DayNote'
+          description: ''
+  /api/v1/circles/{circle_id}/calendar/notes/{id}/:
+    delete:
+      operationId: v1_circles_calendar_notes_destroy
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - emrooz
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/circles/{circle_id}/expenses/:
     get:
       operationId: v1_circles_expenses_retrieve
@@ -2524,6 +2610,104 @@ components:
       required:
       - end
       - start
+    CalendarDay:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        day:
+          type: integer
+          description: Jalali day of month
+        weekday:
+          type: string
+        is_friday:
+          type: boolean
+        is_holiday:
+          type: boolean
+        occasions:
+          type: array
+          items:
+            type: string
+        expenses:
+          allOf:
+          - $ref: '#/components/schemas/DaySpend'
+          nullable: true
+        notes:
+          type: array
+          items:
+            $ref: '#/components/schemas/DayNote'
+        meals:
+          type: array
+          items:
+            $ref: '#/components/schemas/DayMeal'
+        trips:
+          type: array
+          items:
+            $ref: '#/components/schemas/DayTrip'
+        recurring:
+          type: array
+          items:
+            $ref: '#/components/schemas/DayRecurring'
+      required:
+      - date
+      - day
+      - expenses
+      - is_friday
+      - is_holiday
+      - meals
+      - notes
+      - occasions
+      - recurring
+      - trips
+      - weekday
+    CalendarMonth:
+      type: object
+      properties:
+        year:
+          type: integer
+        month:
+          type: integer
+        month_name:
+          type: string
+        start:
+          type: string
+          format: date
+        end:
+          type: string
+          format: date
+        leading_blanks:
+          type: integer
+          description: Empty cells before day 1 (Saturday-first)
+        days:
+          type: array
+          items:
+            $ref: '#/components/schemas/CalendarDay'
+      required:
+      - days
+      - end
+      - leading_blanks
+      - month
+      - month_name
+      - start
+      - year
+    CalendarNoteInRequest:
+      type: object
+      properties:
+        'on':
+          type: string
+          format: date
+        title:
+          type: string
+          minLength: 1
+          maxLength: 80
+        note:
+          type: string
+          default: ''
+          maxLength: 500
+      required:
+      - 'on'
+      - title
     CategoryEnum:
       enum:
       - food
@@ -2654,6 +2838,77 @@ components:
       required:
       - next
       - results
+    DayMeal:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        meal:
+          type: string
+        title:
+          type: string
+        cooked:
+          type: boolean
+      required:
+      - cooked
+      - id
+      - meal
+      - title
+    DayNote:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        note:
+          type: string
+        mine:
+          type: boolean
+          description: Written by me, so I may remove it
+      required:
+      - id
+      - mine
+      - note
+      - title
+    DayRecurring:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        description:
+          type: string
+        amount:
+          type: integer
+      required:
+      - amount
+      - description
+      - id
+    DaySpend:
+      type: object
+      properties:
+        count:
+          type: integer
+        total:
+          type: integer
+          description: Rials
+      required:
+      - count
+      - total
+    DayTrip:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+      required:
+      - id
+      - title
     Expense:
       type: object
       properties:

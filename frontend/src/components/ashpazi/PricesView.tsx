@@ -25,7 +25,7 @@ export function PricesView() {
                 <div><p className="font-semibold">{i.name}</p><p className="text-xs text-ink-soft">{packLabel(i.unit as Unit)}</p></div>
                 <div className="text-end">
                   <p className="font-bold tabular-nums">{i.price == null ? "—" : formatToman(i.price)}</p>
-                  {t != null && t !== 0 && <p className={`text-xs font-bold ${t > 0 ? "text-coral-deep" : "text-mint"}`}>{t > 0 ? "▲" : "▼"} {faNum(Math.abs(t))}٪ نسبت به ماه قبل</p>}
+                  {t != null && t !== 0 && <p className={`text-xs font-bold ${t > 0 ? "text-rose-deep" : "text-mint"}`}>{t > 0 ? "▲" : "▼"} {faNum(Math.abs(t))}٪ نسبت به ماه قبل</p>}
                 </div>
               </li>
             );

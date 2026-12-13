@@ -28,10 +28,19 @@ class Perm(StrEnum):
     MANAGE_TRIPS = "manage_trips"  # create / delete a trip
     EDIT_MEALS = "edit_meals"  # recipes, meal plan, groceries
     MANAGE_BUDGETS = "manage_budgets"  # monthly category budgets
+    EDIT_CALENDAR = "edit_calendar"  # add notes to the circle calendar (own notes are removable)
+    MANAGE_CALENDAR = "manage_calendar"  # remove anyone's calendar note
 
 
 _MEMBER = frozenset(
-    {Perm.ADD_EXPENSE, Perm.RECORD_SETTLEMENT, Perm.ADD_GUEST, Perm.EDIT_TRIPS, Perm.EDIT_MEALS}
+    {
+        Perm.ADD_EXPENSE,
+        Perm.RECORD_SETTLEMENT,
+        Perm.ADD_GUEST,
+        Perm.EDIT_TRIPS,
+        Perm.EDIT_MEALS,
+        Perm.EDIT_CALENDAR,
+    }
 )
 _ADMIN = _MEMBER | {
     Perm.VOID_ANY_EXPENSE,
@@ -39,6 +48,7 @@ _ADMIN = _MEMBER | {
     Perm.INVITE,
     Perm.MANAGE_TRIPS,
     Perm.MANAGE_BUDGETS,
+    Perm.MANAGE_CALENDAR,
 }
 
 ROLE_PERMS: dict[str, frozenset[Perm]] = {

@@ -16,7 +16,7 @@ from apps.core.exceptions import NotFound
 
 from .costing import Costed, Line, cost_recipe, line_cost, scale_qty
 from .matching import Match, match_recipe
-from .models import Ingredient, MealPlanEntry, PantryItem, Price, Purchase, Recipe
+from .models import Ingredient, MealPlanEntry, PantryItem, Price, Purchase, Recipe, RecipeLine
 
 
 def ingredients(q: str = "") -> QuerySet[Ingredient]:
@@ -34,6 +34,25 @@ def _prices() -> dict[uuid.UUID, int | None]:
     return {i.pk: i.price for i in ingredients()}  # type: ignore[attr-defined]
 
 
+def _bulk_lines(recipes: Iterable[Recipe]) -> dict[uuid.UUID, list[Line]]:
+    """The costed lines of many recipes from ONE flat query plus the (already needed) ingredient
+    catalogue. Hydrating `lines__ingredient` model instances for a few hundred recipes cost ~3x more
+    than the matching itself; plain tuples are all the maths needs."""
+    ids = [r.pk for r in recipes]
+    catalogue = {i.pk: i for i in ingredients()}
+    out: dict[uuid.UUID, list[Line]] = {pk: [] for pk in ids}
+    rows = RecipeLine.objects.filter(recipe_id__in=ids).values_list(
+        "recipe_id", "ingredient_id", "qty"
+    )
+    for recipe_id, ingredient_id, qty in rows:
+        ing = catalogue[ingredient_id]
+        price = ing.price  # type: ignore[attr-defined]
+        out[recipe_id].append(
+            Line(str(ingredient_id), ing.name, ing.unit, qty, ing.pack_qty, price)
+        )
+    return out
+
+
 def _lines(recipe: Recipe, prices: dict[uuid.UUID, int | None]) -> list[Line]:
     return [
         Line(
@@ -49,9 +68,7 @@ def _lines(recipe: Recipe, prices: dict[uuid.UUID, int | None]) -> list[Line]:
 
 
 def visible_recipes(circle: Circle) -> QuerySet[Recipe]:
-    return Recipe.objects.filter(Q(circle=circle) | Q(circle__isnull=True)).prefetch_related(
-        "lines__ingredient"
-    )
+    return Recipe.objects.filter(Q(circle=circle) | Q(circle__isnull=True))
 
 
 def costed(
@@ -70,8 +87,9 @@ def recipes(
     qs = visible_recipes(circle)
     if q.strip():
         qs = qs.filter(title__icontains=q.strip())
-    prices = _prices()
-    rows = [(r, costed(r, None, prices)) for r in qs]
+    found = list(qs)
+    lines = _bulk_lines(found)
+    rows = [(r, cost_recipe(lines[r.pk], r.base_servings, r.base_servings)) for r in found]
     if max_per_serving is not None:
         rows = [(r, c) for r, c in rows if c.per_serving <= max_per_serving]
     return sorted(rows, key=lambda rc: (rc[1].per_serving, rc[0].title))
@@ -79,7 +97,7 @@ def recipes(
 
 def get_recipe(circle: Circle, recipe_id: uuid.UUID) -> Recipe:
     try:
-        return visible_recipes(circle).get(pk=recipe_id)
+        return visible_recipes(circle).prefetch_related("lines__ingredient").get(pk=recipe_id)
     except Recipe.DoesNotExist as exc:
         raise NotFound("دستور پخت پیدا نشد", code="recipe_not_found") from exc
 
@@ -117,11 +135,12 @@ def what_can_i_make(
     have, days_left = _stock(
         i for i in pantry(circle, scope, me) if i.expires_on is None or i.expires_on >= today
     )
-    prices = _prices()
+    found = list(visible_recipes(circle))
+    lines = _bulk_lines(found)
     rows = []
-    for recipe in visible_recipes(circle):
+    for recipe in found:
         n = servings or recipe.base_servings
-        match = match_recipe(_lines(recipe, prices), recipe.base_servings, n, have, days_left)
+        match = match_recipe(lines[recipe.pk], recipe.base_servings, n, have, days_left)
         if max_missing is None or len(match.missing) <= max_missing:
             rows.append((recipe, match, n))
     return sorted(rows, key=lambda r: (*r[1].rank, r[0].title))

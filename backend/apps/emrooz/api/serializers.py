@@ -114,3 +114,68 @@ class WeatherSerializer(serializers.Serializer[None]):
 class WeatherResponseSerializer(serializers.Serializer[None]):
     enabled = serializers.BooleanField()
     weather = WeatherSerializer(allow_null=True)
+
+
+class CalendarNoteInSerializer(serializers.Serializer[None]):
+    on = serializers.DateField()
+    title = serializers.CharField(max_length=80)
+    note = serializers.CharField(max_length=500, required=False, allow_blank=True, default="")
+
+
+class MonthQuerySerializer(serializers.Serializer[None]):
+    year = serializers.IntegerField(min_value=1300, max_value=1500)
+    month = serializers.IntegerField(min_value=1, max_value=12)
+
+
+class DayNoteSerializer(serializers.Serializer[None]):
+    id = serializers.UUIDField()
+    title = serializers.CharField()
+    note = serializers.CharField(allow_blank=True)
+    mine = serializers.BooleanField(help_text="Written by me, so I may remove it")
+
+
+class DayMealSerializer(serializers.Serializer[None]):
+    id = serializers.UUIDField()
+    meal = serializers.CharField()
+    title = serializers.CharField()
+    cooked = serializers.BooleanField()
+
+
+class DayTripSerializer(serializers.Serializer[None]):
+    id = serializers.UUIDField()
+    title = serializers.CharField()
+
+
+class DaySpendSerializer(serializers.Serializer[None]):
+    count = serializers.IntegerField()
+    total = serializers.IntegerField(help_text="Rials")
+
+
+class DayRecurringSerializer(serializers.Serializer[None]):
+    id = serializers.UUIDField()
+    description = serializers.CharField()
+    amount = serializers.IntegerField()
+
+
+class CalendarDaySerializer(serializers.Serializer[None]):
+    date = serializers.DateField()
+    day = serializers.IntegerField(help_text="Jalali day of month")
+    weekday = serializers.CharField()
+    is_friday = serializers.BooleanField()
+    is_holiday = serializers.BooleanField()
+    occasions = serializers.ListField(child=serializers.CharField())
+    expenses = DaySpendSerializer(allow_null=True)
+    notes = DayNoteSerializer(many=True)
+    meals = DayMealSerializer(many=True)
+    trips = DayTripSerializer(many=True)
+    recurring = DayRecurringSerializer(many=True)
+
+
+class CalendarMonthSerializer(serializers.Serializer[None]):
+    year = serializers.IntegerField()
+    month = serializers.IntegerField()
+    month_name = serializers.CharField()
+    start = serializers.DateField()
+    end = serializers.DateField()
+    leading_blanks = serializers.IntegerField(help_text="Empty cells before day 1 (Saturday-first)")
+    days = CalendarDaySerializer(many=True)

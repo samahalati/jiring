@@ -17,7 +17,7 @@ const MODES: { id: SplitMode; label: string; unit: string }[] = [
   { id: "exact", label: "مبلغ دقیق", unit: "تومان" },
 ];
 
-export function ExpenseSheet({ circleId, members, open, onClose }: { circleId: string; members: Member[]; open: boolean; onClose: () => void }) {
+export function ExpenseSheet({ circleId, members, open, onClose, day }: { circleId: string; members: Member[]; open: boolean; onClose: () => void; day?: string }) {
   const me = members.find((m) => m.is_me);
   const ids = useMemo(() => members.map((m) => m.id), [members]);
   const add = useAddExpense(circleId);
@@ -43,7 +43,7 @@ export function ExpenseSheet({ circleId, members, open, onClose }: { circleId: s
       description,
       amount: total,
       category: category as ExpenseIn["category"],
-      spent_on: todayIso(),
+      spent_on: day ?? todayIso(),
       paid_by: [{ member: payer || (me?.id ?? ""), amount: total }],
       ...toPayload(total, ids, draft),
     };
@@ -92,7 +92,7 @@ export function ExpenseSheet({ circleId, members, open, onClose }: { circleId: s
               const on = !!draft.included[m.id];
               return (
                 <li key={m.id} className="flex items-center gap-3 rounded-2xl bg-sunken px-3 py-2">
-                  <input type="checkbox" checked={on} onChange={(e) => patch({ included: { ...draft.included, [m.id]: e.target.checked } })} aria-label={`${m.display_name} در تقسیم باشد`} className="size-5 accent-[#ff4f70]" />
+                  <input type="checkbox" checked={on} onChange={(e) => patch({ included: { ...draft.included, [m.id]: e.target.checked } })} aria-label={`${m.display_name} در تقسیم باشد`} className="size-5 accent-[#2563eb]" />
                   <Avatar name={m.display_name} size={30} />
                   <span className="flex-1 truncate text-sm font-medium">{m.display_name}</span>
                   {on && draft.mode !== "equal" && (
@@ -110,7 +110,7 @@ export function ExpenseSheet({ circleId, members, open, onClose }: { circleId: s
           </ul>
         </fieldset>
 
-        {(add.error || (showProblem && problem)) && <p role="alert" className="text-sm text-coral-deep">{add.error?.message ?? problem}</p>}
+        {(add.error || (showProblem && problem)) && <p role="alert" className="text-sm text-rose-deep">{add.error?.message ?? problem}</p>}
         <div className="sticky -bottom-5 -mx-1 bg-gradient-to-t from-white via-white/90 to-transparent px-1 pb-1 pt-4 sm:-bottom-7">
           <Button type="submit" size="lg" className="w-full" loading={add.isPending}>
             {total > 0 ? `ثبت ${formatToman(total)}` : "ثبت هزینه"}

@@ -1,5 +1,5 @@
 "use client";
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { submitChange } from "../offline";
 import { api, unwrap } from "./client";
 import type { components } from "./schema";
@@ -30,6 +30,9 @@ export type Shopping = S["Shopping"];
 export type PantryItem = S["PantryItem"];
 export type Match = S["Match"];
 export type Today = S["Today"];
+export type CalendarMonth = S["CalendarMonth"];
+export type CalendarDay = S["CalendarDay"];
+export type DayNote = S["DayNote"];
 export type BudgetRow = S["BudgetRow"];
 type BudgetIn = S["BudgetInRequest"];
 export type Recurring = S["Recurring"];
@@ -342,6 +345,28 @@ export const useToday = (id: string) =>
     queryKey: keys.of(id, "today"),
     queryFn: async () => unwrap(await api.GET("/api/v1/circles/{circle_id}/today/", p(id))),
   });
+
+/** One Jalali month, day by day. The previous month stays on screen while the next one loads. */
+export const useCalendarMonth = (id: string, year: number, month: number) =>
+  useQuery({
+    queryKey: keys.of(id, "calendar", `${year}-${month}`),
+    queryFn: async () => unwrap(await api.GET("/api/v1/circles/{circle_id}/calendar/", { params: { path: { circle_id: id }, query: { year, month } } })),
+    placeholderData: keepPreviousData,
+  });
+
+export function useCalendarActions(id: string) {
+  const done = useInvalidateCircle(id);
+  const add = useMutation({
+    mutationFn: async (body: { on: string; title: string; note: string }) =>
+      unwrap(await api.POST("/api/v1/circles/{circle_id}/calendar/notes/", { ...p(id), body })),
+    onSuccess: done,
+  });
+  const remove = useMutation({
+    mutationFn: async (note: string) => unwrap(await api.DELETE("/api/v1/circles/{circle_id}/calendar/notes/{id}/", { params: { path: { circle_id: id, id: note } } })),
+    onSuccess: done,
+  });
+  return { add, remove };
+}
 
 /** Separate query: a slow weather provider never delays the rest of the page. */
 export const useWeather = () =>
