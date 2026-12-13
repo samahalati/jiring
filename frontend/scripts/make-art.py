@@ -2,7 +2,8 @@
 A striped sun, palms and the Milad Tower at dusk. Plain SVG so the page never ships an image library."""
 import math, pathlib
 
-OUT = pathlib.Path(__file__).resolve().parent.parent / "public" / "art"
+ART = pathlib.Path(__file__).resolve().parent.parent / "public" / "art"
+OUT = ART / "neon"
 NIGHT = "#12052b"
 
 def frond(s):  # one drooping leaf, pointing right from the crown
@@ -63,4 +64,92 @@ empty = svg(160, 112,
 (OUT / "sun-corner.svg").write_text(corner)
 (OUT / "horizon.svg").write_text(wide)
 (OUT / "empty.svg").write_text(empty)
-print("wrote", [p.name for p in OUT.glob("*.svg")], len(corner), len(wide))
+
+
+# ---- Alborz: snow ridges, clouds, the Milad Tower and a kite, for the sky-blue theme -------------------------------
+def ridge(pts, base, w, fill, snow=None):
+    d = f"M0 {base}" + "".join(f"L{x} {y}" for x, y in pts) + f"L{w} {base}Z"
+    caps = ""
+    if snow:
+        for x, y, k in snow:
+            caps += f'<path d="M{x} {y}L{x-k} {y+k*1.5:.1f}L{x-k*0.4:.1f} {y+k*1.2:.1f}L{x} {y+k*1.7:.1f}L{x+k*0.5:.1f} {y+k*1.2:.1f}L{x+k} {y+k*1.5:.1f}Z" fill="#fff"/>'
+    return f'<path d="{d}" fill="{fill}"/>{caps}'
+
+def cloud(x, y, k, o=0.95):
+    return (f'<g fill="#fff" opacity="{o}"><circle cx="{x}" cy="{y}" r="{10*k}"/><circle cx="{x+13*k}" cy="{y-6*k}" r="{13*k}"/>'
+            f'<circle cx="{x+30*k}" cy="{y}" r="{10*k}"/><rect x="{x-10*k}" y="{y}" width="{50*k}" height="{10*k}" rx="{5*k}"/></g>')
+
+def kite(x, y, k):
+    return (f'<g transform="translate({x} {y}) rotate(18)"><path d="M0 {-14*k}L{9*k} 0L0 {18*k}L{-9*k} 0Z" fill="#ffd54a"/><path d="M0 {-14*k}V{18*k}M{-9*k} 0H{9*k}" stroke="#0b2a5b" stroke-width="{0.8*k}"/>'
+            f'<path d="M0 {18*k}Q{-8*k} {30*k} {2*k} {40*k}T{-2*k} {62*k}" stroke="#fff" stroke-width="{1.2*k}" fill="none"/></g>')
+
+def birds(*pts):
+    return "".join(f'<path d="M{x-5} {y}Q{x-2.5} {y-4} {x} {y}Q{x+2.5} {y-4} {x+5} {y}" stroke="#0b2a5b" stroke-width="1.4" fill="none" stroke-linecap="round"/>' for x, y in pts)
+
+SK = (("#9bd8fb", "#4b9be0", "#0b2a5b"))
+def alborz(w, h, tower_x, th):
+    far = ridge([(0, h*.62), (w*.14, h*.38), (w*.27, h*.55), (w*.42, h*.3), (w*.56, h*.52), (w*.72, h*.34), (w*.88, h*.5), (w, h*.42)], h, w, SK[0],
+                [(w*.14, h*.38, 9), (w*.42, h*.3, 11), (w*.72, h*.34, 10)])
+    mid = ridge([(0, h*.74), (w*.2, h*.58), (w*.38, h*.72), (w*.6, h*.6), (w*.8, h*.74), (w, h*.64)], h, w, SK[1], [(w*.2, h*.58, 7), (w*.6, h*.6, 8)])
+    near = ridge([(0, h*.86), (w*.3, h*.78), (w*.55, h*.88), (w*.85, h*.8), (w, h*.86)], h, w, SK[2])
+    return far + mid + tower(tower_x, h*.84, th, fill=SK[2]) + near
+
+sky_corner = svg(220, 170, f'<circle cx="150" cy="44" r="22" fill="#fff" opacity=".85"/>' + cloud(20, 38, 1) + cloud(120, 22, .7, .8) + alborz(220, 170, 186, 112) + kite(64, 52, .8) + birds((104, 70), (118, 62)))
+sky_wide = svg(480, 210, '<circle cx="110" cy="58" r="30" fill="#fff" opacity=".85"/>' + cloud(240, 44, 1.2) + cloud(380, 74, .8, .85) + cloud(24, 96, .8, .8) + alborz(480, 210, 372, 150) + kite(300, 70, 1) + birds((190, 64), (206, 54), (222, 66)))
+sky_empty = svg(160, 112, '<circle cx="112" cy="30" r="14" fill="#38bdf8" opacity=".35"/>' + cloud(14, 30, .6, 1).replace("#fff", "#bfe7fc")
+                + ridge([(0, 80), (36, 48), (64, 70), (100, 40), (130, 66), (160, 56)], 112, 160, "#7cc4f5", [(36, 48, 6), (100, 40, 7)])
+                + ridge([(0, 96), (50, 82), (100, 98), (160, 84)], 112, 160, "#1d6fd1"))
+
+# ---- Kashi: lapis, turquoise and gold; an eight-point khatam star and a mehrab arch --------------------------------
+GOLD, TURQ, LAPIS = "#f2b632", "#19c2b6", "#072a52"
+def star8(cx, cy, r, fill="none", stroke=GOLD, sw=1.6, inner=True):
+    sq = lambda rot, rr: f'<rect x="{cx-rr/1.4142:.1f}" y="{cy-rr/1.4142:.1f}" width="{rr*1.4142:.1f}" height="{rr*1.4142:.1f}" transform="rotate({rot} {cx} {cy})"/>'
+    g = f'<g fill="{fill}" stroke="{stroke}" stroke-width="{sw}" stroke-linejoin="round">{sq(0, r)}{sq(45, r)}'
+    if inner:
+        g += f'{sq(22.5, r*.55)}{sq(67.5, r*.55)}<circle cx="{cx}" cy="{cy}" r="{r*.2:.1f}" fill="{TURQ}" stroke="none"/>'
+    return g + "</g>"
+
+def band(w, y, h=14):  # a row of tile diamonds
+    n = int(w // h) + 1
+    return "".join(f'<path d="M{i*h+h/2} {y}L{i*h+h} {y+h/2}L{i*h+h/2} {y+h}L{i*h} {y+h/2}Z" fill="{GOLD if i%2 else TURQ}"/>' for i in range(n))
+
+def arch(cx, top, w, h, stroke=GOLD):
+    l, r = cx - w/2, cx + w/2
+    return f'<path d="M{l} {top+h}V{top+h*.45}Q{l} {top+h*.12} {cx} {top}Q{r} {top+h*.12} {r} {top+h*.45}V{top+h}" stroke="{stroke}" stroke-width="2" fill="{LAPIS}" fill-opacity=".55"/>'
+
+kashi_corner = svg(220, 170, star8(48, 138, 92, TURQ + "22", GOLD, 1.6) + star8(48, 138, 58, "none", GOLD, 1.2, False) + star8(176, 40, 20, GOLD + "33", GOLD, 1.2, False) + band(220, 156))
+kashi_wide = svg(480, 210, arch(240, 20, 150, 150) + star8(240, 96, 44, TURQ + "33", GOLD, 1.8) + arch(100, 70, 70, 100) + arch(380, 70, 70, 100)
+                 + star8(100, 138, 18, "none", GOLD, 1.4, False) + star8(380, 138, 18, "none", GOLD, 1.4, False)
+                 + f'<rect x="0" y="170" width="480" height="40" fill="{LAPIS}" opacity=".7"/>' + band(480, 184))
+kashi_empty = svg(160, 112, star8(80, 50, 38, TURQ + "55", "#072a52", 1.8) + star8(80, 50, 22, "none", "#072a52", 1.2, False) + band(160, 96, 12).replace(GOLD, "#f2b632"))
+
+# ---- Street: a flat Tehran taxi on a yellow-black road under a block skyline -------------------------------------
+Y, K = "#ffd400", "#111"
+def blocks(w, base, seed, hs=1):
+    out, x, i = "", 0, 0
+    while x < w:
+        bw = 26 + (i*17 + seed) % 22; bh = (40 + (i*37 + seed*7) % 70) * hs
+        out += f'<rect x="{x}" y="{base-bh}" width="{bw}" height="{bh}" fill="{K}"/>'
+        for r in range(int(bh // 14)):
+            for c in range(int(bw // 10)):
+                if (r*3 + c + i) % 3: out += f'<rect x="{x+4+c*10}" y="{base-bh+6+r*14}" width="5" height="6" fill="{Y}"/>'
+        x += bw + 4; i += 1
+    return out
+
+def taxi(x, y, k):
+    return (f'<g transform="translate({x} {y}) scale({k})"><rect x="0" y="14" width="86" height="22" rx="7" fill="{Y}" stroke="{K}" stroke-width="3"/>'
+            f'<path d="M16 14L24 0H62L72 14Z" fill="{Y}" stroke="{K}" stroke-width="3" stroke-linejoin="round"/><path d="M26 12L30 4H44V12ZM48 12V4H60L66 12Z" fill="#38bdf8" stroke="{K}" stroke-width="2"/>'
+            f'<rect x="34" y="-8" width="20" height="8" rx="2" fill="{K}"/><circle cx="20" cy="38" r="8" fill="{K}"/><circle cx="66" cy="38" r="8" fill="{K}"/><circle cx="20" cy="38" r="3" fill="#fff"/><circle cx="66" cy="38" r="3" fill="#fff"/></g>')
+
+def road(w, y, h):
+    return f'<rect x="0" y="{y}" width="{w}" height="{h}" fill="{K}"/>' + "".join(f'<rect x="{i*34+6}" y="{y+h/2-2}" width="18" height="4" fill="{Y}"/>' for i in range(int(w//34)+1))
+
+street_corner = svg(220, 170, f'<circle cx="168" cy="50" r="26" fill="{Y}" stroke="{K}" stroke-width="3"/>' + blocks(220, 140, 3) + road(220, 140, 30) + taxi(24, 112, .9))
+street_wide = svg(480, 210, f'<circle cx="360" cy="56" r="34" fill="{Y}" stroke="{K}" stroke-width="3"/>' + blocks(480, 170, 5) + road(480, 170, 40) + taxi(90, 134, 1.2))
+street_empty = svg(160, 112, f'<circle cx="118" cy="34" r="16" fill="{Y}" stroke="{K}" stroke-width="2.5"/>' + blocks(160, 84, 2, .42) + road(160, 84, 28) + taxi(40, 66, .62))
+
+for name, trio in {"sky": (sky_corner, sky_wide, sky_empty), "kashi": (kashi_corner, kashi_wide, kashi_empty), "street": (street_corner, street_wide, street_empty)}.items():
+    d = ART / name; d.mkdir(exist_ok=True)
+    for f, body in zip(("sun-corner.svg", "horizon.svg", "empty.svg"), trio):
+        (d / f).write_text(body)
+print("wrote", sorted(str(p.relative_to(ART)) for p in ART.rglob("*.svg")))
