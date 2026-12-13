@@ -43,7 +43,7 @@ export function BalancesPanel({ circleId, members }: { circleId: string; members
         <h2 className="display text-lg">تراز اعضا <span className="text-sm font-normal text-ink-soft">(مثبت: طلب دارد، منفی: بدهکار است)</span></h2>
         <ul className="grid gap-2">
           {balances.data?.map((b) => (
-            <li key={b.member} className="surface flex items-center gap-3 rounded-2xl px-4 py-3">
+            <li key={b.member} className="surface flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl px-4 py-3">
               <Avatar name={b.display_name} /> <span className="font-medium">{b.display_name}</span><span aria-hidden className="leader" />
               <span className={`font-bold tabular-nums ${b.balance < 0 ? "text-bad" : b.balance > 0 ? "text-mint" : "text-ink-soft"}`}>{formatToman(b.balance, { sign: true })}</span>
             </li>

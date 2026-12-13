@@ -17,7 +17,7 @@ export function AshpaziPanel({ circleId, members }: { circleId: string; members:
   const days = eachDay(start, addDays(start, 6));
   return (
     <section className="grid gap-4">
-      <div className="flex gap-2" role="group" aria-label="بخش آشپزی">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="بخش آشپزی">
         {VIEWS.map((v) => <button key={v.id} aria-pressed={view === v.id} onClick={() => setView(v.id)} className="surface rounded-full px-4 py-2 text-sm font-semibold transition active:scale-95 aria-pressed:bg-ink aria-pressed:text-white">{v.label}</button>)}
       </div>
       {view === "pantry" && <PantryView circleId={circleId} members={members} canEdit={canEdit} days={days} />}

@@ -21,7 +21,7 @@ export function SummaryPanel({ circleId, members }: { circleId: string; members:
       {budgets}
       <div className="surface animate-pop rounded-3xl p-6 text-center">
         <p className="text-sm text-ink-soft">مجموع هزینه‌ها · {faNum(data.count)} مورد</p>
-        <p className="display text-4xl">{formatToman(data.total)}</p>
+        <p className="display text-3xl [overflow-wrap:anywhere] sm:text-4xl">{formatToman(data.total)}</p>
       </div>
       <div className="surface grid gap-3 rounded-3xl p-5">
         <h2 className="display text-lg">به تفکیک دسته</h2>
