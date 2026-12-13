@@ -3,7 +3,7 @@ A striped sun, palms and the Milad Tower at dusk. Plain SVG so the page never sh
 import math, pathlib
 
 OUT = pathlib.Path(__file__).resolve().parent.parent / "public" / "art"
-NIGHT = "#12052b"
+NIGHT = "#1d0719"
 
 def frond(s):  # one drooping leaf, pointing right from the crown
     return f"M0 0C{18*s:.1f} {-15*s:.1f} {42*s:.1f} {-13*s:.1f} {66*s:.1f} {9*s:.1f}C{42*s:.1f} {-3*s:.1f} {20*s:.1f} {0*s:.1f} 0 0Z"
@@ -37,8 +37,10 @@ def tower(x, base, h, fill=NIGHT):  # the Milad Tower: shaft, pod, mast
             f'<rect x="{x-w*0.35:.1f}" y="{base-h:.1f}" width="{w*0.7:.1f}" height="{h*0.2:.1f}"/></g>')
 
 def sea(w, y, h):
-    bars = "".join(f'<rect x="{w*0.5-60+i*6}" y="{y+4+i*5.5:.1f}" width="{120-i*12}" height="{1.6+i*0.25:.1f}" rx=".8" fill="#ff6aa8" opacity="{0.75-i*0.07:.2f}"/>' for i in range(6))
-    return f'<defs><linearGradient id="s{w}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{NIGHT}"/><stop offset="1" stop-color="{NIGHT}" stop-opacity=".35"/></linearGradient></defs><rect x="0" y="{y}" width="{w}" height="{h}" fill="url(#s{w})"/>{bars}'
+    cx = w / 2
+    rays = "".join(f'<path d="M{cx} {y}L{cx + k * w * 0.16:.1f} {y+h}" stroke="#ff6aa8" stroke-width="1" opacity=".55"/>' for k in range(-7, 8))
+    rows = "".join(f'<path d="M0 {y + h * (i/5) ** 1.7:.1f}H{w}" stroke="#ff6aa8" stroke-width="1" opacity="{0.2 + i*0.1:.2f}"/>' for i in range(1, 6))
+    return f'<defs><linearGradient id="s{w}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{NIGHT}"/><stop offset="1" stop-color="{NIGHT}" stop-opacity=".5"/></linearGradient></defs><rect x="0" y="{y}" width="{w}" height="{h}" fill="url(#s{w})"/>{rays}{rows}'
 
 def svg(w, h, body):
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" fill="none">{body}</svg>'

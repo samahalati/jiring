@@ -8,12 +8,12 @@
  * owed. Headlines are set in Lalezar (a chunky Persian display face), everything else in Vazirmatn; structure comes from
  * hairlines and a sunset stripe, never from blur. */
 @theme {
-  --color-canvas: #fdf2ee;
+  --color-canvas: #fff3ee;
   --color-sunken: #f8e5e3;
   --color-line: #efd5d8;
-  --color-ink: #1a0b3b;
-  --color-ink-2: #4c1d95;
-  --color-ink-soft: #5f4b80;
+  --color-ink: #230a22;
+  --color-ink-2: #6b1359;
+  --color-ink-soft: #6a4a62;
   --color-brand: #ff3d97; /* hot pink: fills, with violet ink on top */
   --color-brand-soft: #ff7dba;
   --color-brand-deep: #b5105f; /* pink as text and outlines on white */
@@ -36,27 +36,31 @@
   --animate-pop: pop 0.25s var(--ease-glide) both;
 }
 
-:root { --logo-accent: var(--color-sun); color-scheme: light; }
+:root { --logo-accent: var(--color-sun); color-scheme: light; --note-good: #7de3b8; --note-bad: #ffc2cf; }
 html { font-family: var(--font-sans); color: var(--color-ink); background: var(--color-canvas); line-height: 1.7; }
 body { min-height: 100dvh; overflow-x: hidden; }
 @layer base { :focus-visible { outline: 2px solid var(--color-brand-deep); outline-offset: 2px; } }
 
 @layer components {
 /* A surface: white, ruled, almost flat. */
-.surface { background: #fff; border: 1px solid var(--color-line); box-shadow: 0 1px 2px rgb(26 11 59 / 0.06); }
+.surface { background: #fff; border: 1px solid var(--color-line); box-shadow: 0 1px 2px rgb(35 10 34 / 0.07); }
 /* Display type: one weight, no tracking (letter-spacing breaks Persian joins), no faux bold. */
 .display { font-family: var(--font-display); font-weight: 400; font-synthesis: none; letter-spacing: 0; line-height: 1.35; }
 
 /* The one bold element: a dusk panel with the sunset in its corner. `.note-wide` lays the full skyline along the bottom. */
 .note {
-  position: relative; overflow: hidden; color: #fff; text-shadow: 0 1px 10px rgb(26 11 59 / 0.6);
+  position: relative; overflow: hidden; color: #fff; text-shadow: 0 1px 10px rgb(35 10 34 / 0.6);
   background:
     url(/art/sun-corner.svg) left -0.5rem bottom / 9.5rem auto no-repeat,
-    linear-gradient(165deg, #2a0a63 0%, var(--color-ink-2) 48%, #a3147a 100%);
+    linear-gradient(165deg, #2b0a2e 0%, var(--color-ink-2) 50%, #c4276f 100%);
 }
-.note-quiet { background: linear-gradient(165deg, #2a0a63 0%, var(--color-ink-2) 55%, #a3147a 100%); }
-.note-wide { background: url(/art/horizon.svg) center bottom / 100% auto no-repeat, linear-gradient(170deg, #2a0a63 0%, var(--color-ink-2) 55%, #a3147a 100%); }
+.note-quiet { background: linear-gradient(165deg, #2b0a2e 0%, var(--color-ink-2) 55%, #c4276f 100%); }
+.note-wide { background: url(/art/horizon.svg) center bottom / 100% auto no-repeat, linear-gradient(170deg, #2b0a2e 0%, var(--color-ink-2) 55%, #c4276f 100%); }
 /* The sunset stripe: pink to orange to gold. */
+/* The third card tier: a ruled section, no box. Cards are for things you tap; information gets a hairline and a heading. */
+.plain { border-top: 1px solid var(--color-line); padding-top: 1rem; }
+/* A dotted leader between a name and its amount, like a bill. */
+.leader { flex: 1; min-width: 1rem; align-self: end; margin-bottom: 0.45em; border-bottom: 1.5px dotted rgb(106 74 98 / 0.55); }
 .stripe { height: 3px; background: linear-gradient(90deg, var(--color-brand), var(--color-sun), #ffe45c); }
 }
 
