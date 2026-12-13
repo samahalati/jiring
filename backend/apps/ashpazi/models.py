@@ -151,3 +151,33 @@ class Purchase(UUIDModel, TimeStampedModel):
     @property
     def tag(self) -> str:
         return f"meals:{self.pk}"
+
+
+class RecipeImport(UUIDModel, TimeStampedModel):
+    """One web lookup. A `query` finds recipe links (`candidates`); a `url` reads one recipe into a
+    `draft` the user reviews before saving it as a normal recipe. Runs in Celery, so the page can
+    show progress instead of waiting on someone else's website."""
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending"
+        READY = "ready", "Ready"
+        FAILED = "failed", "Failed"
+
+    circle = models.ForeignKey(Circle, on_delete=models.CASCADE, related_name="recipe_imports")
+    requested_by = models.ForeignKey(Membership, on_delete=models.CASCADE, related_name="+")
+    query = models.CharField(max_length=100, blank=True)
+    url = models.URLField(max_length=500, blank=True)
+    status = models.CharField(max_length=7, choices=Status.choices, default=Status.PENDING)
+    candidates = models.JSONField(default=list)
+    draft = models.JSONField(null=True, blank=True)
+    error = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        ordering: ClassVar = ["-created_at"]
+        indexes: ClassVar = [models.Index(fields=["requested_by", "-created_at"])]
+        constraints: ClassVar = [
+            models.CheckConstraint(
+                condition=(Q(query="") & ~Q(url="")) | (~Q(query="") & Q(url="")),
+                name="import_query_xor_url",
+            )
+        ]

@@ -156,6 +156,10 @@ OTP = {
     "MAX_VERIFY_ATTEMPTS": 5,
 }
 ASHPAZI_PRICE_FEED = env("ASHPAZI_PRICE_FEED", default="")  # URL or file of {ingredient: rials}
+# Recipe import from the web: off until the operator lists the https hosts it may read (and, for
+# search by name, a results-page URL with "{q}" in it). See apps/ashpazi/crawl.py.
+ASHPAZI_CRAWL_HOSTS = env.list("ASHPAZI_CRAWL_HOSTS", default=[])
+ASHPAZI_RECIPE_SEARCH_URL = env("ASHPAZI_RECIPE_SEARCH_URL", default="")
 PLACES_BACKEND = env("PLACES_BACKEND", default="none")  # none | neshan | fake
 NESHAN_API_KEY = env("NESHAN_API_KEY", default="")
 WEATHER_BACKEND = env("WEATHER_BACKEND", default="none")  # none | openmeteo | fake

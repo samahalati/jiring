@@ -16,7 +16,16 @@ from apps.core.exceptions import NotFound
 
 from .costing import Costed, Line, cost_recipe, line_cost, scale_qty
 from .matching import Match, match_recipe
-from .models import Ingredient, MealPlanEntry, PantryItem, Price, Purchase, Recipe, RecipeLine
+from .models import (
+    Ingredient,
+    MealPlanEntry,
+    PantryItem,
+    Price,
+    Purchase,
+    Recipe,
+    RecipeImport,
+    RecipeLine,
+)
 
 
 def ingredients(q: str = "") -> QuerySet[Ingredient]:
@@ -100,6 +109,13 @@ def get_recipe(circle: Circle, recipe_id: uuid.UUID) -> Recipe:
         return visible_recipes(circle).prefetch_related("lines__ingredient").get(pk=recipe_id)
     except Recipe.DoesNotExist as exc:
         raise NotFound("دستور پخت پیدا نشد", code="recipe_not_found") from exc
+
+
+def get_import(circle: Circle, import_id: uuid.UUID) -> RecipeImport:
+    try:
+        return RecipeImport.objects.get(pk=import_id, circle=circle)
+    except RecipeImport.DoesNotExist as exc:
+        raise NotFound("درخواست پیدا نشد", code="import_not_found") from exc
 
 
 def pantry(circle: Circle, scope: str, me: Membership) -> QuerySet[PantryItem]:

@@ -5,8 +5,9 @@ import { Dots } from "@/components/ui/Dots";
 import { Empty } from "@/components/ui/Empty";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Icon } from "@/components/ui/Icon";
-import { type Recipe, useRecipes } from "@/lib/api/hooks";
+import { type Recipe, type RecipeDraft, useImportCapabilities, useRecipes } from "@/lib/api/hooks";
 import { faNum, formatToman, toRial } from "@/lib/money";
+import { ImportSheet } from "./ImportSheet";
 import { PlanSheet } from "./PlanSheet";
 import { RecipeForm } from "./RecipeForm";
 import { RecipeSheet } from "./RecipeSheet";
@@ -20,11 +21,15 @@ export function RecipesView({ circleId, canEdit, days }: { circleId: string; can
   const { data, isLoading, error, refetch } = useRecipes(circleId, { q: q || undefined, max_per_serving: budget ? toRial(budget) : undefined });
   const [open, setOpen] = useState<Recipe | null>(null);
   const [adding, setAdding] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [draft, setDraft] = useState<RecipeDraft>();
+  const caps = useImportCapabilities(circleId).data;
   const [plan, setPlan] = useState<{ recipe: Recipe; servings: number } | null>(null);
   return (
     <section className="grid gap-3">
       <div className="flex items-center gap-2">
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجوی غذا" aria-label="جستجوی غذا" className="surface h-11 min-w-0 flex-1 rounded-full px-5 outline-none focus:border-ink focus:ring-4 focus:ring-ink/10" />
+        {canEdit && caps?.enabled && <Button variant="surface" onClick={() => setImporting(true)} aria-label="خواندن دستور از وب">از وب</Button>}
         {canEdit && <Button variant="surface" onClick={() => setAdding(true)} aria-label="دستور جدید"><Icon name="plus" size={18} /></Button>}
       </div>
       <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label="بودجه‌ی هر نفر">
@@ -54,6 +59,8 @@ export function RecipesView({ circleId, canEdit, days }: { circleId: string; can
       )}
       {open && <RecipeSheet circleId={circleId} recipe={open} canEdit={canEdit} onClose={() => setOpen(null)} onPlan={(recipe, servings) => { setOpen(null); setPlan({ recipe, servings }); }} />}
       {adding && <RecipeForm circleId={circleId} onClose={() => setAdding(false)} />}
+      {importing && <ImportSheet circleId={circleId} canSearch={!!caps?.can_search} onClose={() => setImporting(false)} onDraft={(d) => { setImporting(false); setDraft(d); }} />}
+      {draft && <RecipeForm circleId={circleId} draft={draft} onClose={() => setDraft(undefined)} />}
       {plan && <PlanSheet circleId={circleId} days={days} recipe={plan.recipe} servings={plan.servings} onClose={() => setPlan(null)} />}
     </section>
   );

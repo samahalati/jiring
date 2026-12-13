@@ -25,6 +25,8 @@ export type Nowruz = S["Nowruz"];
 export type Ingredient = S["Ingredient"];
 export type Recipe = S["Recipe"];
 export type RecipeIn = S["RecipeInRequest"];
+export type RecipeDraft = S["Draft"];
+export type RecipeImportJob = S["RecipeImport"];
 export type PlanEntry = S["PlanEntry"];
 export type Shopping = S["Shopping"];
 export type PantryItem = S["PantryItem"];
@@ -456,6 +458,29 @@ export function useRecipeActions(id: string) {
   });
   return { save, remove };
 }
+
+/** Is reading recipes from the web switched on for this server (and can it search by name)? */
+export const useImportCapabilities = (id: string) =>
+  useQuery({
+    queryKey: keys.of(id, "import-caps"),
+    staleTime: 10 * 60_000,
+    queryFn: async () => unwrap(await api.GET("/api/v1/circles/{circle_id}/recipe-imports/", p(id))),
+  });
+
+export const useStartImport = (id: string) =>
+  useMutation({
+    mutationFn: async (body: { query?: string; url?: string }) =>
+      unwrap(await api.POST("/api/v1/circles/{circle_id}/recipe-imports/", { ...p(id), body: { query: "", url: "", ...body } })),
+  });
+
+/** Poll one web lookup until it is no longer pending (it runs in a Celery worker). */
+export const useImportJob = (id: string, job?: string) =>
+  useQuery({
+    queryKey: keys.of(id, "import", job),
+    enabled: !!job,
+    refetchInterval: (q) => (q.state.data?.status === "pending" ? 1500 : false),
+    queryFn: async () => unwrap(await api.GET("/api/v1/circles/{circle_id}/recipe-imports/{id}/", { params: { path: { circle_id: id, id: job! } } })),
+  });
 
 export const useMealPlan = (id: string, start: string, end: string) =>
   useQuery({

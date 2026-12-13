@@ -9,7 +9,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.models import User
-from apps.ashpazi import selectors, services
+from apps.ashpazi import crawl, selectors, services
 from apps.ashpazi.costing import Costed
 from apps.ashpazi.matching import Match
 from apps.ashpazi.models import Ingredient, MealPlanEntry, PantryItem, Recipe
@@ -20,6 +20,8 @@ from apps.core.exceptions import NotFound, ValidationFailed
 from .serializers import (
     BuyInSerializer,
     CookedSerializer,
+    ImportCapabilitiesSerializer,
+    ImportInSerializer,
     IngredientSerializer,
     MatchSerializer,
     PantryItemInSerializer,
@@ -27,6 +29,7 @@ from .serializers import (
     PlanEntryInSerializer,
     PlanEntrySerializer,
     PurchaseSerializer,
+    RecipeImportSerializer,
     RecipeInSerializer,
     RecipeSerializer,
     ShoppingSerializer,
@@ -295,3 +298,24 @@ def _match_json(recipe: Recipe, m: Match, servings: int) -> dict[str, Any]:
         "missing": [vars_of(x) for x in m.missing], "missing_cost": m.missing_cost,
         "uses_expiring": m.uses_expiring,
     }  # fmt: skip
+
+
+class RecipeImportListView(APIView):
+    @extend_schema(tags=TAG, responses=ImportCapabilitiesSerializer)
+    def get(self, request: Request, circle_id: uuid.UUID) -> Response:
+        _me(request, circle_id)
+        return Response({"enabled": crawl.enabled(), "can_search": crawl.can_search()})
+
+    @extend_schema(tags=TAG, request=ImportInSerializer, responses={202: RecipeImportSerializer})
+    def post(self, request: Request, circle_id: uuid.UUID) -> Response:
+        job = services.request_import(
+            _me(request, circle_id), **validated(ImportInSerializer, request)
+        )
+        return Response(RecipeImportSerializer(job).data, status=status.HTTP_202_ACCEPTED)  # type: ignore[arg-type]
+
+
+class RecipeImportDetailView(APIView):
+    @extend_schema(tags=TAG, responses=RecipeImportSerializer)
+    def get(self, request: Request, circle_id: uuid.UUID, pk: uuid.UUID) -> Response:
+        job = selectors.get_import(_me(request, circle_id).circle, pk)
+        return Response(RecipeImportSerializer(job).data)  # type: ignore[arg-type]

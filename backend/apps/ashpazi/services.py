@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from datetime import date
+from datetime import date, timedelta
 from typing import Any
 
+import httpx
 from django.db import IntegrityError, transaction
 from django.db.models import F, Q
 from django.utils import timezone
@@ -11,17 +12,35 @@ from django.utils import timezone
 from apps.circles.models import Membership
 from apps.circles.permissions import Perm, require
 from apps.core.events import publish
-from apps.core.exceptions import Conflict, NotFound, PermissionDenied, ValidationFailed
+from apps.core.exceptions import (
+    Conflict,
+    DomainError,
+    NotFound,
+    PermissionDenied,
+    RateLimited,
+    ValidationFailed,
+)
 from apps.core.money import Money
 from apps.ledger import services as ledger
 from apps.ledger.models import Category
 
-from . import selectors
+from . import crawl, selectors
 from .costing import scale_qty
 from .events import GroceriesBought
-from .models import Ingredient, MealPlanEntry, PantryItem, Price, Purchase, Recipe, RecipeLine
+from .ingredient_text import CatalogueItem, parse_lines
+from .models import (
+    Ingredient,
+    MealPlanEntry,
+    PantryItem,
+    Price,
+    Purchase,
+    Recipe,
+    RecipeImport,
+    RecipeLine,
+)
 
 MAX_RANGE_DAYS = 31
+IMPORTS_PER_HOUR = 20
 
 
 # --- prices -----------------------------------------------------------------------------------
@@ -254,3 +273,79 @@ def buy_groceries(
         )
     )
     return purchase
+
+
+# --- recipe import from the web ---------------------------------------------------------------
+def request_import(actor: Membership, *, query: str = "", url: str = "") -> RecipeImport:
+    """Queue a web lookup: by name (finds links) or by link (reads the recipe)."""
+    require(actor, Perm.EDIT_MEALS)
+    query, url = query.strip(), url.strip()
+    if bool(query) == bool(url):
+        raise ValidationFailed("اسم غذا یا لینک دستور را بنویس", code="query_or_url")
+    if not crawl.enabled() or (query and not crawl.can_search()):
+        raise Conflict("خواندن دستور از وب برای این سرویس فعال نیست", code="import_disabled")
+    if url:
+        crawl.check_url(url)
+    recent = RecipeImport.objects.filter(
+        requested_by=actor, created_at__gt=timezone.now() - timedelta(hours=1)
+    )
+    if recent.count() >= IMPORTS_PER_HOUR:
+        raise RateLimited("تعداد درخواست‌ها بیش از حد مجاز است", code="import_limit")
+    job = RecipeImport.objects.create(
+        circle=actor.circle, requested_by=actor, query=query[:100], url=url
+    )
+    from .tasks import run_import  # tasks imports this module
+
+    transaction.on_commit(lambda: run_import.delay(str(job.pk)))
+    return job
+
+
+def _draft(raw: crawl.RawRecipe, url: str) -> dict[str, Any]:
+    catalogue = [CatalogueItem(str(i.pk), i.name, i.unit) for i in Ingredient.objects.all()]
+    parsed = parse_lines(raw.ingredients, catalogue)
+    matched = [p for p in parsed if p.ingredient and p.qty]
+    return {
+        "title": raw.title[:80],
+        "base_servings": min(max(raw.servings or 4, 1), 50),
+        "minutes": min(max(raw.minutes or 30, 1), 1440),
+        "steps": raw.steps[:4000],
+        "source_url": url,
+        "lines": [
+            {
+                "ingredient": p.ingredient.id,
+                "name": p.ingredient.name,
+                "unit": p.ingredient.unit,
+                "qty": p.qty,
+                "approx": p.approx,
+                "text": p.text,
+            }
+            for p in matched
+            if p.ingredient
+        ][:40],
+        "unmatched": [
+            {"text": p.text[:200], "reason": p.reason} for p in parsed if p not in matched
+        ][:40],
+    }
+
+
+def run_import(job_id: str) -> None:
+    """Do the lookup (network) and store the outcome; never raises, the row carries the result."""
+    job = RecipeImport.objects.filter(pk=job_id, status=RecipeImport.Status.PENDING).first()
+    if job is None:
+        return
+    try:
+        if job.url:
+            job.draft = _draft(crawl.read_recipe(job.url), job.url)
+        else:
+            job.candidates = [{"title": c.title, "url": c.url} for c in crawl.search(job.query)]
+            if not job.candidates:
+                raise crawl.CrawlError("چیزی پیدا نشد؛ اسم دیگری امتحان کن", code="no_results")
+        job.status = RecipeImport.Status.READY
+    except DomainError as exc:
+        job.status, job.error = RecipeImport.Status.FAILED, exc.message[:200]
+    except httpx.HTTPError:
+        job.status, job.error = (
+            RecipeImport.Status.FAILED,
+            "سایت جواب نداد؛ کمی بعد دوباره امتحان کن",
+        )
+    job.save(update_fields=["status", "candidates", "draft", "error", "updated_at"])

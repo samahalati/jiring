@@ -150,3 +150,52 @@ class MatchSerializer(serializers.Serializer[None]):
     missing = MissingSerializer(many=True)
     missing_cost = serializers.IntegerField()
     uses_expiring = serializers.ListField(child=serializers.CharField())
+
+
+class ImportInSerializer(serializers.Serializer[None]):
+    query = serializers.CharField(max_length=100, required=False, allow_blank=True, default="")
+    url = serializers.URLField(max_length=500, required=False, allow_blank=True, default="")
+
+
+class ImportCapabilitiesSerializer(serializers.Serializer[None]):
+    enabled = serializers.BooleanField()
+    can_search = serializers.BooleanField()
+
+
+class ImportCandidateSerializer(serializers.Serializer[None]):
+    title = serializers.CharField()
+    url = serializers.URLField()
+
+
+class DraftLineSerializer(serializers.Serializer[None]):
+    ingredient = serializers.UUIDField()
+    name = serializers.CharField()
+    unit = serializers.ChoiceField(choices=Ingredient.Unit.choices)
+    qty = serializers.IntegerField()
+    approx = serializers.BooleanField(help_text="Converted between weight and volume: check it")
+    text = serializers.CharField()
+
+
+class DraftUnmatchedSerializer(serializers.Serializer[None]):
+    text = serializers.CharField()
+    reason = serializers.ChoiceField(choices=["no_ingredient", "no_quantity", "unit_mismatch"])
+
+
+class DraftSerializer(serializers.Serializer[None]):
+    title = serializers.CharField()
+    base_servings = serializers.IntegerField()
+    minutes = serializers.IntegerField()
+    steps = serializers.CharField(allow_blank=True)
+    source_url = serializers.URLField()
+    lines = DraftLineSerializer(many=True)
+    unmatched = DraftUnmatchedSerializer(many=True)
+
+
+class RecipeImportSerializer(serializers.Serializer[None]):
+    id = serializers.UUIDField()
+    status = serializers.ChoiceField(choices=["pending", "ready", "failed"])
+    query = serializers.CharField(allow_blank=True)
+    url = serializers.CharField(allow_blank=True)
+    candidates = ImportCandidateSerializer(many=True)
+    draft = DraftSerializer(allow_null=True)
+    error = serializers.CharField(allow_blank=True)

@@ -886,6 +886,85 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/circles/{circle_id}/recipe-imports/:
+    get:
+      operationId: v1_circles_recipe_imports_retrieve
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - ashpazi
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportCapabilities'
+          description: ''
+    post:
+      operationId: v1_circles_recipe_imports_create
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - ashpazi
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImportInRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ImportInRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ImportInRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecipeImport'
+          description: ''
+  /api/v1/circles/{circle_id}/recipe-imports/{id}/:
+    get:
+      operationId: v1_circles_recipe_imports_retrieve_2
+      parameters:
+      - in: path
+        name: circle_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - ashpazi
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecipeImport'
+          description: ''
   /api/v1/circles/{circle_id}/recipes/:
     get:
       operationId: v1_circles_recipes_list
@@ -2909,6 +2988,70 @@ components:
       required:
       - id
       - title
+    Draft:
+      type: object
+      properties:
+        title:
+          type: string
+        base_servings:
+          type: integer
+        minutes:
+          type: integer
+        steps:
+          type: string
+        source_url:
+          type: string
+          format: uri
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/DraftLine'
+        unmatched:
+          type: array
+          items:
+            $ref: '#/components/schemas/DraftUnmatched'
+      required:
+      - base_servings
+      - lines
+      - minutes
+      - source_url
+      - steps
+      - title
+      - unmatched
+    DraftLine:
+      type: object
+      properties:
+        ingredient:
+          type: string
+          format: uuid
+        name:
+          type: string
+        unit:
+          $ref: '#/components/schemas/IngredientUnitEnum'
+        qty:
+          type: integer
+        approx:
+          type: boolean
+          description: 'Converted between weight and volume: check it'
+        text:
+          type: string
+      required:
+      - approx
+      - ingredient
+      - name
+      - qty
+      - text
+      - unit
+    DraftUnmatched:
+      type: object
+      properties:
+        text:
+          type: string
+        reason:
+          $ref: '#/components/schemas/ReasonEnum'
+      required:
+      - reason
+      - text
     Expense:
       type: object
       properties:
@@ -3022,6 +3165,42 @@ components:
           maxLength: 60
       required:
       - name
+    ImportCandidate:
+      type: object
+      properties:
+        title:
+          type: string
+        url:
+          type: string
+          format: uri
+      required:
+      - title
+      - url
+    ImportCapabilities:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        can_search:
+          type: boolean
+      required:
+      - can_search
+      - enabled
+    ImportInRequest:
+      type: object
+      properties:
+        query:
+          type: string
+          default: ''
+          maxLength: 100
+        url:
+          oneOf:
+          - type: string
+            format: uri
+            default: ''
+            maxLength: 500
+          - type: string
+            maxLength: 0
     Ingredient:
       type: object
       properties:
@@ -4043,6 +4222,16 @@ components:
       required:
       - endpoint
       - keys
+    ReasonEnum:
+      enum:
+      - no_ingredient
+      - no_quantity
+      - unit_mismatch
+      type: string
+      description: |-
+        * `no_ingredient` - no_ingredient
+        * `no_quantity` - no_quantity
+        * `unit_mismatch` - unit_mismatch
     Recipe:
       type: object
       properties:
@@ -4085,6 +4274,46 @@ components:
       - steps
       - title
       - total
+    RecipeImport:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/RecipeImportStatusEnum'
+        query:
+          type: string
+        url:
+          type: string
+        candidates:
+          type: array
+          items:
+            $ref: '#/components/schemas/ImportCandidate'
+        draft:
+          allOf:
+          - $ref: '#/components/schemas/Draft'
+          nullable: true
+        error:
+          type: string
+      required:
+      - candidates
+      - draft
+      - error
+      - id
+      - query
+      - status
+      - url
+    RecipeImportStatusEnum:
+      enum:
+      - pending
+      - ready
+      - failed
+      type: string
+      description: |-
+        * `pending` - pending
+        * `ready` - ready
+        * `failed` - failed
     RecipeInRequest:
       type: object
       properties:

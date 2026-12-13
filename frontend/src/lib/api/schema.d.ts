@@ -397,6 +397,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/circles/{circle_id}/recipe-imports/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1_circles_recipe_imports_retrieve"];
+        put?: never;
+        post: operations["v1_circles_recipe_imports_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/circles/{circle_id}/recipe-imports/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1_circles_recipe_imports_retrieve_2"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/circles/{circle_id}/recipes/": {
         parameters: {
             query?: never;
@@ -1185,6 +1217,30 @@ export interface components {
             id: string;
             title: string;
         };
+        Draft: {
+            title: string;
+            base_servings: number;
+            minutes: number;
+            steps: string;
+            /** Format: uri */
+            source_url: string;
+            lines: components["schemas"]["DraftLine"][];
+            unmatched: components["schemas"]["DraftUnmatched"][];
+        };
+        DraftLine: {
+            /** Format: uuid */
+            ingredient: string;
+            name: string;
+            unit: components["schemas"]["IngredientUnitEnum"];
+            qty: number;
+            /** @description Converted between weight and volume: check it */
+            approx: boolean;
+            text: string;
+        };
+        DraftUnmatched: {
+            text: string;
+            reason: components["schemas"]["ReasonEnum"];
+        };
         Expense: {
             /** Format: uuid */
             readonly id: string;
@@ -1233,6 +1289,20 @@ export interface components {
         };
         GuestCreateRequest: {
             name: string;
+        };
+        ImportCandidate: {
+            title: string;
+            /** Format: uri */
+            url: string;
+        };
+        ImportCapabilities: {
+            enabled: boolean;
+            can_search: boolean;
+        };
+        ImportInRequest: {
+            /** @default  */
+            query: string;
+            url?: string;
         };
         Ingredient: {
             /** Format: uuid */
@@ -1669,6 +1739,13 @@ export interface components {
             endpoint: string;
             keys: components["schemas"]["PushKeysRequest"];
         };
+        /**
+         * @description * `no_ingredient` - no_ingredient
+         *     * `no_quantity` - no_quantity
+         *     * `unit_mismatch` - unit_mismatch
+         * @enum {string}
+         */
+        ReasonEnum: "no_ingredient" | "no_quantity" | "unit_mismatch";
         Recipe: {
             /** Format: uuid */
             id: string;
@@ -1683,6 +1760,23 @@ export interface components {
             missing: string[];
             lines: components["schemas"]["CostedLine"][];
         };
+        RecipeImport: {
+            /** Format: uuid */
+            id: string;
+            status: components["schemas"]["RecipeImportStatusEnum"];
+            query: string;
+            url: string;
+            candidates: components["schemas"]["ImportCandidate"][];
+            draft: components["schemas"]["Draft"] | null;
+            error: string;
+        };
+        /**
+         * @description * `pending` - pending
+         *     * `ready` - ready
+         *     * `failed` - failed
+         * @enum {string}
+         */
+        RecipeImportStatusEnum: "pending" | "ready" | "failed";
         RecipeInRequest: {
             title: string;
             /** @default 4 */
@@ -2879,6 +2973,76 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    v1_circles_recipe_imports_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportCapabilities"];
+                };
+            };
+        };
+    };
+    v1_circles_recipe_imports_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ImportInRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ImportInRequest"];
+                "multipart/form-data": components["schemas"]["ImportInRequest"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecipeImport"];
+                };
+            };
+        };
+    };
+    v1_circles_recipe_imports_retrieve_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circle_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecipeImport"];
+                };
             };
         };
     };
