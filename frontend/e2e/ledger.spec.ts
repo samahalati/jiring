@@ -27,7 +27,8 @@ test("submitting an empty expense explains what is missing", async ({ page }) =>
   await page.getByRole("tab", { name: "هزینه‌ها" }).click(); // the circle opens on Today
   await page.getByRole("button", { name: "افزودن هزینه" }).click();
   await page.getByRole("button", { name: /ثبت هزینه/ }).click();
-  await expect(page.locator("p[role=alert]")).toContainText("مبلغ");
+  await expect(page.getByText("مبلغ را وارد کنید")).toBeVisible(); // next to the field, not only at the bottom
+  await expect(page.getByText(/توضیح را بنویسید/)).toBeVisible();
 });
 
 test("recurring expense: the user picks the rhythm, can pause and delete it", async ({ page }) => {

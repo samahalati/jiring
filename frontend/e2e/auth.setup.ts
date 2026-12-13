@@ -7,8 +7,7 @@ for (const [role, u] of Object.entries(USERS) as [keyof typeof USERS, (typeof US
     await page.goto("/login");
     await page.getByLabel("شماره موبایل").fill(toFa(u.phone));
     await page.getByRole("button", { name: "دریافت کد" }).click();
-    await page.getByLabel("کد تأیید").fill(toFa(CODE));
-    await page.getByRole("button", { name: "ورود" }).click();
+    await page.getByLabel("کد تأیید").fill(toFa(CODE)); // the sixth digit signs in
     await expect(page.getByRole("link", { name: /خانه‌ی مشترک/ }).first()).toBeVisible({ timeout: 15_000 });
     await page.context().storageState({ path: stateFile(role) });
   });

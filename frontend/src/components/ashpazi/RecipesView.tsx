@@ -46,7 +46,7 @@ export function RecipesView({ circleId, canEdit, days }: { circleId: string; can
                   <span className="block truncate font-semibold">{r.title}</span>
                   <span className="block truncate text-xs text-ink-soft">{faNum(r.minutes)} دقیقه · {faNum(r.lines.length)} ماده{r.missing.length > 0 && " · قیمت ناقص"}</span>
                 </span>
-                <span className="text-end"><span className="block font-bold tabular-nums">{formatToman(r.per_serving)}</span><span className="block text-[11px] text-ink-soft">برای هر نفر</span></span>
+                <span className="text-end"><span className="block font-bold tabular-nums">{formatToman(r.per_serving)}</span><span className="block text-xs text-ink-soft">برای هر نفر</span></span>
               </button>
             </li>
           ))}

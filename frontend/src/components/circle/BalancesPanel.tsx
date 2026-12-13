@@ -40,7 +40,7 @@ export function BalancesPanel({ circleId, members }: { circleId: string; members
       </div>
 
       <div className="grid gap-2">
-        <h2 className="display text-lg">تراز اعضا</h2>
+        <h2 className="display text-lg">تراز اعضا <span className="text-sm font-normal text-ink-soft">(مثبت: طلب دارد، منفی: بدهکار است)</span></h2>
         <ul className="grid gap-2">
           {balances.data?.map((b) => (
             <li key={b.member} className="surface flex items-center gap-3 rounded-2xl px-4 py-3">

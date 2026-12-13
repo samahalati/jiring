@@ -60,7 +60,7 @@ function CircleView() {
         <div className="mx-auto grid max-w-3xl grid-cols-7 sm:gap-1 sm:p-1">
           {TABS.map((t) => (
             <button key={t.id} role="tab" aria-label={t.label} aria-selected={tab === t.id} onClick={() => setTab(t.id)}
-              className="relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-bold text-ink-soft transition-colors hover:text-ink aria-selected:text-ink sm:min-h-11 sm:flex-row sm:gap-1.5 sm:rounded-xl sm:text-sm sm:aria-selected:bg-ink sm:aria-selected:text-white max-sm:aria-selected:after:absolute max-sm:aria-selected:after:inset-x-3 max-sm:aria-selected:after:top-0 max-sm:aria-selected:after:h-0.5 max-sm:aria-selected:after:rounded-full max-sm:aria-selected:after:bg-sun">
+              className="relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-bold text-ink-soft transition-colors hover:text-ink aria-selected:text-ink sm:min-h-11 sm:flex-row sm:gap-1.5 sm:rounded-xl sm:text-sm sm:aria-selected:bg-ink sm:aria-selected:text-white max-sm:aria-selected:after:absolute max-sm:aria-selected:after:inset-x-3 max-sm:aria-selected:after:top-0 max-sm:aria-selected:after:h-0.5 max-sm:aria-selected:after:rounded-full max-sm:aria-selected:after:bg-sun">
               <Icon name={t.icon} size={20} /> <span aria-hidden className="max-w-full truncate px-0.5">{t.label}</span>
             </button>
           ))}

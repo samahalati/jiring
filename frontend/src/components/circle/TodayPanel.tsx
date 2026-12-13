@@ -38,7 +38,7 @@ function Prayer({ times }: { times: Record<PrayerKey, string> & { method: string
       <ul className="grid grid-cols-3 gap-2">
         {PRAYER_LABEL.map(([k, label]) => (
           <li key={k} aria-current={k === next ? "time" : undefined} className={`grid gap-0.5 rounded-xl px-2 py-2 text-center ${k === next ? "bg-ink text-white" : "bg-sunken"}`}>
-            <span className="text-[11px] opacity-80">{label}</span>
+            <span className="text-xs opacity-80">{label}</span>
             <span className="font-bold tabular-nums">{toFa(times[k])}</span>
           </li>
         ))}
@@ -117,8 +117,6 @@ export function TodayPanel({ circleId, members, onGo }: { circleId: string; memb
         {nothingMoney && <p className="relative z-10 text-sm text-white/70">کاری برای امروز نیست.</p>}
       </section>
 
-      <CircleCalendar circleId={circleId} members={members} />
-
       <Card icon="pot" title="امروز چی بپزیم؟" action={{ label: "آشپزی", onClick: () => onGo("cook") }}>
         {cook.meals.map((m) => <p key={m.meal} className="text-sm"><b>{MEAL_LABEL[m.meal] ?? m.meal}:</b> {m.title} <span className="text-ink-soft">({faNum(m.servings)} نفر)</span></p>)}
         {cook.suggestion ? (
@@ -154,6 +152,7 @@ export function TodayPanel({ circleId, members, onGo }: { circleId: string; memb
           ) : <p className="text-sm text-ink-soft">{dayWord(trip.days_to_go ?? 0)} شروع می‌شود</p>}
         </Card>
       )}
+      <CircleCalendar circleId={circleId} members={members} />
       <Prayer times={t.prayer} />
       <p className="px-2 text-center text-xs text-ink-soft">{t.calendar_note}</p>
     </div>

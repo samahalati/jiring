@@ -7,8 +7,7 @@ test.describe("login", () => {
     await page.getByLabel("شماره موبایل").fill("09129998877");
     await expect(page.getByLabel("شماره موبایل")).toHaveValue(/[۰-۹]/); // shown in Persian digits
     await page.getByRole("button", { name: "دریافت کد" }).click();
-    await page.getByLabel("کد تأیید").fill("999999");
-    await page.getByRole("button", { name: "ورود" }).click();
+    await page.getByLabel("کد تأیید").fill("999999"); // the sixth digit submits
     await expect(page.locator("p[id$='-d']")).toBeVisible(); // field-level error text
     await expect(page).toHaveURL(/login/);
   });
@@ -54,7 +53,6 @@ test("a brand-new user is walked through name → circle → first module", asyn
   await page.getByLabel("شماره موبایل").fill("09125550000");
   await page.getByRole("button", { name: "دریافت کد" }).click();
   await page.getByLabel("کد تأیید").fill(CODE);
-  await page.getByRole("button", { name: "ورود" }).click();
 
   await expect(page.getByText("اسمت چیست")).toBeVisible();
   await page.getByLabel(/با چه اسمی/).fill("نیلوفر");

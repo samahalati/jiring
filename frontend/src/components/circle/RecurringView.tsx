@@ -39,7 +39,7 @@ export function RecurringView({ circleId, members }: { circleId: string; members
               <div className="flex items-center gap-3">
                 <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-sunken text-ink"><Icon name={categoryOf(r.category ?? "bills").icon} /></span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-semibold">{r.description}{!r.active && <span className="ms-2 rounded-full bg-ink/10 px-2 py-0.5 align-middle text-[11px] font-bold text-ink-soft">متوقف</span>}</span>
+                  <span className="block truncate font-semibold">{r.description}{!r.active && <span className="ms-2 rounded-full bg-ink/10 px-2 py-0.5 align-middle text-xs font-bold text-ink-soft">متوقف</span>}</span>
                   <span className="block truncate text-xs text-ink-soft">{describeRhythm(r.unit ?? "month", r.every ?? 1, r.calendar ?? "jalali", r.anchor_day ?? 1)} · {name(r.paid_by)} پرداخت می‌کند</span>
                 </span>
                 <span className="font-bold tabular-nums">{formatToman(r.amount)}</span>

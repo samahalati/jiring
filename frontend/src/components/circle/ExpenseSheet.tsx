@@ -6,7 +6,7 @@ import { Field } from "@/components/ui/Field";
 import { CATEGORIES, Icon } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
 import { type ExpenseIn, type Member, useAddExpense } from "@/lib/api/hooks";
-import { formatToman, groupDigits, parseToman, toRial } from "@/lib/money";
+import { faNum, formatToman, groupDigits, parseToman, toRial } from "@/lib/money";
 import { previewSplit, type SplitDraft, type SplitMode, toPayload, validateSplit } from "@/lib/splits";
 import { todayIso } from "@/lib/jdate";
 
@@ -31,7 +31,13 @@ export function ExpenseSheet({ circleId, members, open, onClose, day }: { circle
   const [showProblem, setShowProblem] = useState(false);
   const total = toRial(parseToman(amountText));
   const shares = previewSplit(total, ids, draft);
-  const problem = total <= 0 ? "مبلغ را وارد کنید" : !description.trim() ? "توضیح را بنویسید" : validateSplit(total, ids, draft);
+  const amountErr = total <= 0 ? "مبلغ را وارد کنید" : null;
+  const descErr = !description.trim() ? "توضیح را بنویسید، مثلاً شام یا بنزین" : null;
+  const splitErr = validateSplit(total, ids, draft);
+  const problem = amountErr ?? descErr ?? splitErr;
+  const picked = ids.filter((i) => draft.included[i]);
+  const sum = picked.reduce((s, i) => s + (draft.values[i] ?? 0), 0);
+  const left = draft.mode === "percent" ? 100 - sum : draft.mode === "exact" ? total - sum : null; // what is still unassigned
   const patch = (p: Partial<SplitDraft>) => setDraft((d) => ({ ...d, ...p }));
   const setValue = (id: string, v: number) => setDraft((d) => ({ ...d, values: { ...d.values, [id]: v } }));
   const unit = MODES.find((m) => m.id === draft.mode)?.unit;
@@ -53,10 +59,8 @@ export function ExpenseSheet({ circleId, members, open, onClose, day }: { circle
   return (
     <Sheet open={open} onClose={onClose} title="هزینه‌ی جدید">
       <form onSubmit={submit} className="grid gap-5">
-        <div className="grid grid-cols-[1fr_auto] gap-3">
-          <Field label="مبلغ (تومان)" inputMode="numeric" placeholder="۱۲۵٬۰۰۰" value={amountText} onChange={(e) => setAmountText(groupDigits(parseToman(e.target.value)))} autoFocus />
-        </div>
-        <Field label="بابت چی؟" placeholder="شام، بنزین، ویلا…" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={120} />
+        <Field label="مبلغ (تومان)" inputMode="numeric" enterKeyHint="next" placeholder="۱۲۵٬۰۰۰" value={amountText} onChange={(e) => setAmountText(groupDigits(parseToman(e.target.value)))} error={showProblem ? amountErr : null} autoFocus />
+        <Field label="بابت چی؟" placeholder="شام، بنزین، ویلا…" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={120} error={showProblem ? descErr : null} />
 
         <fieldset className="grid gap-2">
           <legend className="mb-1 text-sm font-medium text-ink-soft">دسته‌بندی</legend>
@@ -91,26 +95,31 @@ export function ExpenseSheet({ circleId, members, open, onClose, day }: { circle
             {members.map((m) => {
               const on = !!draft.included[m.id];
               return (
-                <li key={m.id} className="flex items-center gap-3 rounded-2xl bg-sunken px-3 py-2">
-                  <input type="checkbox" checked={on} onChange={(e) => patch({ included: { ...draft.included, [m.id]: e.target.checked } })} aria-label={`${m.display_name} در تقسیم باشد`} className="size-5 accent-[#b5105f]" />
+                <li key={m.id}><label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl bg-sunken px-3 py-2">
+                  <input type="checkbox" checked={on} onChange={(e) => patch({ included: { ...draft.included, [m.id]: e.target.checked } })} aria-label={`${m.display_name} در تقسیم باشد`} className="size-6 accent-[#b5105f]" />
                   <Avatar name={m.display_name} size={30} />
                   <span className="flex-1 truncate text-sm font-medium">{m.display_name}</span>
                   {on && draft.mode !== "equal" && (
-                    <label className="flex items-center gap-1 text-xs text-ink-soft">
+                    <span className="flex items-center gap-1 text-xs text-ink-soft">
                       <input inputMode="numeric" dir="ltr" aria-label={`مقدار ${m.display_name}`} value={draft.values[m.id] ? groupDigits((draft.values[m.id] as number) / (draft.mode === "exact" ? 10 : 1)) : ""}
                         onChange={(e) => { const n = parseToman(e.target.value); setValue(m.id, draft.mode === "exact" ? toRial(n) : n); }}
-                        placeholder={draft.mode === "shares" ? "۱" : "۰"} className="h-9 w-24 rounded-xl border border-line bg-sunken px-2 text-center text-ink" />
+                        placeholder={draft.mode === "shares" ? "۱" : "۰"} className="h-10 w-24 rounded-xl border border-line bg-white px-2 text-center text-ink" />
                       {unit}
-                    </label>
+                    </span>
                   )}
                   <span className="w-28 text-end text-xs font-semibold tabular-nums">{on ? formatToman(shares[m.id] ?? 0) : "—"}</span>
-                </li>
+                </label></li>
               );
             })}
           </ul>
+          {left !== null && total > 0 && (
+            <p role="status" className={`text-sm font-semibold ${left === 0 ? "text-mint" : "text-ink-soft"}`}>
+              {left === 0 ? "تقسیم کامل است" : left > 0 ? `هنوز ${draft.mode === "percent" ? `${faNum(left)}٪` : formatToman(left)} تقسیم نشده` : `${draft.mode === "percent" ? `${faNum(-left)}٪` : formatToman(-left)} بیشتر از مجموع است`}
+            </p>
+          )}
         </fieldset>
 
-        {(add.error || (showProblem && problem)) && <p role="alert" className="text-sm text-bad">{add.error?.message ?? problem}</p>}
+        {(add.error || (showProblem && splitErr && !amountErr && !descErr)) && <p role="alert" className="text-sm text-bad">{add.error?.message ?? splitErr}</p>}
         <div className="sticky -bottom-5 -mx-1 bg-gradient-to-t from-white via-white/90 to-transparent px-1 pb-1 pt-4 sm:-bottom-7">
           <Button type="submit" size="lg" className="w-full" loading={add.isPending}>
             {total > 0 ? `ثبت ${formatToman(total)}` : "ثبت هزینه"}

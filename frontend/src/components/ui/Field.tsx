@@ -23,7 +23,7 @@ export const Field = forwardRef<HTMLInputElement, Props>(function Field({ label,
         {...rest}
       />
       {(error || hint) && (
-        <p id={`${id}-d`} className={`text-xs ${error ? "text-bad" : "text-ink-soft"}`}>
+        <p id={`${id}-d`} role={error ? "alert" : undefined} className={`text-xs ${error ? "text-bad" : "text-ink-soft"}`}>
           {error ?? hint}
         </p>
       )}
