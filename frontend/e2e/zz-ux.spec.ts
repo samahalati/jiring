@@ -26,8 +26,9 @@ test.describe("expense form", () => {
     await page.getByLabel(/^مقدار /).first().fill(toFa("30000"));
     await expect(page.getByRole("status").filter({ hasText: "تقسیم نشده" })).toContainText("۷۰٬۰۰۰");
     // tapping the name, not just the tiny box, toggles the person
-    const first = page.getByRole("checkbox").first();
-    await expect(first).toBeChecked();
-    await page.getByText(/\(من\)|علی/).last().click({ trial: true });
+    const row = page.locator("fieldset li label").nth(1);
+    await expect(row.getByRole("checkbox")).toBeChecked();
+    await row.locator("span.truncate").click();
+    await expect(row.getByRole("checkbox")).not.toBeChecked();
   });
 });

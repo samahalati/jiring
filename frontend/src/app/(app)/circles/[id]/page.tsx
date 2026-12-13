@@ -77,7 +77,7 @@ function CircleView() {
         {tab === "summary" && <SummaryPanel circleId={id} members={list} />}
       </div>
 
-      {tab !== "trips" && tab !== "cook" && can(list.find((m) => m.is_me)?.role, "member") && (
+      {["today", "expenses", "balances", "summary"].includes(tab) && can(list.find((m) => m.is_me)?.role, "member") && (
       <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-3xl px-4 sm:bottom-6 sm:px-6">
         <button onClick={() => setAdding(true)} aria-label="افزودن هزینه"
           className="pointer-events-auto ms-auto inline-flex h-12 items-center gap-2 rounded-xl bg-sun px-4 font-bold text-ink shadow-lg shadow-ink/25 transition hover:bg-bad hover:text-white active:scale-[0.97]">

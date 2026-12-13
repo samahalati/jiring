@@ -86,7 +86,7 @@ export function TodayPanel({ circleId, members, onGo }: { circleId: string; memb
         <Weather />
       </section>
 
-      <section className="note grid gap-4 rounded-3xl p-5" aria-label="حساب‌وکتاب">
+      <section className="note note-quiet grid gap-4 rounded-3xl p-5" aria-label="حساب‌وکتاب">
         <div className="relative z-10 flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h2 className="text-sm font-bold text-white/70">حساب‌وکتاب</h2>
