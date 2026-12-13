@@ -2,104 +2,75 @@
 @import "@fontsource-variable/vazirmatn";
 @import "@fontsource-variable/inter";
 @import "@fontsource/lalezar/arabic-400.css";
-@import "@fontsource/changa/arabic-800.css";
-@import "@fontsource/noto-kufi-arabic/arabic-800.css";
-@import "@fontsource/baloo-bhaijaan-2/arabic-800.css";
 
-/* "Neon Coast": a dusk-pink, sunset-orange and night-violet system. Hot pink is the one primary action, orange is the
- * sun (floating action, badges), deep violet is the ink, teal means good news and red is reserved for errors and money
- * owed. Headlines are set in Lalezar (a chunky Persian display face), everything else in Vazirmatn; structure comes from
- * hairlines and a sunset stripe, never from blur. */
+/* Looks. No illustrations: the product's own objects (a receipt, a ruled page, big numerals) carry the identity.
+ * <html data-theme="daftar|type"> swaps tokens; the default is "utility" (flat, dense, one sky-blue brand colour). */
 @theme {
-  --color-canvas: #fdf2ee;
-  --color-sunken: #f8e5e3;
-  --color-line: #efd5d8;
-  --color-ink: #1a0b3b;
-  --color-ink-2: #4c1d95;
-  --color-ink-soft: #5f4b80;
-  --color-brand: #ff3d97; /* hot pink: fills, with violet ink on top */
-  --color-brand-soft: #ff7dba;
-  --color-brand-deep: #b5105f; /* pink as text and outlines on white */
-  --color-brand-tint: #ffe1ef;
-  --color-sun: #ff9a1f;
-  --color-sun-tint: #fff0d6;
-  --color-bad: #c8102e;
-  --color-bad-tint: #ffe6ea;
-  --color-mint: #0a7f74;
-  --color-mint-tint: #d9f5f0;
-  --color-amber-tint: #fff0d6;
+  --color-canvas: #f4f7fa; --color-sunken: #e9eef4; --color-line: #dce3ec;
+  --color-ink: #0f2747; --color-ink-2: #1e3a8a; --color-ink-soft: #4f6485;
+  --color-brand: #38bdf8; --color-brand-soft: #7dd3fc; --color-brand-deep: #0369a1; --color-brand-tint: #e0f2fe;
+  --color-sun: #ff5a7e; --color-sun-tint: #ffe3ea;
+  --color-bad: #c8102e; --color-bad-tint: #ffe6ea;
+  --color-mint: #0a7f5a; --color-mint-tint: #d9f5ea; --color-amber-tint: #fff0d6;
   --font-sans: "Vazirmatn Variable", "Inter Variable", system-ui, sans-serif;
-  --font-display: "Lalezar", "Vazirmatn Variable", system-ui, sans-serif;
-  --radius-3xl: 1.5rem; /* hero panels and sheets */
-  --radius-2xl: 1rem; /* cards, groups, inputs */
-  --radius-xl: 0.75rem;
+  --font-display: "Vazirmatn Variable", "Inter Variable", system-ui, sans-serif;
+  --radius-3xl: 1rem; --radius-2xl: 0.75rem; --radius-xl: 0.5rem;
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
   --animate-rise: fade 0.2s ease-out both;
   --animate-pop: pop 0.25s var(--ease-glide) both;
 }
 
-/* Looks. The default is "Neon Coast"; <html data-theme="sky|kashi|street"> swaps the tokens, the display face and the artwork. */
 :root {
   --logo-accent: var(--color-sun); color-scheme: light;
-  --art-corner: url(/art/neon/sun-corner.svg); --art-wide: url(/art/neon/horizon.svg); --art-empty: url(/art/neon/empty.svg);
-  --note-bg: linear-gradient(165deg, #2a0a63 0%, var(--color-ink-2) 48%, #a3147a 100%);
-  --note-fg: #fff; --note-shadow: 0 1px 10px rgb(26 11 59 / 0.6); --note-border: 0;
-  --bw: 1px; --line-strong: var(--color-line); --surface-shadow: 0 1px 2px rgb(26 11 59 / 0.06);
-  --stripe: linear-gradient(90deg, var(--color-brand), var(--color-sun), #ffe45c); --stripe-h: 3px; --display-weight: 400;
+  --note-bg: var(--color-brand); --note-fg: var(--color-ink); --note-btn: #fff; --note-rule: rgb(15 39 71 / 0.2); --note-good: #065f46; --note-bad: #9f1239; --note-glyph: none;
+  --bw: 1px; --line-strong: var(--color-line); --surface-shadow: none; --display-weight: 800;
+  --stripe: var(--color-brand); --stripe-h: 3px; --paper: none;
 }
-[data-theme="sky"] {
-  --color-canvas: #f0f8ff; --color-sunken: #e2f1fc; --color-line: #cfe4f5;
-  --color-ink: #0b2a5b; --color-ink-2: #1d6fd1; --color-ink-soft: #4a5f86;
-  --color-brand: #38bdf8; --color-brand-soft: #7dd3fc; --color-brand-deep: #0369a1; --color-brand-tint: #e0f2fe;
-  --color-sun: #ffc233; --color-sun-tint: #fff3cc; --color-mint: #0a7f74; --color-mint-tint: #d9f5f0;
-  --font-display: "Changa", "Vazirmatn Variable", system-ui, sans-serif; --display-weight: 800;
-  --art-corner: url(/art/sky/sun-corner.svg); --art-wide: url(/art/sky/horizon.svg); --art-empty: url(/art/sky/empty.svg);
-  --note-bg: linear-gradient(180deg, #0b2a5b 0%, #1d6fd1 62%, #3fa9f0 100%); --note-shadow: 0 1px 8px rgb(11 42 91 / 0.55);
-  --stripe: linear-gradient(90deg, #0b2a5b, #38bdf8 60%, #ffc233);
+/* Daftar: a ruled notebook page; the hero is a torn receipt. */
+[data-theme="daftar"] {
+  --color-canvas: #f3f9fe; --color-sunken: #e4f0fa; --color-line: #cde0f0;
+  --radius-3xl: 0.875rem; --radius-2xl: 0.625rem; --radius-xl: 0.375rem;
+  --note-bg: #fff; --note-btn: var(--color-brand); --note-rule: var(--color-line);
+  --surface-shadow: 0 1px 0 #cde0f0; --stripe: repeating-linear-gradient(90deg, #8cc6ee 0 7px, transparent 7px 14px); --stripe-h: 2px;
+  --paper: repeating-linear-gradient(transparent 0 31px, #dbeaf6 31px 32px), linear-gradient(90deg, transparent calc(100% - 0.6rem), #ffc2d1 calc(100% - 0.6rem) calc(100% - 0.6rem + 1px), transparent 0);
 }
-[data-theme="kashi"] {
-  --color-canvas: #eefaf8; --color-sunken: #d9f1ed; --color-line: #bfe0db;
-  --color-ink: #072a52; --color-ink-2: #0b4d8a; --color-ink-soft: #46607a;
-  --color-brand: #19c2b6; --color-brand-soft: #5fe0d5; --color-brand-deep: #0b7a72; --color-brand-tint: #d4f4f0;
-  --color-sun: #f2b632; --color-sun-tint: #fdf0cf; --color-mint: #0a7f74; --color-mint-tint: #d9f5f0;
-  --font-display: "Noto Kufi Arabic", "Vazirmatn Variable", system-ui, sans-serif; --display-weight: 800;
-  --radius-3xl: 0.75rem; --radius-2xl: 0.5rem; --radius-xl: 0.375rem;
-  --art-corner: url(/art/kashi/sun-corner.svg); --art-wide: url(/art/kashi/horizon.svg); --art-empty: url(/art/kashi/empty.svg);
-  --note-bg: linear-gradient(180deg, #072a52 0%, #0b4d8a 100%); --note-shadow: none;
-  --stripe: repeating-linear-gradient(90deg, #19c2b6 0 12px, #f2b632 12px 24px); --stripe-h: 5px;
+/* Type: letters are the graphic. Navy, hairlines, a giant glyph behind the hero. */
+[data-theme="type"] {
+  --color-canvas: #ffffff; --color-sunken: #edf5fb; --color-line: #0b1b3a; --color-ink: #0b1b3a; --color-ink-soft: #4a5b78;
+  --font-display: "Lalezar", "Vazirmatn Variable", system-ui, sans-serif; --display-weight: 400;
+  --radius-3xl: 0.375rem; --radius-2xl: 0.25rem; --radius-xl: 0.25rem;
+  --note-bg: #0b1b3a; --note-fg: #fff; --note-btn: #fff; --note-rule: rgb(255 255 255 / 0.2); --note-good: #7de3b8; --note-bad: #ffc2cf; --note-glyph: "ج";
+  --stripe: #0b1b3a; --stripe-h: 2px;
 }
-[data-theme="street"] {
-  --color-canvas: #fffdf0; --color-sunken: #fff1a8; --color-line: #111;
-  --color-ink: #111111; --color-ink-2: #222222; --color-ink-soft: #4a4a4a;
-  --color-brand: #38bdf8; --color-brand-soft: #7dd3fc; --color-brand-deep: #075985; --color-brand-tint: #d7f0fd;
-  --color-sun: #ffd400; --color-sun-tint: #fff4a8; --color-mint: #0a7f74; --color-mint-tint: #d9f5f0;
-  --font-display: "Baloo Bhaijaan 2", "Vazirmatn Variable", system-ui, sans-serif; --display-weight: 800;
-  --radius-3xl: 1rem; --radius-2xl: 0.75rem; --radius-xl: 0.5rem; --logo-accent: #111;
-  --art-corner: url(/art/street/sun-corner.svg); --art-wide: url(/art/street/horizon.svg); --art-empty: url(/art/street/empty.svg);
-  --note-bg: #38bdf8; --note-fg: #111; --note-shadow: none; --note-border: 2px; --bw: 2px; --line-strong: #111; --surface-shadow: 3px 3px 0 #111;
-  --stripe: repeating-linear-gradient(90deg, #111 0 18px, #ffd400 18px 36px); --stripe-h: 6px;
-}
-[data-theme="street"] .note :is(.text-white, [class*="text-white/"]) { color: #111; }
-html { font-family: var(--font-sans); color: var(--color-ink); background: var(--color-canvas); line-height: 1.7; }
+html { font-family: var(--font-sans); color: var(--color-ink); background: var(--color-canvas) var(--paper); line-height: 1.7; }
 body { min-height: 100dvh; overflow-x: hidden; }
 @layer base { :focus-visible { outline: 2px solid var(--color-brand-deep); outline-offset: 2px; } }
 
 @layer components {
-/* A surface: white, ruled, almost flat. */
 .surface { background: #fff; border: var(--bw) solid var(--line-strong); box-shadow: var(--surface-shadow); }
-/* Display type: one weight, no tracking (letter-spacing breaks Persian joins), no faux bold. */
+/* Display type: no tracking (letter-spacing breaks Persian joins), no faux bold. */
 .display { font-family: var(--font-display); font-weight: var(--display-weight); font-synthesis: none; letter-spacing: 0; line-height: 1.35; }
 
-/* The one bold element: a panel with the scene drawn in its corner. `.note-wide` lays the full scene along the bottom, `.note-quiet` has none. */
-.note {
-  position: relative; overflow: hidden; color: var(--note-fg); text-shadow: var(--note-shadow); border: var(--note-border) solid #111;
-  background: var(--art-corner) left -0.5rem bottom / 9.5rem auto no-repeat, var(--note-bg);
+/* The one loud element per screen. Its look is the theme's: a sky-blue slab, a receipt, or a navy page with a giant letter. */
+.note { position: relative; overflow: hidden; color: var(--note-fg); background: var(--note-bg); }
+.note > * { position: relative; z-index: 1; }
+.note :is(.text-white, [class*="text-white/"]) { color: var(--note-fg); }
+.note [class*="text-white/"] { opacity: 0.78; }
+.note::before { content: var(--note-glyph); position: absolute; z-index: 0; inset-inline-start: -0.5rem; bottom: -3.4rem; font: 400 13rem/1 var(--font-display); color: rgb(56 189 248 / 0.2); pointer-events: none; }
+/* Daftar's receipt: scalloped top and bottom edges. */
+[data-theme="daftar"] .note {
+  --m: radial-gradient(circle 6px at 50% 0, #0000 98%, #000) top / 16px 51% repeat-x, radial-gradient(circle 6px at 50% 100%, #0000 98%, #000) bottom / 16px 51% repeat-x;
+  -webkit-mask: var(--m); mask: var(--m); border-radius: 0;
 }
-.note-quiet { background: var(--note-bg); }
-.note-wide { background: var(--art-wide) center bottom / 100% auto no-repeat, var(--note-bg); }
+[data-theme="daftar"] .note :is(.display, .tabular-nums) { font-weight: 900; }
 .stripe { height: var(--stripe-h); background: var(--stripe); }
-.empty-art { display: block; width: 8rem; height: 5.6rem; background: var(--art-empty) center / contain no-repeat; }
+/* A dotted leader between a name and its amount, like a bill. */
+.leader { flex: 1; min-width: 1rem; align-self: end; margin-bottom: 0.45em; border-bottom: 1.5px dotted rgb(79 100 133 / 0.55); }
+/* The settled stamp. */
+[data-theme="daftar"] .stamp { display: inline-block; padding: 0.05rem 0.8rem; border: 2px solid var(--color-brand-deep); border-radius: 0.4rem; color: var(--color-brand-deep); transform: rotate(-3deg); }
+/* A card is for things you tap; information gets a hairline and a heading. */
+.plain { border-top: var(--bw) solid var(--line-strong); padding-top: 1rem; }
 }
 
 /* Bouncing dots: the loader */

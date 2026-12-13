@@ -30,14 +30,14 @@ export default function Welcome() {
         <Link href="/login" className="surface inline-flex h-11 items-center rounded-full px-5 text-sm font-semibold transition active:scale-95">ورود</Link>
       </header>
 
-      <section className="grid gap-6 text-center">
-        <div className="note note-wide grid gap-4 rounded-3xl px-6 pb-[min(48vw,14rem)] pt-12 sm:pt-16">
+      <section className="grid gap-6">
+        <div className="note grid gap-4 rounded-3xl px-6 pb-12 pt-12 sm:pt-16">
           <h1 className="display reveal text-balance text-5xl leading-tight sm:text-7xl">یه حلقه، یه کیف پول مشترک</h1>
-          <p className="mx-auto max-w-xl text-pretty text-lg text-white/85">
+          <p className="max-w-xl text-pretty text-lg text-white/85">
             دنگ دوستانه، برنامه‌ی سفر و آشپزی خانواده؛ همه در یک جا، با تومان و تاریخ شمسی. بدون جدول‌های اکسل و پیام‌های گروه.
           </p>
         </div>
-        <div className="flex flex-wrap items-center justify-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <Link href="/login" className={cta}>با شماره‌ی موبایل شروع کن <Icon name="back" size={20} className="rotate-180" /></Link>
           <a href="#how" className="surface inline-flex h-14 items-center rounded-full px-6 font-semibold transition active:scale-95">چطور کار می‌کند؟</a>
         </div>
@@ -71,15 +71,6 @@ export default function Welcome() {
             </li>
           ))}
         </ol>
-      </section>
-
-      <section aria-label="چرا جیرینگ" className="grid gap-3 sm:grid-cols-3">
-        {[["users", "نقش‌ها", "مدیر، عضو و ناظر: هر کس فقط کار خودش را می‌کند."], ["coins", "تومان و شمسی", "همه‌چیز فارسی، راست‌به‌چپ و با رقم‌های فارسی."], ["check", "بدون دوباره‌کاری", "خرید آشپزی یا رزرو سفر، خودش در دفتر دنگ ثبت می‌شود."]].map(([i, t, d]) => (
-          <div key={t} className="surface flex items-start gap-3 rounded-3xl p-4">
-            <Icon name={i as IconName} className="mt-0.5 shrink-0 text-brand-deep" />
-            <p className="text-sm"><b>{t}.</b> {d}</p>
-          </div>
-        ))}
       </section>
 
       <section className="surface grid justify-items-center gap-4 rounded-3xl p-8 text-center">

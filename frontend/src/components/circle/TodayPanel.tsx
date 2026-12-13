@@ -18,7 +18,7 @@ const TONE = { good: "bg-mint-tint text-mint", warn: "bg-amber-tint text-amber-9
 
 function Card({ icon, title, children, action }: { icon: IconName; title: string; children: React.ReactNode; action?: { label: string; onClick: () => void } }) {
   return (
-    <section className="surface grid gap-3 rounded-2xl p-4" aria-label={title}>
+    <section className="plain grid gap-3" aria-label={title}>
       <div className="flex items-center gap-3">
         <span className="grid size-9 place-items-center rounded-xl bg-sunken text-ink"><Icon name={icon} size={18} /></span>
         <h2 className="display flex-1 text-base">{title}</h2>
@@ -33,7 +33,7 @@ function Prayer({ times }: { times: Record<PrayerKey, string> & { method: string
   const now = new Date();
   const next = nextPrayer(times, now.getHours() * 60 + now.getMinutes());
   return (
-    <section className="surface grid gap-3 rounded-2xl p-4" aria-label="اوقات شرعی">
+    <section className="plain grid gap-3" aria-label="اوقات شرعی">
       <h2 className="display text-base">اوقات شرعی</h2>
       <ul className="grid grid-cols-3 gap-2">
         {PRAYER_LABEL.map(([k, label]) => (
@@ -91,24 +91,24 @@ export function TodayPanel({ circleId, members, onGo }: { circleId: string; memb
           <div className="min-w-0">
             <h2 className="text-sm font-bold text-white/70">حساب‌وکتاب</h2>
             {money.balance === 0 ? (
-              <p className="display mt-1 text-2xl">حساب‌هایت صاف است</p>
+              <p className="display stamp mt-1 text-2xl">حساب‌هایت صاف است</p>
             ) : (
               <p className="mt-1 flex flex-wrap items-baseline gap-x-2">
-                <span className={`display text-3xl tabular-nums ${money.balance > 0 ? "text-[#7de3b8]" : "text-[#ffb3c1]"}`}>{formatToman(Math.abs(money.balance))}</span>
+                <span className={`display text-3xl tabular-nums ${money.balance > 0 ? "text-(--note-good)" : "text-(--note-bad)"}`}>{formatToman(Math.abs(money.balance))}</span>
                 <span className="text-sm font-bold text-white/80">{money.balance > 0 ? "طلبکاری" : "بدهکاری"}</span>
               </p>
             )}
           </div>
-          <button onClick={() => onGo("balances")} className="shrink-0 rounded-xl bg-white px-4 py-2 text-sm font-bold text-ink transition hover:bg-brand-tint">تسویه</button>
+          <button onClick={() => onGo("balances")} className="shrink-0 rounded-xl bg-(--note-btn) px-4 py-2 text-sm font-bold text-ink transition hover:bg-brand-soft">تسویه</button>
         </div>
-        {money.to_confirm > 0 && <button onClick={() => onGo("balances")} className="relative z-10 rounded-xl bg-white px-3 py-2.5 text-start text-sm font-bold text-ink">{faNum(money.to_confirm)} پرداخت منتظر تأیید توست</button>}
+        {money.to_confirm > 0 && <button onClick={() => onGo("balances")} className="relative z-10 rounded-xl bg-(--note-btn) px-3 py-2.5 text-start text-sm font-bold text-ink">{faNum(money.to_confirm)} پرداخت منتظر تأیید توست</button>}
         {money.budgets.map((b) => (
           <button key={b.category} onClick={() => onGo("summary")} data-testid={`today-budget-${b.category}`} className="relative z-10 rounded-xl bg-bad-tint px-3 py-2.5 text-start text-sm font-bold text-bad">
             بودجه‌ی {categoryOf(b.category).label} {b.state === "over" ? "تمام شد" : "رو به پایان است"} · {budgetLine(b)}
           </button>
         ))}
         {money.recurring_due.length > 0 && (
-          <div className="relative z-10 grid gap-2 border-t border-white/15 pt-3">
+          <div className="relative z-10 grid gap-2 border-t border-(--note-rule) pt-3">
             {money.recurring_due.map((r) => (
               <p key={r.id} className="flex justify-between gap-3 text-sm text-white/85"><span>{r.description} · {jalali(r.next_due)}</span><span className="tabular-nums">{formatToman(r.amount)}</span></p>
             ))}
