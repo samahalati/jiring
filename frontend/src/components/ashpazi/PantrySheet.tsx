@@ -27,10 +27,10 @@ export function PantrySheet({ circleId, ingredient, item, onClose }: { circleId:
           {QUICK[unit].map((q) => <button type="button" key={q} aria-pressed={qty === q} onClick={() => setQty(q)} className={chip}>{fmtQty(q, unit)}</button>)}
         </div>
         <Field label={`مقدار (${unit === "g" ? "گرم" : unit === "ml" ? "میلی‌لیتر" : "عدد"})`} inputMode="numeric" value={qty ? faNum(qty).replace(/٬/g, "") : ""} onChange={(e) => setQty(parseToman(e.target.value))} />
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={expires} onChange={(e) => setExpires(e.target.checked)} className="size-5 accent-[#0284c7]" /> تاریخ انقضا دارد</label>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={expires} onChange={(e) => setExpires(e.target.checked)} className="size-5 accent-[#b5105f]" /> تاریخ انقضا دارد</label>
         {expires && <JalaliDate label="تاریخ انقضا" value={date} onChange={setDate} min={todayIso()} />}
-        <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={shared} onChange={(e) => setShared(e.target.checked)} className="mt-0.5 size-5 accent-[#0284c7]" /><span>با اعضای حلقه به اشتراک بگذار <span className="block text-xs text-ink-soft">اعضا می‌بینند چه داری و در «همه‌ی اعضا» حساب می‌شود.</span></span></label>
-        {put.error && <p role="alert" className="text-sm text-rose-deep">{put.error.message}</p>}
+        <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={shared} onChange={(e) => setShared(e.target.checked)} className="mt-0.5 size-5 accent-[#b5105f]" /><span>با اعضای حلقه به اشتراک بگذار <span className="block text-xs text-ink-soft">اعضا می‌بینند چه داری و در «همه‌ی اعضا» حساب می‌شود.</span></span></label>
+        {put.error && <p role="alert" className="text-sm text-bad">{put.error.message}</p>}
         <Button type="submit" size="lg" disabled={qty <= 0} loading={put.isPending}>{item ? "ذخیره" : "اضافه به آشپزخانه"}</Button>
       </form>
     </Sheet>

@@ -19,11 +19,11 @@ export const Field = forwardRef<HTMLInputElement, Props>(function Field({ label,
         ref={ref}
         aria-invalid={!!error}
         aria-describedby={error || hint ? `${id}-d` : undefined}
-        className="h-12 w-full min-w-0 rounded-xl border border-line bg-white px-4 text-ink outline-none transition placeholder:text-ink-soft/60 hover:border-ink-soft/50 focus:border-ink focus:ring-4 focus:ring-ink/10 aria-[invalid=true]:border-rose-deep"
+        className="h-12 w-full min-w-0 rounded-xl border border-line bg-white px-4 text-ink outline-none transition placeholder:text-ink-soft/60 hover:border-ink-soft/50 focus:border-ink focus:ring-4 focus:ring-ink/10 aria-[invalid=true]:border-bad"
         {...rest}
       />
       {(error || hint) && (
-        <p id={`${id}-d`} className={`text-xs ${error ? "text-rose-deep" : "text-ink-soft"}`}>
+        <p id={`${id}-d`} className={`text-xs ${error ? "text-bad" : "text-ink-soft"}`}>
           {error ?? hint}
         </p>
       )}

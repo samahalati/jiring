@@ -39,7 +39,7 @@ export function PlanSheet({ circleId, days, day, meal, recipe, servings, onClose
           <button type="button" aria-label="بیشتر" disabled={n >= 100} onClick={() => setN(n + 1)} className="grid size-11 place-items-center rounded-full bg-white text-xl font-bold disabled:opacity-40">+</button>
         </div>
         {chosen && <p className="text-xs text-ink-soft">حدود {formatToman(chosen.per_serving * n)} برای {faNum(n)} نفر</p>}
-        {put.error && <p role="alert" className="text-sm text-rose-deep">{put.error.message}</p>}
+        {put.error && <p role="alert" className="text-sm text-bad">{put.error.message}</p>}
         <Button type="submit" size="lg" disabled={!rid} loading={put.isPending}>ثبت در برنامه</Button>
       </form>
     </Sheet>

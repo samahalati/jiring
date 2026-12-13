@@ -52,7 +52,7 @@ function MatchCard({ m, canEdit, onPlan }: { m: Match; canEdit: boolean; onPlan:
         <div className="min-w-0"><p className="truncate font-semibold">{m.title}</p><p className="text-xs text-ink-soft">{faNum(m.covered)} از {faNum(m.total)} ماده در خانه هست · {faNum(m.minutes)} دقیقه · {faNum(m.servings)} نفر</p></div>
         <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${tone}`}>{label}</span>
       </div>
-      {m.uses_expiring.length > 0 && <p className="inline-flex items-center gap-1 text-xs font-semibold text-rose-deep"><Icon name="calendar" size={14} /> {m.uses_expiring.join("، ")} زودتر از بقیه تاریخ می‌گذرد؛ این غذا مصرفش می‌کند</p>}
+      {m.uses_expiring.length > 0 && <p className="inline-flex items-center gap-1 text-xs font-semibold text-bad"><Icon name="calendar" size={14} /> {m.uses_expiring.join("، ")} زودتر از بقیه تاریخ می‌گذرد؛ این غذا مصرفش می‌کند</p>}
       {m.missing.length > 0 && (
         <p className="text-xs text-ink-soft">کم داری: {m.missing.map((x) => `${x.name} (${fmtQty(x.qty, x.unit as Unit)})`).join("، ")} · حدود <b className="text-ink">{formatToman(m.missing_cost)}</b></p>
       )}

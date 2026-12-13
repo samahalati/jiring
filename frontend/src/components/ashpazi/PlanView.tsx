@@ -31,14 +31,14 @@ function Shopping({ circleId, start, end, canEdit }: { circleId: string; start: 
           <li key={r.ingredient} className="flex justify-between gap-3"><span>{r.name} <span className="text-ink-soft">· {fmtQty(r.qty, r.unit as Unit)}</span></span><span className="tabular-nums">{r.price == null ? "—" : formatToman(r.cost)}</span></li>
         ))}
       </ul>
-      {data.missing.length > 0 && <p role="note" className="text-xs text-rose-deep">قیمت {data.missing.join("، ")} ثبت نشده؛ جمع بالا کمتر از واقعیت است.</p>}
+      {data.missing.length > 0 && <p role="note" className="text-xs text-bad">قیمت {data.missing.join("، ")} ثبت نشده؛ جمع بالا کمتر از واقعیت است.</p>}
       {data.purchase ? (
         <p className="inline-flex items-center gap-1 justify-self-start rounded-full bg-mint-tint px-3 py-1 text-xs font-bold text-mint"><Icon name="check" size={14} /> {formatToman(data.purchase.amount)} در دفتر خرج‌ها ثبت شد</p>
       ) : canEdit && (
         <div className="grid gap-2 border-t border-line pt-3">
           <Field label="مبلغ واقعی فاکتور (تومان، اختیاری)" inputMode="numeric" value={actual ? faNum(parseToman(actual)) : ""} onChange={(e) => setActual(String(parseToman(e.target.value) || ""))} hint="خالی بگذاری، جمع تخمینی ثبت می‌شود و بین همه‌ی اعضا تقسیم می‌شود." />
           <Button loading={buy.isPending} onClick={() => buy.mutate({ start, end, amount: actual ? toRial(parseToman(actual)) : null })}><Icon name="coins" size={16} /> خرید انجام شد؛ تقسیم کن</Button>
-          {buy.error && <p role="alert" className="text-sm text-rose-deep">{buy.error.message}</p>}
+          {buy.error && <p role="alert" className="text-sm text-bad">{buy.error.message}</p>}
         </div>
       )}
     </section>
@@ -77,7 +77,7 @@ export function PlanView({ circleId, canEdit }: { circleId: string; canEdit: boo
                       <button aria-label={`پختیم ${e.title}`} disabled={cooked.isPending} onClick={() => cooked.mutate(e.id, { onSuccess: (r) => setResult({ title: e.title, ...r }) })} className="inline-flex h-9 items-center gap-1 rounded-full bg-ink px-3 text-xs font-bold text-white disabled:opacity-60"><Icon name="check" size={14} /> پختیم</button>
                     )}
                     {e.cooked && <span className="inline-flex items-center gap-1 rounded-full bg-mint-tint px-2.5 py-1 text-xs font-bold text-mint"><Icon name="check" size={14} /> پخته شد</span>}
-                    {canEdit && <button aria-label={`حذف ${e.title}`} onClick={() => remove.mutate(e.id)} className="grid size-9 place-items-center rounded-full text-rose-deep"><Icon name="trash" size={16} /></button>}
+                    {canEdit && <button aria-label={`حذف ${e.title}`} onClick={() => remove.mutate(e.id)} className="grid size-9 place-items-center rounded-full text-bad"><Icon name="trash" size={16} /></button>}
                   </>
                 ) : canEdit ? (
                   <button onClick={() => setSlot({ day, meal: m.id })} className="inline-flex h-9 items-center gap-1 rounded-full border border-dashed border-ink/25 px-3 text-xs font-semibold text-ink-soft"><Icon name="plus" size={14} /> افزودن {m.label}</button>
@@ -87,12 +87,12 @@ export function PlanView({ circleId, canEdit }: { circleId: string; canEdit: boo
           })}
         </article>
       ))}
-      {cooked.error && <p role="alert" className="text-center text-sm text-rose-deep">{cooked.error.message}</p>}
+      {cooked.error && <p role="alert" className="text-center text-sm text-bad">{cooked.error.message}</p>}
       {result && (
         <section role="status" data-testid="cooked-result" className="surface grid gap-1.5 rounded-3xl p-4 text-sm">
           <div className="flex items-center justify-between"><b>{result.title} پخته شد</b><button aria-label="بستن" onClick={() => setResult(null)} className="grid size-8 place-items-center rounded-full"><Icon name="x" size={14} /></button></div>
           {result.used.length > 0 ? <p>از انبار کم شد: {result.used.map(lineText).join("، ")}</p> : <p className="text-ink-soft">چیزی از انبار کم نشد.</p>}
-          {result.short.length > 0 && <p className="text-rose-deep">در انبار نبود: {result.short.map(lineText).join("، ")}</p>}
+          {result.short.length > 0 && <p className="text-bad">در انبار نبود: {result.short.map(lineText).join("، ")}</p>}
         </section>
       )}
       {week > 0 && <p className="text-center text-sm text-ink-soft">هزینه‌ی غذای هفته: <b className="text-ink">{formatToman(week)}</b></p>}

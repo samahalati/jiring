@@ -14,7 +14,7 @@ export function InlineConfirm({ label, confirmLabel, onConfirm, icon }: { label:
     <button
       onClick={() => (armed ? onConfirm() : setArmed(true))}
       aria-live="polite"
-      className={`mt-2 inline-flex items-center gap-1.5 self-start rounded-full px-3 py-1.5 text-xs font-semibold transition ${armed ? "bg-rose-deep text-white" : "text-rose-deep hover:bg-sunken"}`}
+      className={`mt-2 inline-flex items-center gap-1.5 self-start rounded-full px-3 py-1.5 text-xs font-semibold transition ${armed ? "bg-bad text-white" : "text-bad hover:bg-sunken"}`}
     >
       {icon} {armed ? confirmLabel : label}
     </button>

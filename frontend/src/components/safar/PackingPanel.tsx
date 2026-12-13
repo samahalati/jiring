@@ -28,7 +28,7 @@ export function PackingPanel({ circleId, trip, members, canEdit }: { circleId: s
       {canEdit && (
         <form onSubmit={(e) => { e.preventDefault(); if (text.trim()) add.mutate({ title: text.trim() }, { onSuccess: () => setText("") }); }} className="flex gap-2">
           <input value={text} onChange={(e) => setText(e.target.value)} placeholder="چیزی اضافه کن…" aria-label="وسیله‌ی جدید" maxLength={80} className="surface h-11 min-w-0 flex-1 rounded-full px-5 outline-none focus:border-ink focus:ring-4 focus:ring-ink/10" />
-          <button type="submit" aria-label="افزودن" className="grid size-11 place-items-center rounded-full bg-rose text-ink transition active:scale-90"><Icon name="plus" size={20} /></button>
+          <button type="submit" aria-label="افزودن" className="grid size-11 place-items-center rounded-full bg-sun text-ink transition active:scale-90"><Icon name="plus" size={20} /></button>
         </form>
       )}
       {!items.length ? <Empty title="لیست خالی است" /> : (

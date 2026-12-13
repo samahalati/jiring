@@ -27,7 +27,7 @@ export function JalaliDate({ label, value, onChange, min, error }: { label: stri
           {years.map((y) => <option key={y} value={y}>{faNum(y).replace(/٬/g, "")}</option>)}
         </select>
       </div>
-      {error && <p id={`${id}-e`} className="text-xs text-rose-deep">{error}</p>}
+      {error && <p id={`${id}-e`} className="text-xs text-bad">{error}</p>}
     </fieldset>
   );
 }

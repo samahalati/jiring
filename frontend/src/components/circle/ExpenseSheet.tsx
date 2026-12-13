@@ -92,7 +92,7 @@ export function ExpenseSheet({ circleId, members, open, onClose, day }: { circle
               const on = !!draft.included[m.id];
               return (
                 <li key={m.id} className="flex items-center gap-3 rounded-2xl bg-sunken px-3 py-2">
-                  <input type="checkbox" checked={on} onChange={(e) => patch({ included: { ...draft.included, [m.id]: e.target.checked } })} aria-label={`${m.display_name} در تقسیم باشد`} className="size-5 accent-[#0284c7]" />
+                  <input type="checkbox" checked={on} onChange={(e) => patch({ included: { ...draft.included, [m.id]: e.target.checked } })} aria-label={`${m.display_name} در تقسیم باشد`} className="size-5 accent-[#b5105f]" />
                   <Avatar name={m.display_name} size={30} />
                   <span className="flex-1 truncate text-sm font-medium">{m.display_name}</span>
                   {on && draft.mode !== "equal" && (
@@ -110,7 +110,7 @@ export function ExpenseSheet({ circleId, members, open, onClose, day }: { circle
           </ul>
         </fieldset>
 
-        {(add.error || (showProblem && problem)) && <p role="alert" className="text-sm text-rose-deep">{add.error?.message ?? problem}</p>}
+        {(add.error || (showProblem && problem)) && <p role="alert" className="text-sm text-bad">{add.error?.message ?? problem}</p>}
         <div className="sticky -bottom-5 -mx-1 bg-gradient-to-t from-white via-white/90 to-transparent px-1 pb-1 pt-4 sm:-bottom-7">
           <Button type="submit" size="lg" className="w-full" loading={add.isPending}>
             {total > 0 ? `ثبت ${formatToman(total)}` : "ثبت هزینه"}

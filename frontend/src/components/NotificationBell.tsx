@@ -28,7 +28,7 @@ export function NotificationBell() {
         className="relative grid size-10 place-items-center rounded-xl text-ink-soft transition hover:bg-sunken hover:text-ink"
       >
         <Icon name="bell" />
-        {unread > 0 && <span className="animate-pop absolute -end-0.5 -top-0.5 grid min-w-5 place-items-center rounded-full bg-rose text-ink px-1 text-[11px] font-bold">{faNum(unread)}</span>}
+        {unread > 0 && <span className="animate-pop absolute -end-0.5 -top-0.5 grid min-w-5 place-items-center rounded-full bg-sun text-ink px-1 text-[11px] font-bold">{faNum(unread)}</span>}
       </button>
       {open && (
         <div className="surface animate-pop absolute end-0 top-12 z-50 w-80 max-w-[85vw] origin-top-left rounded-2xl p-2 shadow-xl">

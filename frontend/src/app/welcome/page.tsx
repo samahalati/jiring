@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   description: "دنگ دوستانه، برنامه‌ی سفر و آشپزی خانواده: همه در یک حلقه، با تومان و تاریخ شمسی.",
 };
 
-const cta = "inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-rose px-6 text-base font-bold text-ink transition active:scale-[0.98] hover:bg-rose-deep hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
+const cta = "inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-brand px-6 text-base font-bold text-ink transition active:scale-[0.98] hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
 const SCENARIOS: { icon: IconName; name: string; quote: string; points: string[] }[] = [
   { icon: "wallet", name: "دنگی", quote: "«ویلا را من حساب کردم؛ چه کسی چقدر بدهکار است؟»", points: ["تقسیم مساوی، سهمی، درصدی یا مبلغ دقیق", "کمترین تعداد انتقال برای تسویه", "پرداخت با زرین‌پال و خروجی اکسل"] },
@@ -30,11 +30,13 @@ export default function Welcome() {
         <Link href="/login" className="surface inline-flex h-11 items-center rounded-full px-5 text-sm font-semibold transition active:scale-95">ورود</Link>
       </header>
 
-      <section className="grid gap-6 pt-6 text-center sm:pt-12">
-        <h1 className="display reveal text-balance text-5xl leading-tight sm:text-6xl">یه حلقه، یه کیف پول مشترک</h1>
-        <p className="mx-auto max-w-xl text-pretty text-lg text-ink-soft">
-          دنگ دوستانه، برنامه‌ی سفر و آشپزی خانواده؛ همه در یک جا، با تومان و تاریخ شمسی. بدون جدول‌های اکسل و پیام‌های گروه.
-        </p>
+      <section className="grid gap-6 text-center">
+        <div className="note note-wide grid gap-4 rounded-3xl px-6 pb-[min(48vw,14rem)] pt-12 sm:pt-16">
+          <h1 className="display reveal text-balance text-5xl leading-tight sm:text-7xl">یه حلقه، یه کیف پول مشترک</h1>
+          <p className="mx-auto max-w-xl text-pretty text-lg text-white/85">
+            دنگ دوستانه، برنامه‌ی سفر و آشپزی خانواده؛ همه در یک جا، با تومان و تاریخ شمسی. بدون جدول‌های اکسل و پیام‌های گروه.
+          </p>
+        </div>
         <div className="flex flex-wrap items-center justify-center gap-3">
           <Link href="/login" className={cta}>با شماره‌ی موبایل شروع کن <Icon name="back" size={20} className="rotate-180" /></Link>
           <a href="#how" className="surface inline-flex h-14 items-center rounded-full px-6 font-semibold transition active:scale-95">چطور کار می‌کند؟</a>
@@ -64,7 +66,7 @@ export default function Welcome() {
         <ol className="grid gap-4 md:grid-cols-3">
           {STEPS.map(([n, t, d]) => (
             <li key={n} className="surface flex gap-4 rounded-3xl p-5">
-              <span className="display grid size-11 shrink-0 place-items-center rounded-full bg-rose text-xl text-ink">{n}</span>
+              <span className="display grid size-11 shrink-0 place-items-center rounded-full bg-sun text-xl text-ink">{n}</span>
               <span><span className="block font-bold">{t}</span><span className="text-sm text-ink-soft">{d}</span></span>
             </li>
           ))}

@@ -14,7 +14,7 @@ import { can } from "@/lib/rbac";
 import { aqiBand, balanceLine, dayWord, MEAL_LABEL, nextPrayer, PRAYER_LABEL, weatherLabel } from "@/lib/today";
 import type { PrayerKey } from "@/lib/today";
 
-const TONE = { good: "bg-mint-tint text-mint", warn: "bg-amber-tint text-amber-900", bad: "bg-rose-tint text-rose-deep" } as const;
+const TONE = { good: "bg-mint-tint text-mint", warn: "bg-amber-tint text-amber-900", bad: "bg-bad-tint text-bad" } as const;
 
 function Card({ icon, title, children, action }: { icon: IconName; title: string; children: React.ReactNode; action?: { label: string; onClick: () => void } }) {
   return (
@@ -103,7 +103,7 @@ export function TodayPanel({ circleId, members, onGo }: { circleId: string; memb
         </div>
         {money.to_confirm > 0 && <button onClick={() => onGo("balances")} className="relative z-10 rounded-xl bg-white px-3 py-2.5 text-start text-sm font-bold text-ink">{faNum(money.to_confirm)} پرداخت منتظر تأیید توست</button>}
         {money.budgets.map((b) => (
-          <button key={b.category} onClick={() => onGo("summary")} data-testid={`today-budget-${b.category}`} className="relative z-10 rounded-xl bg-rose-tint px-3 py-2.5 text-start text-sm font-bold text-rose-deep">
+          <button key={b.category} onClick={() => onGo("summary")} data-testid={`today-budget-${b.category}`} className="relative z-10 rounded-xl bg-bad-tint px-3 py-2.5 text-start text-sm font-bold text-bad">
             بودجه‌ی {categoryOf(b.category).label} {b.state === "over" ? "تمام شد" : "رو به پایان است"} · {budgetLine(b)}
           </button>
         ))}
@@ -134,11 +134,11 @@ export function TodayPanel({ circleId, members, onGo }: { circleId: string; memb
                   امشب همین را می‌پزیم
                 </Button>
               )}
-              {plan.error && <p role="alert" className="text-xs text-rose-deep">{plan.error.message}</p>}
+              {plan.error && <p role="alert" className="text-xs text-bad">{plan.error.message}</p>}
             </div>
           ) : !cook.meals.length && <button onClick={() => onGo("cook")} className="text-start text-sm text-ink-soft underline-offset-4 hover:underline">چیزی برنامه‌ریزی نشده؛ ببین با مواد خانه چه می‌شود پخت</button>}
         {cook.expiring.map((e) => (
-          <p key={e.name} className="text-sm text-rose-deep">{e.name} {e.days_left === 0 ? "امروز" : `${dayWord(e.days_left)}`} تاریخ‌مصرفش تمام می‌شود{e.mine ? "" : " (مال دیگری)"}</p>
+          <p key={e.name} className="text-sm text-bad">{e.name} {e.days_left === 0 ? "امروز" : `${dayWord(e.days_left)}`} تاریخ‌مصرفش تمام می‌شود{e.mine ? "" : " (مال دیگری)"}</p>
         ))}
       </Card>
 

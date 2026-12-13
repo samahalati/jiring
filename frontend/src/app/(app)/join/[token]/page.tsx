@@ -13,7 +13,7 @@ export default function JoinPage() {
       <span className="mx-auto grid size-16 place-items-center rounded-3xl bg-sunken text-ink"><Icon name="link" size={28} /></span>
       <h1 className="display text-3xl">به یک حلقه دعوت شده‌ای</h1>
       <p className="text-ink-soft">با پیوستن، هزینه‌ها و تراز حساب این حلقه را می‌بینی.</p>
-      {join.error && <p className="text-sm text-rose-deep" role="alert">{join.error.message}</p>}
+      {join.error && <p className="text-sm text-bad" role="alert">{join.error.message}</p>}
       <Button size="lg" loading={join.isPending} onClick={() => join.mutate(token, { onSuccess: (m) => router.replace("/") })}>
         پیوستن به حلقه
       </Button>

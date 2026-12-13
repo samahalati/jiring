@@ -34,11 +34,11 @@ function Budget({ s, members }: { s: NonNullable<ReturnType<typeof useTrip>["dat
     <div className="surface grid gap-3 rounded-3xl p-4" aria-label="بودجه">
       <div className="flex items-end justify-between">
         <div><p className="text-xs text-ink-soft">خرج‌شده در دفتر</p><p className="display text-2xl">{formatToman(s.actual)}</p></div>
-        {s.budget != null && <div className="text-end"><p className="text-xs text-ink-soft">{s.over_budget ? "بیشتر از بودجه" : "باقی‌مانده"}</p><p className={`font-bold ${s.over_budget ? "text-rose-deep" : "text-mint"}`}>{formatToman(Math.abs(s.remaining ?? 0))}</p></div>}
+        {s.budget != null && <div className="text-end"><p className="text-xs text-ink-soft">{s.over_budget ? "بیشتر از بودجه" : "باقی‌مانده"}</p><p className={`font-bold ${s.over_budget ? "text-bad" : "text-mint"}`}>{formatToman(Math.abs(s.remaining ?? 0))}</p></div>}
       </div>
       <div className="relative h-3 overflow-hidden rounded-full bg-ink/10" role="img" aria-label={`خرج‌شده ${formatToman(s.actual)} از ${s.budget != null ? formatToman(s.budget) : "بودجه‌ی نامشخص"}`}>
         <div className="absolute inset-y-0 start-0 rounded-full bg-ink/20 transition-[width] duration-500" style={{ width: pct(s.planned) }} />
-        <div className={`absolute inset-y-0 start-0 rounded-full transition-[width] duration-500 ${s.over_budget ? "bg-rose-deep" : "bg-brand"}`} style={{ width: pct(s.actual) }} />
+        <div className={`absolute inset-y-0 start-0 rounded-full transition-[width] duration-500 ${s.over_budget ? "bg-bad" : "bg-brand"}`} style={{ width: pct(s.actual) }} />
       </div>
       <p className="flex flex-wrap gap-x-4 text-xs text-ink-soft"><span>برنامه‌ریزی‌شده: {formatToman(s.planned)}</span>{s.budget != null && <span>بودجه: {formatToman(s.budget)}</span>}</p>
       {s.paid_by.length > 0 && (
@@ -83,7 +83,7 @@ function TripView() {
         {canEdit && <Button variant="surface" size="sm" onClick={() => setEditing(true)}><Icon name="edit" size={16} /> ویرایش سفر</Button>}
         {can(role, "admin") && <InlineConfirm icon={<Icon name="trash" size={14} />} label="حذف سفر" confirmLabel="بله، سفر حذف شود" onConfirm={() => remove.mutate(undefined, { onSuccess: () => router.replace(`/circles/${id}?tab=trips`) })} />}
       </div>
-      {remove.error && <p role="alert" className="text-sm text-rose-deep">{remove.error.message}</p>}
+      {remove.error && <p role="alert" className="text-sm text-bad">{remove.error.message}</p>}
       {editing && <TripSheet circleId={id} open onClose={() => setEditing(false)} trip={t} />}
 
       <nav role="tablist" aria-label="بخش‌های سفر" className="surface sticky top-[4.25rem] z-30 grid grid-cols-4 gap-1 rounded-2xl p-1">

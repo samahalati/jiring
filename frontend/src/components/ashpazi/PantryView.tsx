@@ -18,7 +18,7 @@ type Scope = "mine" | "circle";
 function Expiry({ iso }: { iso: string | null }) {
   if (!iso) return null;
   const d = daysUntil(iso);
-  const [text, tone] = d < 0 ? ["منقضی شده", "bg-ink/15 text-ink"] : d <= 5 ? [d === 0 ? "امروز تمام می‌شود" : `${faNum(d)} روز مانده`, "bg-rose-tint text-rose-deep"] : [`${faNum(d)} روز مانده`, "bg-sunken text-ink-soft"];
+  const [text, tone] = d < 0 ? ["منقضی شده", "bg-ink/15 text-ink"] : d <= 5 ? [d === 0 ? "امروز تمام می‌شود" : `${faNum(d)} روز مانده`, "bg-bad-tint text-bad"] : [`${faNum(d)} روز مانده`, "bg-sunken text-ink-soft"];
   return <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${tone}`}>{text}</span>;
 }
 

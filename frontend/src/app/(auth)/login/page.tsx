@@ -49,7 +49,7 @@ function LoginForm() {
 
   return (
     <main className="mx-auto grid min-h-dvh w-full max-w-md grid-cols-[minmax(0,1fr)] content-start">
-      <div className="note grid justify-items-center gap-3 rounded-b-3xl px-6 pb-16 pt-14 text-center">
+      <div className="note note-wide grid justify-items-center gap-3 rounded-b-3xl px-6 pb-44 pt-14 text-center">
         <div className="relative z-10 w-60 text-white sm:w-64">
           <Logo />
         </div>

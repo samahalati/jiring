@@ -11,7 +11,7 @@ const variants: Record<Variant, string> = {
   primary: "bg-brand text-ink hover:bg-brand-soft",
   surface: "surface text-ink hover:bg-sunken",
   ghost: "text-ink hover:bg-sunken",
-  danger: "bg-rose-deep text-white hover:bg-ink",
+  danger: "bg-bad text-white hover:bg-ink",
 };
 
 interface Props extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -20,8 +20,8 @@ interface Props extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   size?: "sm" | "md" | "lg";
 }
 
-/** One button, four weights: `primary` (brand blue, the default), `surface` (outlined), `ghost`
- * and `danger` (rose, destructive only). Swaps its label for
+/** One button, four weights: `primary` (hot pink, the default), `surface` (outlined), `ghost`
+ * and `danger` (red, destructive only). Swaps its label for
  * bouncing dots while `loading`. */
 export const Button = forwardRef<HTMLButtonElement, Props>(function Button(
   { variant = "primary", loading, size = "md", className = "", children, disabled, ...rest },

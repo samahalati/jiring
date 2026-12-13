@@ -38,14 +38,14 @@ export function RecipeSheet({ circleId, recipe, canEdit, onPlan, onClose }: { ci
             </li>
           ))}
         </ul>
-        {r.missing.length > 0 && <p role="note" className="rounded-2xl bg-rose-tint px-3 py-2 text-xs text-rose-deep">قیمت {r.missing.join("، ")} ثبت نشده؛ هزینه‌ی واقعی کمی بیشتر است.</p>}
+        {r.missing.length > 0 && <p role="note" className="rounded-2xl bg-bad-tint px-3 py-2 text-xs text-bad">قیمت {r.missing.join("، ")} ثبت نشده؛ هزینه‌ی واقعی کمی بیشتر است.</p>}
         {recipe.steps && <p className="whitespace-pre-line text-sm leading-7">{recipe.steps}</p>}
         <div className="flex flex-wrap items-center gap-2">
           {canEdit && <Button onClick={() => onPlan(r, servings)}><Icon name="calendar" size={16} /> به برنامه اضافه کن</Button>}
           {canEdit && !recipe.is_public && <Button variant="surface" onClick={() => setEditing(true)}><Icon name="edit" size={16} /> ویرایش</Button>}
           {canEdit && !recipe.is_public && <InlineConfirm icon={<Icon name="trash" size={14} />} label="حذف" confirmLabel="بله، حذف شود" onConfirm={() => remove.mutate(recipe.id, { onSuccess: onClose })} />}
         </div>
-        {remove.error && <p role="alert" className="text-sm text-rose-deep">{remove.error.message}</p>}
+        {remove.error && <p role="alert" className="text-sm text-bad">{remove.error.message}</p>}
       </div>
     </Sheet>
   );

@@ -32,7 +32,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-dvh pb-40 sm:pb-24">
       <OfflineSync />
-      <header className="sticky top-0 z-40 border-b border-line bg-white">
+      <header className="sticky top-0 z-40 bg-white shadow-[0_1px_0_var(--color-line)]">
        <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-4 sm:px-6">
         <Link href="/" aria-label="جیرینگ، صفحه‌ی اصلی" className="block w-24 text-ink">
           <Logo still />
@@ -42,12 +42,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <button
             onClick={logout}
             aria-label={armed ? `خروج و حذف ${faNum(pending)} هزینه‌ی همگام‌نشده؟` : "خروج"}
-            className={`grid h-10 place-items-center rounded-xl transition ${armed ? "bg-rose-deep px-4 text-xs font-bold text-white" : "size-10 text-ink-soft hover:bg-sunken hover:text-ink"}`}
+            className={`grid h-10 place-items-center rounded-xl transition ${armed ? "bg-bad px-4 text-xs font-bold text-white" : "size-10 text-ink-soft hover:bg-sunken hover:text-ink"}`}
           >
             {armed ? `خروج و حذف ${faNum(pending)} هزینه‌ی همگام‌نشده؟` : <Icon name="logout" />}
           </button>
         </div>
        </div>
+      <div className="stripe" aria-hidden />
       </header>
       <div className="mx-auto max-w-3xl px-4 pt-5 sm:px-6">
         <OfflineBanner />

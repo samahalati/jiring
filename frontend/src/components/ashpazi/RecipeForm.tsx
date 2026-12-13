@@ -57,7 +57,7 @@ export function RecipeForm({ circleId, recipe, onClose }: { circleId: string; re
                 <span className="sr-only">مقدار ماده‌ی {faNum(i + 1)}</span>
                 <input inputMode="numeric" value={r.qty ? faNum(Number(r.qty)) : ""} onChange={(e) => set(i, { qty: String(parseToman(e.target.value) || "") })} placeholder={unitOf(r.ingredient) === "piece" ? "عدد" : unitOf(r.ingredient) === "ml" ? "میلی‌لیتر" : "گرم"} className="surface h-12 rounded-2xl px-3 text-base text-ink" />
               </label>
-              {rows.length > 1 && <button type="button" aria-label={`حذف ماده‌ی ${faNum(i + 1)}`} onClick={() => setRows(rows.filter((_, j) => j !== i))} className="grid size-12 shrink-0 place-items-center rounded-full text-rose-deep"><Icon name="trash" size={18} /></button>}
+              {rows.length > 1 && <button type="button" aria-label={`حذف ماده‌ی ${faNum(i + 1)}`} onClick={() => setRows(rows.filter((_, j) => j !== i))} className="grid size-12 shrink-0 place-items-center rounded-full text-bad"><Icon name="trash" size={18} /></button>}
             </div>
           ))}
           {rows.length < 40 && <Button type="button" variant="surface" size="sm" className="justify-self-start" onClick={() => setRows([...rows, { ingredient: "", qty: "" }])}><Icon name="plus" size={16} /> ماده‌ی دیگر</Button>}
@@ -66,7 +66,7 @@ export function RecipeForm({ circleId, recipe, onClose }: { circleId: string; re
         <label className="grid gap-1.5 text-sm font-medium text-ink-soft">طرز تهیه (اختیاری)
           <textarea value={steps} onChange={(e) => setSteps(e.target.value)} rows={3} maxLength={4000} className="surface rounded-2xl p-3 text-base text-ink outline-none focus:border-ink focus:ring-4 focus:ring-ink/10" />
         </label>
-        {(save.error || (shown && problem)) && <p role="alert" className="text-sm text-rose-deep">{save.error?.message ?? problem}</p>}
+        {(save.error || (shown && problem)) && <p role="alert" className="text-sm text-bad">{save.error?.message ?? problem}</p>}
         <Button type="submit" size="lg" loading={save.isPending}>{recipe ? "ذخیره" : "ثبت دستور"}</Button>
       </form>
     </Sheet>

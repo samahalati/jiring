@@ -46,14 +46,14 @@ export function CircleCalendar({ circleId, members }: { circleId: string; member
       {error && !data ? <ErrorState message={error.message} onRetry={() => refetch()} /> : !data ? <div className="grid place-items-center py-16"><Dots /></div> : (
         <>
           <div className={`grid grid-cols-7 gap-1 ${isPlaceholderData ? "opacity-60" : ""}`} role="group" aria-label={`${data.month_name} ${toFa(String(year))}`}>
-            {WEEKDAYS.map((w, i) => <span key={w} aria-hidden className={`pb-1 text-center text-xs font-bold ${i === 6 ? "text-rose-deep" : "text-ink-soft"}`}>{w}</span>)}
+            {WEEKDAYS.map((w, i) => <span key={w} aria-hidden className={`pb-1 text-center text-xs font-bold ${i === 6 ? "text-bad" : "text-ink-soft"}`}>{w}</span>)}
             {Array.from({ length: data.leading_blanks }, (_, i) => <span key={`b${i}`} aria-hidden />)}
             {data.days.map((d) => {
               const isToday = d.date === today;
               const marks = marksOf(d);
               return (
                 <button key={d.date} data-testid={`day-${d.day}`} onClick={() => setOpen(d)} aria-label={dayLabel(d, data.month_name)} aria-current={isToday ? "date" : undefined}
-                  className={`${cell} ${isToday ? "bg-brand-tint ring-2 ring-brand-deep" : d.trips.length ? "bg-sunken" : ""} ${d.is_holiday ? "text-rose-deep" : "text-ink"}`}>
+                  className={`${cell} ${isToday ? "bg-brand-tint ring-2 ring-brand-deep" : d.trips.length ? "bg-sunken" : ""} ${d.is_holiday ? "text-bad" : "text-ink"}`}>
                   <span className="tabular-nums">{faNum(d.day)}</span>
                   <span className="flex h-1.5 items-center gap-[3px]" aria-hidden>
                     {marks.map((m) => <i key={m} className={`size-1.5 rounded-full ${MARKS.find((x) => x.id === m)!.dot}`} />)}
@@ -66,7 +66,7 @@ export function CircleCalendar({ circleId, members }: { circleId: string; member
           <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line pt-3 text-xs text-ink-soft" aria-label="راهنما">
             {MARKS.map((m) => <li key={m.id} className="flex items-center gap-1.5"><i className={`size-2 rounded-full ${m.dot}`} /> {m.label}</li>)}
             <li className="flex items-center gap-1.5"><i className="h-0.5 w-3 rounded-full bg-brand-deep" /> سفر</li>
-            <li className="flex items-center gap-1.5 text-rose-deep"><i className="size-2 rounded-full bg-rose-deep" /> تعطیل</li>
+            <li className="flex items-center gap-1.5 text-bad"><i className="size-2 rounded-full bg-bad" /> تعطیل</li>
           </ul>
         </>
       )}
@@ -102,7 +102,7 @@ function DaySheet({ circleId, members, day, monthName, onClose, onAdd }: { circl
       <div className="grid gap-4">
         {(day.is_holiday || day.occasions.length > 0) && (
           <p className="flex flex-wrap gap-2">
-            {day.is_holiday && <span className="rounded-lg bg-rose-tint px-2.5 py-1 text-xs font-bold text-rose-deep">تعطیل</span>}
+            {day.is_holiday && <span className="rounded-lg bg-bad-tint px-2.5 py-1 text-xs font-bold text-bad">تعطیل</span>}
             {day.occasions.map((o) => <span key={o} className="rounded-lg bg-brand-tint px-2.5 py-1 text-xs font-bold text-brand-deep">{o}</span>)}
           </p>
         )}
@@ -117,11 +117,11 @@ function DaySheet({ circleId, members, day, monthName, onClose, onAdd }: { circl
               {day.notes.map((n) => (
                 <li key={n.id} className="flex items-start gap-2 rounded-xl bg-amber-tint p-3">
                   <div className="min-w-0 flex-1"><p className="text-sm font-bold">{n.title}</p>{n.note && <p className="mt-0.5 text-sm text-ink-soft">{n.note}</p>}</div>
-                  {(n.mine || can(role, "admin")) && <button aria-label={`حذف ${n.title}`} onClick={() => remove.mutate(n.id)} disabled={remove.isPending} className="grid size-10 shrink-0 place-items-center rounded-full text-rose-deep hover:bg-white/70"><Icon name="trash" size={16} /></button>}
+                  {(n.mine || can(role, "admin")) && <button aria-label={`حذف ${n.title}`} onClick={() => remove.mutate(n.id)} disabled={remove.isPending} className="grid size-10 shrink-0 place-items-center rounded-full text-bad hover:bg-white/70"><Icon name="trash" size={16} /></button>}
                 </li>
               ))}
             </ul>
-            {remove.error && <p role="alert" className="text-sm text-rose-deep">{remove.error.message}</p>}
+            {remove.error && <p role="alert" className="text-sm text-bad">{remove.error.message}</p>}
           </Block>
         )}
 
@@ -139,7 +139,7 @@ function DaySheet({ circleId, members, day, monthName, onClose, onAdd }: { circl
           <form noValidate onSubmit={save} className="grid gap-3 border-t border-line pt-4" aria-label="یادداشت جدید">
             <Field label="چه چیزی؟" placeholder="تولد مریم، قرار دکتر، آخرین مهلت…" value={title} maxLength={80} autoFocus onChange={(e) => setTitle(e.target.value)} error={shown && !title.trim() ? "عنوان را بنویس" : null} />
             <Field label="توضیح (اختیاری)" value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} />
-            {add.error && <p role="alert" className="text-sm text-rose-deep">{add.error.message}</p>}
+            {add.error && <p role="alert" className="text-sm text-bad">{add.error.message}</p>}
             <div className="flex gap-2">
               <Button type="submit" loading={add.isPending} className="h-12 flex-1">ثبت یادداشت</Button>
               <Button type="button" variant="ghost" className="h-12" onClick={() => setWriting(false)}>انصراف</Button>

@@ -35,7 +35,7 @@ function ReservationSheet({ circleId, trip, res, onClose }: { circleId: string; 
         <Field label="مبلغ کل (تومان)" inputMode="numeric" value={amount} onChange={(e) => setAmount(groupDigits(parseToman(e.target.value)))} placeholder="۰" hint="برای تقسیم بین اعضا بعداً می‌توانی آن را به دفتر خرج‌ها ببری." />
         <JalaliDate label="تاریخ" value={date} onChange={setDate} min={trip.start_date} />
         <Field label="کد رزرو / شماره بلیت" dir="ltr" value={code} onChange={(e) => setCode(e.target.value)} maxLength={40} />
-        {(save.error || (shown && problem)) && <p role="alert" className="text-sm text-rose-deep">{save.error?.message ?? problem}</p>}
+        {(save.error || (shown && problem)) && <p role="alert" className="text-sm text-bad">{save.error?.message ?? problem}</p>}
         <Button type="submit" size="lg" loading={save.isPending}>{res ? "ذخیره" : "ثبت رزرو"}</Button>
       </form>
     </Sheet>
@@ -78,7 +78,7 @@ export function BookingPanel({ circleId, trip, canEdit }: { circleId: string; tr
           })}
         </ul>
       )}
-      {share.error && <p role="alert" className="text-sm text-rose-deep">{share.error.message}</p>}
+      {share.error && <p role="alert" className="text-sm text-bad">{share.error.message}</p>}
       {adding && <ReservationSheet circleId={circleId} trip={trip} onClose={() => setAdding(false)} />}
       {editing && <ReservationSheet circleId={circleId} trip={trip} res={editing} onClose={() => setEditing(null)} />}
     </section>

@@ -50,7 +50,7 @@ function ItemSheet({ circleId, trip, day, item, onClose }: { circleId: string; t
           <Field label="هزینه‌ی تخمینی (تومان)" inputMode="numeric" value={cost} onChange={(e) => setCost(groupDigits(parseToman(e.target.value)))} placeholder="۰" />
         </div>
         <PlacePicker value={place} pinned={coords.lat != null} onText={(v) => { setPlace(v); setCoords({ lat: null, lng: null }); }} onPick={(pl) => { setPlace(pl.title); setCoords({ lat: pl.lat, lng: pl.lng }); if (!title.trim()) setTitle(pl.title); }} />
-        {(save.error || (shown && problem)) && <p role="alert" className="text-sm text-rose-deep">{save.error?.message ?? problem}</p>}
+        {(save.error || (shown && problem)) && <p role="alert" className="text-sm text-bad">{save.error?.message ?? problem}</p>}
         <Button type="submit" size="lg" loading={save.isPending}>{item ? "ذخیره" : "افزودن"}</Button>
       </form>
     </Sheet>
@@ -74,7 +74,7 @@ export function ItineraryPanel({ circleId, trip, canEdit }: { circleId: string; 
       {days.map((day, idx) => (
         <div key={day} className="grid gap-2">
           <div className="flex items-center justify-between">
-            <h3 className="display text-lg">روز {faNum(idx + 1)} <span className="text-sm font-medium text-ink-soft">· {jalali(day)}</span>{holidays.has(day) && <span className="ms-2 rounded-full bg-rose-tint px-2 py-0.5 text-xs font-bold text-rose-deep">تعطیل نوروز</span>}</h3>
+            <h3 className="display text-lg">روز {faNum(idx + 1)} <span className="text-sm font-medium text-ink-soft">· {jalali(day)}</span>{holidays.has(day) && <span className="ms-2 rounded-full bg-bad-tint px-2 py-0.5 text-xs font-bold text-bad">تعطیل نوروز</span>}</h3>
             {canEdit && <button onClick={() => setAdding(day)} className="grid size-9 place-items-center rounded-full bg-sunken transition active:scale-90" aria-label={`افزودن برنامه برای روز ${faNum(idx + 1)}`}><Icon name="plus" size={18} /></button>}
           </div>
           {(byDay.get(day) ?? []).map((i) => {

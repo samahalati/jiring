@@ -10,14 +10,14 @@ import { type BudgetRow, useBudgetActions, useBudgets } from "@/lib/api/hooks";
 import { budgetLine, periodLabel } from "@/lib/budgets";
 import { faNum, parseToman, toRial } from "@/lib/money";
 
-const TONE = { ok: "bg-mint", warn: "bg-amber-500", over: "bg-rose-deep" } as const;
+const TONE = { ok: "bg-mint", warn: "bg-amber-500", over: "bg-bad" } as const;
 
 function Row({ r, canManage, onRemove }: { r: BudgetRow; canManage: boolean; onRemove: () => void }) {
   const cat = categoryOf(r.category);
   return (
     <div className="grid gap-1" data-testid={`budget-${r.category}`}>
       <p className="flex items-center gap-2 text-sm font-semibold"><Icon name={cat.icon} size={16} /> {cat.label}
-        {r.state !== "ok" && <span className="rounded-full bg-rose-tint px-2 py-0.5 text-xs font-bold text-rose-deep">{r.state === "over" ? "تمام شد" : "رو به پایان"}</span>}
+        {r.state !== "ok" && <span className="rounded-full bg-bad-tint px-2 py-0.5 text-xs font-bold text-bad">{r.state === "over" ? "تمام شد" : "رو به پایان"}</span>}
       </p>
       <div role="meter" aria-label={`بودجه‌ی ${cat.label}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, r.percent)} aria-valuetext={budgetLine(r)} className="h-2.5 overflow-hidden rounded-full bg-sunken">
         <div className={`h-full rounded-full transition-[width] duration-700 ${TONE[r.state]}`} style={{ width: `${Math.min(100, r.percent)}%` }} />
@@ -49,7 +49,7 @@ function SetBudget({ circleId, taken, onDone }: { circleId: string; taken: strin
         </div>
       </fieldset>
       <Field label="سقف ماهانه (تومان)" inputMode="numeric" value={amount ? faNum(toman) : ""} onChange={(e) => setAmount(String(parseToman(e.target.value) || ""))} hint="وقتی خرج این ماه به ۸۰٪ و بعد ۱۰۰٪ برسد، همه خبردار می‌شوند." />
-      {save.error && <p role="alert" className="text-sm text-rose-deep">{save.error.message}</p>}
+      {save.error && <p role="alert" className="text-sm text-bad">{save.error.message}</p>}
       <div className="flex gap-2"><Button type="submit" disabled={toman <= 0} loading={save.isPending}>ثبت بودجه</Button><Button type="button" variant="ghost" onClick={onDone}>بستن</Button></div>
     </form>
   );
@@ -72,7 +72,7 @@ export function BudgetCard({ circleId, canManage }: { circleId: string; canManag
       </div>
       {!data.rows.length && !adding && <p className="text-sm text-ink-soft">برای هر دسته یک سقف ماهانه بگذار تا وقتی به آن نزدیک شدید خبردار شوید.</p>}
       {data.rows.map((r) => <Row key={r.category} r={r} canManage={canManage} onRemove={() => remove.mutate(r.category)} />)}
-      {remove.error && <p role="alert" className="text-sm text-rose-deep">{remove.error.message}</p>}
+      {remove.error && <p role="alert" className="text-sm text-bad">{remove.error.message}</p>}
       {adding && <SetBudget circleId={circleId} taken={data.rows.map((r) => r.category)} onDone={() => setAdding(false)} />}
     </section>
   );

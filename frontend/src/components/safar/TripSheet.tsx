@@ -80,7 +80,7 @@ export function TripSheet({ circleId, open, onClose, nowruz, trip }: { circleId:
             </div>
           </fieldset>
         )}
-        {(failure || (shown && problem)) && <p role="alert" className="text-sm text-rose-deep">{failure?.message ?? problem}</p>}
+        {(failure || (shown && problem)) && <p role="alert" className="text-sm text-bad">{failure?.message ?? problem}</p>}
         <Button type="submit" size="lg" className="w-full" loading={busy}>{trip ? "ذخیره‌ی تغییرها" : "ساخت سفر"}</Button>
       </form>
     </Sheet>

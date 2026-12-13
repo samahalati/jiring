@@ -85,7 +85,7 @@ export function ExpensesPanel({ circleId, members, tag }: { circleId: string; me
                         <InlineConfirm icon={<Icon name="trash" size={14} />} label="باطل کردن" confirmLabel="بله، باطل شود" onConfirm={() => remove.mutate({ expense: e.id })} />
                       </div>
                     )}
-                    {remove.error && <p role="alert" className="text-xs text-rose-deep">{remove.error.message}</p>}
+                    {remove.error && <p role="alert" className="text-xs text-bad">{remove.error.message}</p>}
                   </div>
                 )}
               </li>

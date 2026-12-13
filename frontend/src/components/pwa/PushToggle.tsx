@@ -27,8 +27,8 @@ export function PushToggle() {
         <span>اعلان روی این دستگاه</span>
         <span aria-hidden className={`h-6 w-11 rounded-full p-0.5 transition ${on ? "bg-mint" : "bg-ink/20"}`}><span className={`block size-5 rounded-full bg-white transition ${on ? "-translate-x-5" : ""}`} /></span>
       </button>
-      {state === "denied" && <p role="alert" className="mt-1 text-xs text-rose-deep">اجازه‌ی اعلان در تنظیمات مرورگر بسته است.</p>}
-      {state === "error" && <p role="alert" className="mt-1 text-xs text-rose-deep">فعال‌سازی انجام نشد؛ دوباره تلاش کن.</p>}
+      {state === "denied" && <p role="alert" className="mt-1 text-xs text-bad">اجازه‌ی اعلان در تنظیمات مرورگر بسته است.</p>}
+      {state === "error" && <p role="alert" className="mt-1 text-xs text-bad">فعال‌سازی انجام نشد؛ دوباره تلاش کن.</p>}
     </div>
   );
 }

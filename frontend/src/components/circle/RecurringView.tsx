@@ -47,7 +47,7 @@ export function RecurringView({ circleId, members }: { circleId: string; members
               {r.active ? (
                 <p className="text-xs text-ink-soft">نوبت‌های بعدی: {r.upcoming.map((d) => jalali(d)).join(" ، ")}</p>
               ) : (
-                r.paused_reason && <p role="status" className="text-xs text-rose-deep">{r.paused_reason}</p>
+                r.paused_reason && <p role="status" className="text-xs text-bad">{r.paused_reason}</p>
               )}
               {canAdd && (
                 <div className="flex items-center gap-1">
