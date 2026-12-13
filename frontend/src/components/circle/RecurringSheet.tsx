@@ -95,7 +95,7 @@ export function RecurringSheet({ circleId, members, open, onClose }: { circleId:
           <ul className="grid gap-2">
             {members.map((m) => (
               <li key={m.id} className="flex items-center gap-3 rounded-2xl bg-sunken px-3 py-2">
-                <input type="checkbox" checked={!!included[m.id]} onChange={(e) => setIncluded({ ...included, [m.id]: e.target.checked })} aria-label={`${m.display_name} در تقسیم باشد`} className="size-5 accent-[#2563eb]" />
+                <input type="checkbox" checked={!!included[m.id]} onChange={(e) => setIncluded({ ...included, [m.id]: e.target.checked })} aria-label={`${m.display_name} در تقسیم باشد`} className="size-5 accent-[#0284c7]" />
                 <Avatar name={m.display_name} size={30} />
                 <span className="flex-1 truncate text-sm font-medium">{m.display_name}</span>
               </li>

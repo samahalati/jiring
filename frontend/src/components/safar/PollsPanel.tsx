@@ -26,7 +26,7 @@ function PollSheet({ circleId, tripId, onClose }: { circleId: string; tripId: st
         <Field label="سؤال" placeholder="کجا بریم؟" value={question} onChange={(e) => setQuestion(e.target.value)} maxLength={140} autoFocus />
         {options.map((o, i) => <Field key={i} label={`گزینه‌ی ${faNum(i + 1)}`} value={o} onChange={(e) => setOptions(options.map((x, j) => (j === i ? e.target.value : x)))} maxLength={80} />)}
         {options.length < 8 && <Button type="button" variant="surface" size="sm" onClick={() => setOptions([...options, ""])}><Icon name="plus" size={16} /> گزینه‌ی دیگر</Button>}
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={multiple} onChange={(e) => setMultiple(e.target.checked)} className="size-5 accent-[#2563eb]" /> چند گزینه قابل انتخاب باشد</label>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={multiple} onChange={(e) => setMultiple(e.target.checked)} className="size-5 accent-[#0284c7]" /> چند گزینه قابل انتخاب باشد</label>
         {(create.error || (shown && problem)) && <p role="alert" className="text-sm text-rose-deep">{create.error?.message ?? problem}</p>}
         <Button type="submit" size="lg" loading={create.isPending}>ساخت نظرسنجی</Button>
       </form>

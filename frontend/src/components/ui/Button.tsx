@@ -8,7 +8,7 @@ const base =
   "transition-[transform,background,color,border-color] duration-150 " +
   "disabled:opacity-50 disabled:pointer-events-none active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 const variants: Record<Variant, string> = {
-  primary: "bg-brand text-white hover:bg-brand-deep",
+  primary: "bg-brand text-ink hover:bg-brand-soft",
   surface: "surface text-ink hover:bg-sunken",
   ghost: "text-ink hover:bg-sunken",
   danger: "bg-rose-deep text-white hover:bg-ink",
