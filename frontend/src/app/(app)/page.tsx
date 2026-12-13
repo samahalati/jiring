@@ -36,10 +36,10 @@ export default function Home() {
   const [wizard, setWizard] = useState<boolean | null>(null);
   useEffect(() => { if (wizard === null && data) setWizard(data.length === 0); }, [data, wizard]);
 
-  if (wizard) return <main className="grid gap-6"><Onboarding onSkip={() => setWizard(false)} /></main>;
+  if (wizard) return <main className="grid grid-cols-[minmax(0,1fr)] gap-6"><Onboarding onSkip={() => setWizard(false)} /></main>;
 
   return (
-    <main className="grid gap-6">
+    <main className="grid grid-cols-[minmax(0,1fr)] gap-6">
       <NamePrompt />
       <div className="flex items-end justify-between">
         <div>

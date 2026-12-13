@@ -71,7 +71,7 @@ function TripView() {
   const c = countdown(t.start_date, t.end_date);
 
   return (
-    <main className="grid gap-5">
+    <main className="grid grid-cols-[minmax(0,1fr)] gap-5">
       <div>
         <Link href={`/circles/${id}?tab=trips`} className="mb-2 inline-flex items-center gap-1 text-sm text-ink-soft"><Icon name="back" size={16} /> همه‌ی سفرها</Link>
         <h1 className="display text-2xl sm:text-3xl">{t.title}</h1>

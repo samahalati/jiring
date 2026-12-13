@@ -24,7 +24,7 @@ const STEPS = [
 
 export default function Welcome() {
   return (
-    <main className="mx-auto grid max-w-4xl gap-16 px-5 pb-20 pt-8 sm:px-8">
+    <main className="mx-auto grid max-w-4xl grid-cols-[minmax(0,1fr)] gap-16 px-5 pb-20 pt-8 sm:px-8">
       <header className="flex items-center justify-between">
         <div className="w-28 text-ink"><Logo still /></div>
         <Link href="/login" className="surface inline-flex h-11 items-center rounded-full px-5 text-sm font-semibold transition active:scale-95">ورود</Link>

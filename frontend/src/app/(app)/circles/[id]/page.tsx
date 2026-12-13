@@ -45,7 +45,7 @@ function CircleView() {
   const list = members.data;
 
   return (
-    <main className="grid gap-5">
+    <main className="grid grid-cols-[minmax(0,1fr)] gap-5">
       <div className="min-w-0">
         <div className="flex items-center justify-between gap-3 text-sm text-ink-soft">
           <Link href="/" className="inline-flex items-center gap-1 hover:text-ink"><Icon name="back" size={16} /> همه‌ی حلقه‌ها</Link>
@@ -57,7 +57,7 @@ function CircleView() {
 
       {/* Labelled tabs: a bottom bar under the thumb on phones, a segmented bar on wider screens. */}
       <nav role="tablist" aria-label="بخش‌های حلقه" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] sm:sticky sm:inset-x-auto sm:bottom-auto sm:top-[4.25rem] sm:rounded-2xl sm:border sm:pb-0">
-        <div className="mx-auto grid max-w-3xl grid-cols-7 sm:gap-1 sm:p-1">
+        <div className="mx-auto grid max-w-3xl grid-cols-[repeat(7,minmax(0,1fr))] sm:gap-1 sm:p-1">
           {TABS.map((t) => (
             <button key={t.id} role="tab" aria-label={t.label} aria-selected={tab === t.id} onClick={() => setTab(t.id)}
               className="relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-bold text-ink-soft transition-colors hover:text-ink aria-selected:text-ink sm:min-h-11 sm:flex-row sm:gap-1.5 sm:rounded-xl sm:text-sm sm:aria-selected:bg-ink sm:aria-selected:text-white max-sm:aria-selected:after:absolute max-sm:aria-selected:after:inset-x-3 max-sm:aria-selected:after:top-0 max-sm:aria-selected:after:h-0.5 max-sm:aria-selected:after:rounded-full max-sm:aria-selected:after:bg-sun">

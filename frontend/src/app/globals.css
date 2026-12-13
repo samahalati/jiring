@@ -22,7 +22,7 @@
   --color-sun-tint: #fff0d6;
   --color-bad: #c8102e;
   --color-bad-tint: #ffe6ea;
-  --color-mint: #0a7f74;
+  --color-mint: #076b60;
   --color-mint-tint: #d9f5f0;
   --color-amber-tint: #fff0d6;
   --font-sans: "Vazirmatn Variable", "Inter Variable", system-ui, sans-serif;
@@ -39,6 +39,8 @@
 :root { --logo-accent: var(--color-sun); color-scheme: light; --note-good: #7de3b8; --note-bad: #ffc2cf; }
 html { font-family: var(--font-sans); color: var(--color-ink); background: var(--color-canvas); line-height: 1.7; }
 body { min-height: 100dvh; overflow-x: hidden; }
+/* A one-column grid sizes its column to the widest child by default, so one long row stretches the whole page. */
+@layer base { .grid:not([class*="grid-cols"]):not([class*="grid-flow"]) { grid-template-columns: minmax(0, 1fr); } }
 @layer base { :focus-visible { outline: 2px solid var(--color-brand-deep); outline-offset: 2px; } }
 
 @layer components {
