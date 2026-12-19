@@ -99,7 +99,7 @@ jobs:
       # CSS-stringify issue with no attacker-controlled CSS here, and has no 15.x fix yet.
       - run: npm ci --ignore-scripts && npm audit --omit=dev --audit-level=critical
         working-directory: frontend
-      - uses: gitleaks/gitleaks-action@v2
+      - uses: gitleaks/gitleaks-action@v3
         env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
 
   docker:   # the images must build AND boot: this is what catches a dependency missing from the image
